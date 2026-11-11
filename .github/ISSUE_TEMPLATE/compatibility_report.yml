@@ -1,0 +1,68 @@
+name: Compatibility report
+description: Report a dated test result for one agent and client version
+title: "[compatibility] "
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Compatibility claims require a dated test. Record what happened, including failures.
+        Do not include secrets, tokens or proprietary source code.
+  - type: input
+    id: agent
+    attributes:
+      label: Agent / client
+      description: Product name and version or release channel.
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: Model identifier if the client exposes one, otherwise "not observable".
+    validations:
+      required: true
+  - type: input
+    id: path
+    attributes:
+      label: Discovery path used
+      description: For example .claude/skills/ or .agents/skills/. Exact path only.
+    validations:
+      required: true
+  - type: dropdown
+    id: activation
+    attributes:
+      label: Did the skill activate?
+      options:
+        - Activated automatically on a relevant prompt
+        - Activated only on explicit invocation
+        - Did not activate
+        - Not tested
+    validations:
+      required: true
+  - type: dropdown
+    id: references
+    attributes:
+      label: Could the agent read references/ on demand?
+      options:
+        - "Yes"
+        - "No"
+        - "Not tested"
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened
+      description: Steps, observed behaviour, limitations, and the date of the test.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: This report is based on a test I actually ran, not an assumption.
+          required: true
+        - label: I have not included secrets or personal data.
+          required: true

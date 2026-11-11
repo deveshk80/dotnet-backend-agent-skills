@@ -1,0 +1,80 @@
+# Engineering Agent Skills
+
+> **Status: pre-release. Not usable yet.** No skills, benchmark scenarios or evaluation results exist in this repository. This README describes the intended product and what currently exists. Do not cite this project as evidence that any skill works.
+
+Reusable engineering workflows that measurably help AI coding agents make better, more explainable and more verifiable backend engineering decisions.
+
+## The problem
+
+AI coding agents generate code quickly but often miss system-level constraints: dependency-injection lifetimes, non-idempotent message consumers, unsafe retries, wrong transaction boundaries, missing observability and insecure defaults. They also over-engineer — adding an outbox, a saga or a new broker where a simpler design would do.
+
+This project packages production-minded engineering guidance in the open [Agent Skills](https://agentskills.io/) format. Each skill states when it applies and when it does not, what context to inspect, the alternatives and trade-offs, a recommended workflow, failure modes and how to verify the result.
+
+## Scope
+
+**Now (launch focus):** reliability and correctness for backend and distributed systems, starting with **.NET**.
+
+**Later (roadmap, not commitments):** observability, architecture, application security, databases, cloud, platform engineering, other languages.
+
+**Not goals:** guaranteeing agent compliance, replacing human review, enforcing architecture through Markdown, building a proprietary agent or model, or shipping every language and agent on day one.
+
+Examples are **.NET-only** in the first release. No portability claim is made for other languages.
+
+## Three commitments
+
+1. **Guidance is not enforcement.** Skills guide an agent. Tests, analyzers, scanners and CI provide independent validation.
+2. **Claims are measured.** Every skill ships with benchmark scenarios, and results are published — including cases where a skill does not help.
+3. **Depth over breadth.** A few excellent, evaluated skills come before a large catalog.
+
+## What exists today
+
+| Path | Contents | Status |
+|---|---|---|
+| `skills/` | Canonical skill directories (flat layout) | **Empty** — no skill is complete |
+| `evals/` | Benchmark, scenarios, activation prompts, scoring, reports | Layout documented; no scenarios or results |
+| `tools/validate/` | Repository validator used locally and in CI | Implemented; 22 self-tests passing |
+| `docs/` | Architecture, authoring, evaluation, compatibility, security, roadmap, decision log | Drafted |
+| `packs/`, `adapters/`, `examples/` | Pack manifests, per-agent install guidance, tested examples | Conventions only |
+| `docs/IMPLEMENTATION_PLAN.md` | Phase-wise execution plan and acceptance criteria | Active |
+
+## Planned first-release skills
+
+Build order (each with benchmark scenarios and activation tests):
+
+1. `dotnet-di-lifetimes`
+2. `reliable-message-consumer`
+3. `transactional-outbox-inbox`
+4. `production-readiness-review`
+
+None of these exist yet. A skill is not listed here as "available" until it passes the authoring standard, structural validation and domain review.
+
+## Installation
+
+Not available yet. Installation will be documented manual copying of a skill folder into an agent's skills directory, plus optional named packs. No custom installer is required to consume Markdown skills. See `docs/compatibility.md` — no agent has been tested at this time.
+
+## Evaluation
+
+The project's differentiator is measured value, not volume. The methodology is documented in `docs/evaluation-methodology.md`. No evaluation has been run, so **no effectiveness claim is made**.
+
+## Contributing
+
+Read `CONTRIBUTING.md` and `docs/skill-authoring-guide.md`. Every contribution is reviewed for technical accuracy and for prompt-injection risk. AI-assisted contributions are allowed and must be disclosed. Automated checks support review; they never replace it.
+
+## Security
+
+Report vulnerabilities through the process in `SECURITY.md`. Do not include secrets, real credentials or production data in any contribution or benchmark fixture.
+
+## License
+
+**Undecided (D2).** No license is granted at this time. Do not reuse, redistribute or publish this repository's contents until a license is added. See `docs/decision-log.md`.
+
+## Maintainer
+
+Maintainer identity, reviewers and code ownership are **not yet recorded** (D5). This section will not list people before they volunteer.
+
+## Roadmap and current limitations
+
+- No skills, benchmark scenarios, evaluation reports or compatibility tests exist yet.
+- The Agent Skills specification is unversioned; the pinned limits are documented in `docs/architecture.md` and may change.
+- The repository validator covers structural, link, staleness and secret checks only. It does not prove a skill is technically correct.
+- See `docs/IMPLEMENTATION_PLAN.md` for phases, exit criteria and open decisions, and `docs/decision-log.md` for the current status of each.

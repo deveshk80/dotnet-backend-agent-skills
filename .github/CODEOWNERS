@@ -1,0 +1,4 @@
+# CODEOWNERS is intentionally empty until maintainers and reviewers volunteer.
+# Do not add placeholder owners. See docs/decision-log.md (D5).
+# When owners exist, add one line per path, for example:
+#   /skills/dotnet-di-lifetimes/  @username

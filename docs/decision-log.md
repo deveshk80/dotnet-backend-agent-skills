@@ -1,0 +1,291 @@
+# Decision Log
+
+**Project:** Engineering Agent Skills (internal working name — D1)
+**Document status:** Active working log
+**Opened:** 2026-11-11 · **Revision:** 2 (kickoff answers recorded)
+**Decision owner:** Maintainer (identity not recorded — see D5)
+**Last updated:** 2026-11-11
+
+> Purpose: record every decision, assumption, deferral and open question so that no value (name, license, owner, version, benchmark result) is invented, and so a later reader can see why the repository looks the way it does.
+>
+> This file is a working artifact. It is not published guidance and is not loaded by any agent skill.
+
+---
+
+## 1. How to Use This Log
+
+### 1.1 Entry format
+
+| Field | Meaning |
+|---|---|
+| ID | `D*` decision, `Q*` maintainer question, `A*` adopted assumption, `R*` research note, `C*` consequence/follow-up |
+| Status | `OPEN`, `PROPOSED`, `DECIDED`, `DEFERRED`, `SUPERSEDED` |
+| Needed by | Phase or task that cannot proceed without it |
+| Resolution | The decision, date and who made it |
+
+### 1.2 Rules
+
+1. An `OPEN` item must not be silently resolved by code, copy or a commit. Only the maintainer or a named delegate can move an item to `DECIDED`.
+2. A `DEFERRED` item states what is used in the meantime and when it will be revisited.
+3. If a source document and this log conflict, the most recent `DECIDED` entry wins; record the supersession.
+4. Provisional defaults never appear in public-facing text (README, LICENSE, release notes) until confirmed.
+5. Decisions affecting third parties (license, contributor terms, distribution) require explicit maintainer approval, not inference from silence.
+6. Verification status is always explicit: `verified` (checked against the cited source on the recorded date) or `not verified`.
+
+### 1.3 Status summary
+
+| ID | Item | Status | Needed by |
+|---|---|---|---|
+| D1 | Project / repository name (internal) | **DECIDED** | Phase 0 |
+| D2 | License model | OPEN (maintainer deferred) | Phase 0 |
+| D3 | Contributor terms | **DECIDED** (draft both; selection deferred) | Phase 0 |
+| D4 | Agent Skills spec revision + limits | PROPOSED | Phase 0 |
+| D5 | Maintainers and reviewers | OPEN | Phase 0 (non-blocking) |
+| D6 | Technology versions (.NET) | **DECIDED** | Phase 1 |
+| D7 | Benchmark implementation | OPEN | Phase 1 |
+| D8 | Evaluation protocol + cost cap | **DECIDED** | Phase 1 |
+| D9 | Distribution approach | OPEN | Phase 3 |
+| D10 | Release model | OPEN | Phase 3 |
+| D11 | Public name + availability check | OPEN | Before public launch |
+| Q1 | Agents available for testing | **ANSWERED** (VS Code agent) | Phase 1 |
+| Q2 | Maintainer capacity | OPEN | Planning |
+| Q3 | Repository access / delivery | **DECIDED** (local files only) | Phase 0 |
+| Q4 | Model-run budget approver | OPEN | Phase 1 |
+| Q5 | Second-language example | **DECIDED** (.NET-only statement) | Phase 2 |
+| Q6 | First milestone size | **DECIDED** (3 skills) | Phase 3 |
+| A1–A5 | Assumptions from source docs | ADOPTED | — |
+| C1–C6 | Consequences and follow-ups | OPEN where noted | See entries |
+| R1–R3 | Research notes | RECORDED | — |
+
+---
+
+## 2. Resolved Decisions
+
+### D1 — Project and repository name (internal) — DECIDED
+
+- **Decision (2026-11-11, maintainer):** keep `engineering-agent-skills` as the **internal working name** for now. Do not treat it as the public name.
+- **Scope:** directory names, documentation headers inside the repository, draft tags. It may appear in internal text only.
+- **Prohibited until D11:** release tags, package identifiers, badges, public announcements, trademark claims, external links using this name.
+- **Follow-up:** D11.
+
+### D3 — Contributor terms — DECIDED (draft both, select neither)
+
+- **Decision (2026-11-11, maintainer):** `CONTRIBUTING.md` drafts both DCO and CLA options; neither is adopted yet.
+- **What this means for implementation:** write the contributor section so both paths are described, with a clearly marked `TODO(D3)` where the final choice goes. Do not include a DCO sign-off line or CLA link as if it were required.
+- **Revisit:** before Phase 3 launch docs are finalized, or before accepting the first external contribution — whichever comes first.
+
+### D6 — Technology versions — DECIDED (.NET 10 LTS only)
+
+- **Decision (2026-11-11, maintainer):** target **.NET 10 LTS only** for examples and the benchmark.
+- **Verification (2026-11-11, source: Microsoft .NET and .NET Core Support Policy, page last updated 2026-11-10):**
+  - .NET 10: released 2025-11-11, **LTS**, latest patch 10.0.15 (2026-11-10), **end of support 2028-11-14**.
+  - .NET 11: released 2026-11-10, **STS**, end of support 2028-11-14 — available but not targeted.
+  - .NET 9 and .NET 8: **out of support as of 2026-11-10** — must not be used in examples.
+- **Consequences:** `metadata.tested-against` uses real .NET 10 patch versions observed during testing (not "10" alone if a specific SDK patch matters). Broker/DB versions remain open (D7) and are not needed until Phase 2.
+- **Re-verify:** before each public release; Microsoft's support table is authoritative.
+
+### D8 — Evaluation protocol and cost cap — DECIDED
+
+- **Decision (2026-11-11, maintainer):** **3 runs per arm** minimum; **total evaluation spend cap of $50**.
+- **Rules that follow:**
+  - 3 arms × ≥1 scenario × 3 runs = a minimum of 9 runs per scenario before reporting; report spread (min/median/max), not only means.
+  - Record per-run cost and cumulative spend in every report.
+  - Stop before exceeding the cap. Further spend requires a new maintainer decision recorded here.
+  - No paid run starts until the account/provider and approver are confirmed (Q4).
+- **Not decided:** which agents run automated vs manual (constrained by Q1), per-run cap, and whether the cap covers only model usage or also infrastructure.
+
+### Q1 — Agents available for testing — ANSWERED (VS Code agent)
+
+- **Answer (2026-11-11, maintainer):** **VS Code agent** only, for now.
+- **Implications:**
+  - Phase 1 activation tests use the documented **manual protocol** and are labeled manual in every report.
+  - No headless automated runs are available yet; the harness must not assume CLI automation.
+  - The compatibility matrix will start with one agent entry.
+  - Launch requires installation/workflow tested on **at least two agents** (C1). This is now a tracked gap, not a solved item.
+
+### Q3 — Repository access and delivery — DECIDED (local files only)
+
+- **Decision (2026-11-11, maintainer):** produce files locally only. No pushes, branches, tags, releases or PRs.
+- **Consequences (C2):** CI cannot be exercised on a remote runner yet; the validator must be runnable locally with a documented command. The maintainer commits and pushes at their discretion.
+
+### Q5 — Second-language example — DECIDED (.NET-only for now)
+
+- **Decision (2026-11-11, maintainer):** no second-language example in the first release. The README must state that examples are .NET-only.
+- **Prohibited:** claiming language portability or transport neutrality that has not been tested.
+- **Revisit:** Phase 5 at the earliest.
+
+### Q6 — First milestone size — DECIDED (3 skills)
+
+- **Decision (2026-11-11, maintainer):** the first public milestone targets **3 skills**, matching the launch criteria in the source plan.
+- **Consequence:** `production-readiness-review` or the third core skill must be complete and domain-reviewed before launch; the 90-day target is a progress marker, not the launch bar.
+
+---
+
+## 3. Open Decisions
+
+### D2 — License model — OPEN (explicitly deferred by maintainer)
+
+- **Status:** OPEN. The maintainer chose to keep this open at kickoff (2026-11-11).
+- **Needed by:** Phase 0 for `LICENSE`; before any public release regardless.
+- **Why it matters:** governs use of skill text, examples and tooling; determines whether `license:` appears in frontmatter; affects contribution terms.
+- **Options:** (a) single license (e.g. Apache-2.0); (b) split: permissive for code/tooling + Creative Commons for prose/skills; (c) another combination.
+- **Recommendation:** none — maintainer decision.
+- **Safe default (in force):** no `LICENSE` file, no license headers, no `license:` frontmatter, `TODO(D2)` markers. README must not display a license badge or claim.
+- **Consequence (C5):** the repository must be treated as "all rights reserved" until a license is added; external reuse should not be encouraged in public text.
+- **Revisit by:** end of Phase 0, or before the repository is made public — whichever comes first.
+
+### D4 — Agent Skills specification revision and limits — PROPOSED
+
+- **Proposal:** pin to the spec published at `agentskills.io/specification` on **2026-11-11**, with repository commit reference `agentskills/agentskills@83021e2be457a9b6679148719c1f6074f0ad975e` (2026-11-04), because the spec exposes **no version number and no tags**.
+- **Limits:** see R1.
+- **Caveat:** unversioned spec may change silently. Re-fetch, diff and record the retrieval date before every release.
+- **Action required:** maintainer confirmation of the pinning method (URL + date + commit reference) and of the limits in R1.
+- **Safe default:** implement validator limits from R1 and label them `pinned-by-url-and-date`.
+
+### D5 — Maintainers and reviewers — OPEN
+
+- **Needed by:** Phase 0 (non-blocking); Phase 2/3 reviews.
+- **Recommendation:** none. Do not list owners before they volunteer.
+- **Safe default:** `CODEOWNERS` absent or comment-only; no reviewer names in skills or README.
+- **Note:** the repository currently has no recorded maintainer identity, which also blocks `SECURITY.md` contact details and the README "About the maintainer" section.
+
+### D7 — Benchmark implementation — OPEN
+
+- **Needed by:** Phase 1.
+- **Proposal:** .NET 10 reference service, xUnit tests, Docker Compose or Testcontainers for dependencies, a network fault proxy for latency/drop injection; decide which scenarios stay private.
+- **Open sub-questions:** private scenario count; whether Phase 1 needs containers at all (DI scenarios can be container-free); how the manual VS Code protocol is standardized.
+- **Safe default:** scaffold only what Phase 1 needs; no broker/DB until Phase 2.
+
+### D9 — Distribution approach — OPEN
+
+- **Needed by:** Phase 3.
+- **Options:** (a) documented manual copy; (b) reuse an existing community installer; (c) vendor plugin/marketplace packaging; (d) one small reviewed script.
+- **Recommendation:** survey first (plan §7.7); prefer reuse; manual copy is sufficient for the first release.
+- **Safe default:** manual instructions only.
+
+### D10 — Release model — OPEN
+
+- **Needed by:** Phase 3.
+- **Options:** SemVer per skill in `metadata.version`; repository tags; both; calendar versioning.
+- **Recommendation:** SemVer per skill + repository tags; `experimental` label until review and eval report exist.
+- **Safe default:** SemVer in `metadata.version`; experimental labeling.
+
+### D11 — Public name and availability check — OPEN
+
+- **Needed by:** before public launch (Phase 3).
+- **Why:** "Engineering Agent Skills" is descriptive and likely hard to search; it may collide with existing projects or trademarks. D1 only settled the internal working name.
+- **Actions required:** search GitHub, package registries and trademark databases; check domain/handle availability if relevant; confirm with maintainer.
+- **Safe default:** do not use the working name in any public-facing artifact.
+
+---
+
+## 4. Maintainer Questions
+
+| ID | Question | Status | Answer / note |
+|---|---|---|---|
+| Q1 | Which agents can you test? | ANSWERED | VS Code agent only (see Q1 entry) |
+| Q2 | What weekly capacity should planning assume (~8–10 h/week)? | OPEN | Needed for realistic phase durations |
+| Q3 | Repo access and delivery method? | ANSWERED | Local files only |
+| Q4 | Model-run budget and who approves spend? | OPEN | $50 cap decided (D8), but account/provider and approver are not |
+| Q5 | Second-language example? | ANSWERED | .NET-only; state it in README |
+| Q6 | First milestone: 2 or 3 skills? | ANSWERED | 3 skills |
+
+**Remaining asks for the maintainer:**
+
+1. Q2 — weekly capacity.
+2. Q4 — which account/provider the $50 cap applies to, and who approves spend.
+3. D5 — who owns/reviews `.NET`, distributed systems and security claims (or "not yet identified").
+4. D2 — license decision, or confirmation that it stays `TODO(D2)` through Phase 0.
+5. D4 — confirm the spec pinning method and limits in R1.
+6. D7 — approve or amend the proposed Phase 1 benchmark stack.
+
+---
+
+## 5. Consequences and Follow-Ups
+
+| ID | Consequence | Effect on implementation | Status |
+|---|---|---|---|
+| C1 | Only one agent (VS Code) is available, but launch requires ≥2 | Manual test protocol for Phase 1; flag the second-agent gap until resolved (add a CLI agent or revise the criterion with the maintainer) | OPEN |
+| C2 | Local-only delivery | Validator must run locally with a documented command; CI configuration is authored but unverified until the maintainer pushes | OPEN |
+| C3 | .NET 10 LTS only | `tested-against` records real .NET 10 patch versions; .NET 8/9 must not appear; .NET 11 is STS and not targeted | IN FORCE |
+| C4 | DCO+CLA both drafted, neither selected | `CONTRIBUTING.md` carries a marked `TODO(D3)`; no sign-off requirement enforced in CI yet | IN FORCE |
+| C5 | License still open | No `LICENSE`, no license headers/frontmatter, no badge; avoid language that invites reuse | IN FORCE |
+| C6 | Public name still open | No tags, releases, badges or announcements using the working name | IN FORCE |
+
+---
+
+## 6. Adopted Assumptions
+
+Not maintainer decisions — reading choices made when converting the source documents into `IMPLEMENTATION_PLAN.md`. Challenge any of them.
+
+| ID | Assumption | Basis | Revisit if |
+|---|---|---|---|
+| A1 | Execution plan at `docs/IMPLEMENTATION_PLAN.md`; decision log at `docs/decision-log.md` | Brief §4 requires the log; the plan's own path is unspecified | Maintainer prefers another location |
+| A2 | The brief is the stricter authority where the two source documents differ | Brief's explicit rules (`license` only after D2; all four scenario types; mandatory log) | A conflict appears that the brief does not cover |
+| A3 | Flat `skills/<name>/`; domain in `metadata.domain`; packs are manifests | Plan §7.3, Brief §4 | A host agent requires nested categories |
+| A4 | No `scripts/` inside skills; validators live in `tools/validate/` and run in CI only | Plan §14.2, Brief §8 | Maintainer approves a reviewed script after launch |
+| A5 | Status claims follow Appendix A of `IMPLEMENTATION_PLAN.md` | Brief rule 3 | — |
+| A6 | Validator is dependency-free Python 3 (stdlib only) with a deliberately constrained YAML subset; `skills-ref` reuse deferred | Avoids an unverified third-party dependency; project-specific checks are still needed | A pinned, reviewed `skills-ref` version becomes acceptable |
+| A7 | Pack manifests are JSON (`packs/<name>.json`) | Machine-readable without a YAML dependency; simple to validate | A vendor mechanism requires another format |
+| A8 | Activation tests are Markdown with `## Should activate` and `## Should not activate` sections | Reviewable without tooling; checked by the validator | A structured format becomes necessary for scoring |
+| A9 | Validator self-tests live in `tools/validate/test_validate.py` and generate fixtures in temporary directories | Proves rejection behavior without committing placeholder skills | A proper test framework is adopted |
+
+---
+
+## 7. Research Notes
+
+### R1 — Agent Skills specification facts — VERIFIED 2026-11-11
+
+**Sources:** `https://agentskills.io/specification.md` and `https://agentskills.io/` (retrieved 2026-11-11); commit reference `agentskills/agentskills@83021e2` via GitHub API. The specification publishes **no semantic version** and the repository has **no tags**.
+
+| Field | Required | Constraint |
+|---|---|---|
+| `name` | Yes | 1–64 chars; `a-z`, `0-9`, `-`; no leading/trailing `-`; no consecutive `--`; must equal parent directory name |
+| `description` | Yes | 1–1024 chars; state what it does and when to use it |
+| `license` | No | License name or bundled license file reference |
+| `compatibility` | No | Max 500 chars |
+| `metadata` | No | String-keyed map of string values |
+| `allowed-tools` | No | Space-separated; experimental; host support varies |
+
+Additional verified points:
+
+- Progressive disclosure: metadata ≈100 tokens; body < 5000 tokens recommended; keep `SKILL.md` **under 500 lines**; reference files loaded on demand.
+- File references are relative to the skill root, one level deep; avoid nested chains.
+- The spec permits `scripts/`; project policy forbids it in the first release (A4).
+- Reference validator exists: `skills-ref validate ./my-skill` (`agentskills/agentskills`). Evaluate reuse as the structural core; a project wrapper is still needed for staleness, project metadata, no-`scripts/`, packs and adapters.
+- Spec recommends keyword-rich descriptions — consistent with mandatory activation tests.
+
+**Implication for D4:** pin by URL + retrieval date + commit reference; encode the table above in `tools/validate/`.
+
+### R2 — .NET support status — VERIFIED 2026-11-11
+
+Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core` (page last updated 2026-11-10).
+
+| Version | Type | Release | End of support | Usable here? |
+|---|---|---|---|---|
+| .NET 11 | STS | 2026-11-10 | 2028-11-14 | No (not LTS) |
+| .NET 10 | LTS | 2025-11-11 | 2028-11-14 | **Yes — baseline** |
+| .NET 9 | STS | 2024-11-12 | 2026-11-10 | No (out of support) |
+| .NET 8 | LTS | 2023-11-14 | 2026-11-10 | No (out of support) |
+
+### R3 — Claims still unverified (must not appear in skills yet)
+
+| Claim | Verify against | Status |
+|---|---|---|
+| Kafka version behavior and client library semantics | Official Kafka docs for the chosen version | Not verified |
+| RabbitMQ delivery/ack semantics for the chosen version | Official RabbitMQ docs | Not verified |
+| VS Code skill discovery path and selection behavior | VS Code official docs + a dated manual test | Not verified (test pending Phase 1) |
+| Cursor / Codex / Copilot discovery and behavior | Each vendor's docs + dated test | Not tested (no access — Q1) |
+| Any benchmark or activation result | An actual run with recorded conditions | None exist |
+
+---
+
+## 8. Change History
+
+| Date | Rev | Change | By |
+|---|---|---|---|
+| 2026-11-11 | 1 | Log created; D1–D10 and Q1–Q6 opened; A1–A5 adopted; R1 recorded | Agent |
+| 2026-11-11 | 2 | Kickoff answers recorded: D1, D3, D6, D8, Q1, Q3, Q5, Q6 resolved; D2 explicitly deferred; D11 added; C1–C6 added; .NET support verified (R2) | Agent, decisions by maintainer |
+| 2026-11-11 | 3 | Phase 0 artifacts created: skeleton, validator with 22 self-tests, authoring/eval/architecture/compatibility/security docs, community files, CI workflow (not executed); implementation assumptions A6–A9 added | Agent |
+| 2026-11-11 | 4 | Source documents and the execution plan relocated to `docs/` (external change); cross-references updated to match | Agent |
+| 2026-11-12 | 5 | Repository directory renamed `SkillsAI` → `engineering-agent-skills` (external change); session working directory moved; implementation snapshot added to the plan | Agent |

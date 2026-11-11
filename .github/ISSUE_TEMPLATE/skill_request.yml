@@ -1,0 +1,71 @@
+name: Skill request
+description: Propose a new skill or a significant extension
+title: "[skill] "
+labels: ["skill-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read CONTRIBUTING.md and docs/skill-authoring-guide.md before submitting.
+        Requests are judged on scope, measurability and overlap with existing skills.
+  - type: input
+    id: proposed-name
+    attributes:
+      label: Proposed skill name
+      description: Lowercase letters, digits and single hyphens, for example dotnet-di-lifetimes.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: The failure mode in real systems, with concrete symptoms. Not "best practices".
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and non-scope
+      description: What the skill owns, and what it explicitly does not. Which neighboring skill owns the rest?
+    validations:
+      required: true
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Alternatives and trade-offs
+      description: What else could solve the problem, including the simplest option and doing nothing?
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: How it can be verified
+      description: Deterministic checks, tests or analyzers. If it cannot be measured, say why it is still worth writing.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Authoritative sources
+      description: Official documentation, specifications or reproducible evidence.
+    validations:
+      required: true
+  - type: dropdown
+    id: benchmark
+    attributes:
+      label: Can you help build benchmark scenarios?
+      options:
+        - "Yes"
+        - "Partially"
+        - "No"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: This is not a request for a placeholder skill to fill an empty category.
+          required: true
+        - label: I have not included secrets or personal data.
+          required: true

@@ -1,0 +1,44 @@
+name: Bug report
+description: Report a problem in documentation, tooling or a skill
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include secrets, credentials or production data.
+        For security vulnerabilities, follow SECURITY.md instead of this form.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Observed behaviour, including the exact error or output.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction
+      description: Commands, file paths, agent and client versions. Redact anything sensitive.
+    validations:
+      required: true
+  - type: input
+    id: validator
+    attributes:
+      label: Validator output
+      description: Paste the result of `python3 tools/validate/validate.py --root .` if relevant.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I have not included secrets or personal data.
+          required: true
+        - label: This is not a security vulnerability (those go through SECURITY.md).
+          required: true
