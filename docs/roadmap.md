@@ -4,7 +4,7 @@ The authoritative execution plan, acceptance criteria and tracking table are in 
 
 ## Current position
 
-**Phase 0 — Foundation (in progress).** Repository skeleton, validator, authoring guide and evaluation methodology exist. No skill, benchmark scenario or evaluation result exists.
+**Phase 1 — Prove the loop (in progress).** `dotnet-di-lifetimes`, a container-free benchmark, five scenarios, activation prompts and scoring rules exist and pass local structural validation. Q4 approved the `$50` cap on 2026-11-20, so the baseline and three-arm runs are authorized but **not yet executed**. No evaluation report exists.
 
 ## Phases
 
@@ -19,11 +19,10 @@ The authoritative execution plan, acceptance criteria and tracking table are in 
 
 ## Near-term sequence
 
-1. Confirm open decisions (license, spec pin, benchmark stack, owners, capacity, spend approver).
-2. Build the benchmark scaffold for DI scenarios before writing the first skill.
-3. Run the no-skill baseline, then write `dotnet-di-lifetimes`, then re-run.
-4. Publish the first report, including limitations.
-5. Resolve the second-agent gap before Phase 3.
+1. Confirm open decisions (license, spec pin, owners, capacity).
+2. Run the no-skill baseline, then the three arms, using the documented manual VS Code protocol.
+3. Publish the first report, including limitations and any null result.
+4. Resolve the second-agent gap before Phase 3.
 
 ## Explicit non-goals for now
 

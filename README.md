@@ -1,6 +1,6 @@
 # Engineering Agent Skills
 
-> **Status: pre-release. Not usable yet.** No skills, benchmark scenarios or evaluation results exist in this repository. This README describes the intended product and what currently exists. Do not cite this project as evidence that any skill works.
+> **Status: pre-release. Not ready for use.** One experimental skill exists (`dotnet-di-lifetimes`) with a benchmark and scenarios, but **no agent evaluation has been run and no effectiveness claim is made**. Other planned skills do not exist. Do not cite this project as evidence that any skill works.
 
 Reusable engineering workflows that measurably help AI coding agents make better, more explainable and more verifiable backend engineering decisions.
 
@@ -30,23 +30,23 @@ Examples are **.NET-only** in the first release. No portability claim is made fo
 
 | Path | Contents | Status |
 |---|---|---|
-| `skills/` | Canonical skill directories (flat layout) | **Empty** — no skill is complete |
-| `evals/` | Benchmark, scenarios, activation prompts, scoring, reports | Layout documented; no scenarios or results |
+| `skills/dotnet-di-lifetimes/` | .NET DI lifetime guidance, references and examples | **Experimental** — validated and examples run; no agent evaluation |
+| `evals/` | Benchmark, scenarios, activation prompts, scoring, reports | Benchmark and scenarios implemented; **no agent run or report** |
 | `tools/validate/` | Repository validator used locally and in CI | Implemented; 22 self-tests passing |
 | `docs/` | Architecture, authoring, evaluation, compatibility, security, roadmap, decision log | Drafted |
-| `packs/`, `adapters/`, `examples/` | Pack manifests, per-agent install guidance, tested examples | Conventions only |
+| `packs/`, `adapters/`, `examples/` | Pack manifests, per-agent install guidance, tested examples | Skill examples exist; no pack or adapter |
 | `docs/IMPLEMENTATION_PLAN.md` | Phase-wise execution plan and acceptance criteria | Active |
 
 ## Planned first-release skills
 
 Build order (each with benchmark scenarios and activation tests):
 
-1. `dotnet-di-lifetimes`
-2. `reliable-message-consumer`
-3. `transactional-outbox-inbox`
-4. `production-readiness-review`
+1. `dotnet-di-lifetimes` — **experimental**, written; benchmark checks pass locally; no agent evaluation yet
+2. `reliable-message-consumer` — not started
+3. `transactional-outbox-inbox` — not started
+4. `production-readiness-review` — not started
 
-None of these exist yet. A skill is not listed here as "available" until it passes the authoring standard, structural validation and domain review.
+A skill is not listed here as "available" until it passes the authoring standard, structural validation and domain review. The first skill is experimental and has no published result.
 
 ## Installation
 
@@ -54,7 +54,7 @@ Not available yet. Installation will be documented manual copying of a skill fol
 
 ## Evaluation
 
-The project's differentiator is measured value, not volume. The methodology is documented in `docs/evaluation-methodology.md`. No evaluation has been run, so **no effectiveness claim is made**.
+The project's differentiator is measured value, not volume. The methodology is documented in `docs/evaluation-methodology.md`. A benchmark, five scenario documents and scoring rules exist for `dotnet-di-lifetimes`; **no baseline, three-arm run or evaluation report has been executed**. No effectiveness claim is made.
 
 ## Contributing
 
@@ -74,7 +74,7 @@ Maintainer identity, reviewers and code ownership are **not yet recorded** (D5).
 
 ## Roadmap and current limitations
 
-- No skills, benchmark scenarios, evaluation reports or compatibility tests exist yet.
+- One experimental skill, a benchmark, scenarios and activation prompts exist; no agent evaluation, compatibility test or published report exists.
 - The Agent Skills specification is unversioned; the pinned limits are documented in `docs/architecture.md` and may change.
 - The repository validator covers structural, link, staleness and secret checks only. It does not prove a skill is technically correct.
 - See `docs/IMPLEMENTATION_PLAN.md` for phases, exit criteria and open decisions, and `docs/decision-log.md` for the current status of each.

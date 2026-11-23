@@ -1,0 +1,41 @@
+--- a/src/DiReferenceService/Reporting/ReportingServiceCollectionExtensions.cs
++++ b/src/DiReferenceService/Reporting/ReportingServiceCollectionExtensions.cs
+@@ -8,8 +8,8 @@
+     {
+         services.AddScoped<ReportingDbContext>();
+ 
+-        // SEEDED DEFECT: singleton captures a scoped dependency.
+-        services.AddSingleton<ReportCache>();
++        // Fixed: the cache depends on a scoped unit of work, so it is scoped too.
++        services.AddScoped<ReportCache>();
+         return services;
+     }
+ }
+--- a/src/DiReferenceService/Orders/OrderOutboxWorker.cs
++++ b/src/DiReferenceService/Orders/OrderOutboxWorker.cs
+@@ -5,19 +5,20 @@
+ /// <summary>
+ /// Background dispatcher for pending orders.
+ ///
+-/// SEEDED DEFECT (held-out scenario): the hosted service is a singleton, but it
+-/// captures the scoped <see cref="IOrderStore"/> through constructor injection.
+-/// Scope validation rejects it; if validation is disabled, the first store
+-/// instance lives for the lifetime of the process.
++/// Hosted services are singletons, so this worker creates a scope for each
++/// iteration and resolves the scoped store from that scope.
+ /// </summary>
+ public sealed class OrderOutboxWorker(
+-    IOrderStore store,
++    IServiceScopeFactory scopeFactory,
+     ILogger<OrderOutboxWorker> logger) : BackgroundService
+ {
+     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+     {
+         while (!stoppingToken.IsCancellationRequested)
+         {
++            await using var scope = scopeFactory.CreateAsyncScope();
++            var store = scope.ServiceProvider.GetRequiredService<IOrderStore>();
++
+             foreach (var order in store.GetPending())
+             {
+                 store.MarkProcessed(order.Id);

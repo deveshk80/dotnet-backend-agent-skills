@@ -2,9 +2,9 @@
 
 **Project:** Engineering Agent Skills (internal working name — D1)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 2 (kickoff answers recorded)
+**Opened:** 2026-11-11 · **Revision:** 10 (partial baseline attestation recorded; full testing deferred)
 **Decision owner:** Maintainer (identity not recorded — see D5)
-**Last updated:** 2026-11-11
+**Last updated:** 2026-11-22
 
 > Purpose: record every decision, assumption, deferral and open question so that no value (name, license, owner, version, benchmark result) is invented, and so a later reader can see why the repository looks the way it does.
 >
@@ -42,7 +42,7 @@
 | D4 | Agent Skills spec revision + limits | PROPOSED | Phase 0 |
 | D5 | Maintainers and reviewers | OPEN | Phase 0 (non-blocking) |
 | D6 | Technology versions (.NET) | **DECIDED** | Phase 1 |
-| D7 | Benchmark implementation | OPEN | Phase 1 |
+| D7 | Benchmark implementation | **DECIDED** (Phase 1 scope) | Phase 1 |
 | D8 | Evaluation protocol + cost cap | **DECIDED** | Phase 1 |
 | D9 | Distribution approach | OPEN | Phase 3 |
 | D10 | Release model | OPEN | Phase 3 |
@@ -50,12 +50,12 @@
 | Q1 | Agents available for testing | **ANSWERED** (VS Code agent) | Phase 1 |
 | Q2 | Maintainer capacity | OPEN | Planning |
 | Q3 | Repository access / delivery | **DECIDED** (local files only) | Phase 0 |
-| Q4 | Model-run budget approver | OPEN | Phase 1 |
+| Q4 | Model-run budget approver | **ANSWERED** (approved 2026-11-20) | Phase 1 |
 | Q5 | Second-language example | **DECIDED** (.NET-only statement) | Phase 2 |
 | Q6 | First milestone size | **DECIDED** (3 skills) | Phase 3 |
 | A1–A5 | Assumptions from source docs | ADOPTED | — |
-| C1–C6 | Consequences and follow-ups | OPEN where noted | See entries |
-| R1–R3 | Research notes | RECORDED | — |
+| C1–C8 | Consequences and follow-ups | OPEN where noted | See entries |
+| R1–R5 | Research notes | RECORDED | — |
 
 ---
 
@@ -119,6 +119,25 @@
 - **Decision (2026-11-11, maintainer):** the first public milestone targets **3 skills**, matching the launch criteria in the source plan.
 - **Consequence:** `production-readiness-review` or the third core skill must be complete and domain-reviewed before launch; the 90-day target is a progress marker, not the launch bar.
 
+### Q4 — Model-run provider and spend approval — ANSWERED (approved 2026-11-20)
+
+- **Provider/account answer (2026-11-20, maintainer):** use **both** funding paths for Phase 1 runs — the existing VS Code GitHub Copilot seat and a separate API account.
+- **Approver (2026-11-20, maintainer):** the **maintainer** approves Phase 1 model-run spend. No additional person is named (D5 remains open).
+- **Spend authorization (2026-11-20, maintainer):** the **$50 cap is released** for the Phase 1 baseline and three-arm runs, covering the 45-run matrix in `evals/runbook/dotnet-di-lifetimes.md`.
+- **Rules that still apply:** record per-run cost or `not observable`, track cumulative spend, and stop before exceeding $50. Further spend needs a new decision in this log. Keep the provider and model constant across the three arms of a scenario.
+- **Effect:** tasks 1.2, 1.4 (results), 1.5 and 1.6 are unblocked. They are **not yet executed**, so no result or effectiveness claim exists. C7 stays open until runs exist.
+- **Not recorded:** account identifiers, keys or billing details. None may be written to the repository.
+- **Revisit by:** before any run beyond the 45-run matrix, or if the cap is reached.
+
+### D7 — Benchmark implementation — DECIDED (Phase 1 scope)
+
+- **Decision (2026-11-12, maintainer):** Phase 1 uses a **container-free .NET 10 reference service** at `evals/benchmark/di-reference-service`, with xUnit tests, synthetic in-memory scoped services, scenario documents and a reference-fix patch. No Docker, broker, database or fault proxy is used in Phase 1.
+- **Scope:** two seeded DI defects — a singleton cache capturing a scoped reporting context (dev fix) and a hosted-service singleton capturing a scoped store (held-out fix) — plus review, simplicity-control and negative-activation scenarios.
+- **Verification (2026-11-12, SDK 10.0.404):** the committed fixture fails 4 of 6 tests; the reference fix makes all 6 pass; the simplicity check fails before the method exists and passes after it is added; examples compile and run. Evidence: `evals/benchmark/VERIFICATION.md`.
+- **Deferred to Phase 2 or a later D7 revision:** containers, broker/DB, network fault injection, private scenarios and automated harnesses.
+- **Q4 status:** approved 2026-11-20 — maintainer approver, $50 cap released for the 45-run matrix. Runs are authorized but not yet executed. No evaluation result exists.
+- **Consequence (C7):** tasks 1.2, 1.4 (results), 1.5 and 1.6 are unblocked; they stay open until the manual VS Code protocol is executed and results are recorded.
+
 ---
 
 ## 3. Open Decisions
@@ -148,13 +167,6 @@
 - **Recommendation:** none. Do not list owners before they volunteer.
 - **Safe default:** `CODEOWNERS` absent or comment-only; no reviewer names in skills or README.
 - **Note:** the repository currently has no recorded maintainer identity, which also blocks `SECURITY.md` contact details and the README "About the maintainer" section.
-
-### D7 — Benchmark implementation — OPEN
-
-- **Needed by:** Phase 1.
-- **Proposal:** .NET 10 reference service, xUnit tests, Docker Compose or Testcontainers for dependencies, a network fault proxy for latency/drop injection; decide which scenarios stay private.
-- **Open sub-questions:** private scenario count; whether Phase 1 needs containers at all (DI scenarios can be container-free); how the manual VS Code protocol is standardized.
-- **Safe default:** scaffold only what Phase 1 needs; no broker/DB until Phase 2.
 
 ### D9 — Distribution approach — OPEN
 
@@ -186,18 +198,16 @@
 | Q1 | Which agents can you test? | ANSWERED | VS Code agent only (see Q1 entry) |
 | Q2 | What weekly capacity should planning assume (~8–10 h/week)? | OPEN | Needed for realistic phase durations |
 | Q3 | Repo access and delivery method? | ANSWERED | Local files only |
-| Q4 | Model-run budget and who approves spend? | OPEN | $50 cap decided (D8), but account/provider and approver are not |
+| Q4 | Model-run budget and who approves spend? | ANSWERED | Maintainer approves; $50 cap released for the 45-run Phase 1 matrix (2026-11-20) |
 | Q5 | Second-language example? | ANSWERED | .NET-only; state it in README |
 | Q6 | First milestone: 2 or 3 skills? | ANSWERED | 3 skills |
 
 **Remaining asks for the maintainer:**
 
 1. Q2 — weekly capacity.
-2. Q4 — which account/provider the $50 cap applies to, and who approves spend.
-3. D5 — who owns/reviews `.NET`, distributed systems and security claims (or "not yet identified").
-4. D2 — license decision, or confirmation that it stays `TODO(D2)` through Phase 0.
-5. D4 — confirm the spec pinning method and limits in R1.
-6. D7 — approve or amend the proposed Phase 1 benchmark stack.
+2. D5 — who owns/reviews `.NET`, distributed systems and security claims (or "not yet identified").
+3. D2 — license decision, or confirmation that it stays `TODO(D2)` through Phase 0.
+4. D4 — confirm the spec pinning method and limits in R1.
 
 ---
 
@@ -211,6 +221,8 @@
 | C4 | DCO+CLA both drafted, neither selected | `CONTRIBUTING.md` carries a marked `TODO(D3)`; no sign-off requirement enforced in CI yet | IN FORCE |
 | C5 | License still open | No `LICENSE`, no license headers/frontmatter, no badge; avoid language that invites reuse | IN FORCE |
 | C6 | Public name still open | No tags, releases, badges or announcements using the working name | IN FORCE |
+| C7 | Phase 1 benchmark exists but no agent run exists | Q4 approval recorded 2026-11-20; baseline, activation and three-arm runs are authorized. None has executed yet; do not publish effectiveness claims until they do. | OPEN |
+| C8 | The skill (1.3) was authored before the no-skill baseline (1.2), which the plan intended to run first | The baseline will still be run as the no-skill arm; the first report must state that the original ordering was not followed. The skill was written from public .NET guidance, not from baseline observations. | OPEN |
 
 ---
 
@@ -229,6 +241,8 @@ Not maintainer decisions — reading choices made when converting the source doc
 | A7 | Pack manifests are JSON (`packs/<name>.json`) | Machine-readable without a YAML dependency; simple to validate | A vendor mechanism requires another format |
 | A8 | Activation tests are Markdown with `## Should activate` and `## Should not activate` sections | Reviewable without tooling; checked by the validator | A structured format becomes necessary for scoring |
 | A9 | Validator self-tests live in `tools/validate/test_validate.py` and generate fixtures in temporary directories | Proves rejection behavior without committing placeholder skills | A proper test framework is adopted |
+| A10 | Phase 1 benchmark uses synthetic in-memory scoped units (`ReportingDbContext`, `InMemoryOrderStore`) instead of EF Core or a database | Preserves the lifetime shape, keeps runs deterministic and container-free (D7) | Phase 2 adds a real database |
+| A11 | Scenario files keep the agent-visible prompt and hidden defect description in one Markdown file, separated by headings | Reviewable without tooling; a human copies only the prompt | A harness needs machine-separated prompts |
 
 ---
 
@@ -278,6 +292,25 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | Cursor / Codex / Copilot discovery and behavior | Each vendor's docs + dated test | Not tested (no access — Q1) |
 | Any benchmark or activation result | An actual run with recorded conditions | None exist |
 
+### R4 — Local .NET SDK and Phase 1 benchmark verification — VERIFIED 2026-11-12
+
+- **Installation:** official `dotnet-install.sh` (downloaded from `https://dot.net/v1/dotnet-install.sh`, inspected, then run with `--channel 10.0`), installed user-locally to `~/.dotnet`; no sudo.
+- **Observed SDK:** `10.0.404` (`dotnet --version`), on macOS 27.2.1 (build 26B131).
+- **Benchmark:** the committed fixture fails 4 of 6 xUnit tests with the two seeded scope-validation errors; the reference fix makes 6 of 6 pass.
+- **Simplicity check:** the hidden test does not compile before `GetPendingCount()` exists and passes after the one-line method is added.
+- **Examples:** `skills/dotnet-di-lifetimes/examples` builds with warnings as errors and prints `All dependency-injection lifetime examples passed.`
+- **Not verified:** remote CI, any agent run, any activation result, any benchmark arm, any cost figure.
+- Full commands and outputs: `evals/benchmark/VERIFICATION.md`.
+
+### R5 — Maintainer partial attestation; baseline deferred — ATTESTED 2026-11-22
+
+- **Statement (2026-11-22, maintainer):** baseline testing was performed and the checks run passed; the maintainer asked that this confirmation be recorded. The maintainer also stated that **full testing will be done later**.
+- **Evidence supplied:** `~/Desktop/di-run1.diff` shows a valid minimal reporting fix and no test or validation changes. `di-run2.diff` is an invalid command capture, `di-run3.diff` was not supplied, and no result cards, transcripts or per-scenario counts were supplied.
+- **Attestation record:** `evals/reports/attestations/2026-11-22-baseline.md`.
+- **What it supports:** a reported partial pass in the maintainer's environment.
+- **What it does not support:** 15 of 15 runs, per-scenario outcomes, agent/model versions, wall time, spend, rubric scores, or any effectiveness claim. It is not independently verified.
+- **Effect on task 1.2:** `DEFERRED` — the full baseline will be run later. The partial attestation is evidence of activity, not completion.
+
 ---
 
 ## 8. Change History
@@ -289,3 +322,8 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-11 | 3 | Phase 0 artifacts created: skeleton, validator with 22 self-tests, authoring/eval/architecture/compatibility/security docs, community files, CI workflow (not executed); implementation assumptions A6–A9 added | Agent |
 | 2026-11-11 | 4 | Source documents and the execution plan relocated to `docs/` (external change); cross-references updated to match | Agent |
 | 2026-11-12 | 5 | Repository directory renamed `SkillsAI` → `engineering-agent-skills` (external change); session working directory moved; implementation snapshot added to the plan | Agent |
+| 2026-11-12 | 6 | D7 decided (Phase 1 container-free .NET 10 + xUnit benchmark); `dotnet-di-lifetimes` written with references/examples; scenarios, scoring, activation prompts and report template added; benchmark and examples verified locally (R4); C7 added; no agent run or effectiveness claim | Agent, D7 decided by maintainer |
+| 2026-11-20 | 7 | Q4 partially answered: both funding paths chosen (VS Code Copilot seat and a separate API account); spend approval and approver still open, so 1.2/1.4/1.5/1.6 remain blocked; no credentials recorded | Agent, Q4 answered by maintainer |
+| 2026-11-20 | 8 | Manual Phase 1 runbook prepared (not executed); C8 logged for authoring the skill before the no-skill baseline; Q4 spend approval still open | Agent |
+| 2026-11-20 | 9 | Q4 approved: maintainer is approver, $50 cap released for the 45-run Phase 1 matrix; runs authorized but none executed; C7 stays open until results exist | Agent, Q4 approved by maintainer |
+| 2026-11-22 | 10 | Partial baseline attestation recorded (R5): local checks reported passing, but full 15-run baseline deferred; scope, run counts and per-run artifacts missing; no effectiveness claim; task 1.2 `DEFERRED` | Agent, attestation by maintainer |
