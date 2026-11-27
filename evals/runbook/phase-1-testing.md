@@ -450,20 +450,29 @@ python3 -m unittest discover -s tools/validate -p "test_*.py"
 
 ## 10. Phase 1 exit checklist
 
-- [ ] Baseline: 15/15 runs recorded, invalids listed
-- [ ] Activation: 24/24 prompts recorded, accuracies computed
-- [ ] Generic arm: 15 runs
-- [ ] Full-skill arm: 15 runs
-- [ ] Provider and model recorded; kept constant per scenario
-- [ ] Spend recorded; total ≤ $50
-- [ ] Report published under `evals/reports/`
-- [ ] Another person can reproduce it from the documented commands
-- [ ] C1 and C8 limitations stated
-- [ ] Plan tasks and decision log updated
-- [ ] Validator and 22 self-tests pass
-- [ ] No effectiveness claim beyond the evidence
+Checked 2026-11-28. Two boxes stay open on purpose.
 
-When every box is checked, Phase 1 is complete.
+- [x] Baseline: 15/15 runs recorded, invalids listed
+- [x] Activation: 24/24 prompts recorded, accuracies computed
+- [x] Generic arm: 15 runs
+- [x] Full-skill arm: 15 runs
+- [ ] Provider and model recorded; kept constant per scenario
+  - Provider and client are recorded; the model is a router and could not be held
+    constant per scenario (D5). Partial by design, not by omission.
+- [x] Spend recorded; total ≤ $50
+  - $0 on the free Copilot plan against the $50 cap (D8).
+- [x] Report published under `evals/reports/`
+- [ ] Another person can reproduce it from the documented commands
+  - Commands, prompts, checks and deviations are documented and the validator
+    passes; raw transcripts are operator-held and not committed, and no second
+    person has reproduced it.
+- [x] C1 and C8 limitations stated
+- [x] Plan tasks and decision log updated
+- [x] Validator and 22 self-tests pass
+- [x] No effectiveness claim beyond the evidence
+
+Phase 1 is complete on one agent. C1 (second agent) stays open, and the two
+unchecked boxes above record why.
 
 ---
 

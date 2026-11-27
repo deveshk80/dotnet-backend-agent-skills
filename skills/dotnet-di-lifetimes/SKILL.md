@@ -13,9 +13,9 @@ description: >-
 metadata:
   domain: dotnet
   maturity: experimental
-  version: "0.1.0"
-  last-reviewed: "2026-11-12"
-  tested-against: "dotnet SDK 10.0.404 (benchmark tests and examples); agent runs: none"
+  version: "0.1.1"
+  last-reviewed: "2026-11-28"
+  tested-against: "dotnet SDK 10.0.404 (benchmark tests and examples); VS Code Copilot Chat 0.75.0 with Copilot Fusion (activation, 2026-11-26 and 2026-11-28)"
 ---
 
 # .NET dependency-injection lifetimes

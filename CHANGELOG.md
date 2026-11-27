@@ -29,6 +29,10 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 - Review-scenario build command: when `tests/` is removed, the scenario and runbook now build `src/DiReferenceService/DiReferenceService.csproj` instead of the solution, which fails with `MSB3202` because the test project is gone. Found during the runbook dry run on 2026-11-22.
 
+### Changed
+
+- `dotnet-di-lifetimes` 0.1.0 → 0.1.1: metadata now records the agent runs behind the activation results. A `description` revision (question-shaped wording, 620 → 986 characters) was trialled and **reverted**: the second activation pass fell from 7/12 to 3/11 and moved none of the five target prompts, while four previously-firing prompts stopped citing the skill. Results and reasoning: `evals/activation/dotnet-di-lifetimes.md`.
+
 ### Not yet present
 
 - Baseline measurements, three-arm runs, activation results and any evaluation report. Q4 approved the `$50` cap on 2026-11-20, so these runs are authorized but have not been executed.

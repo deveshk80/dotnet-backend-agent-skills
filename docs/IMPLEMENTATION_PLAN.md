@@ -2,8 +2,8 @@
 
 **Document type:** Execution plan (agent-facing)
 **Derived from:** `engineering_agent_skills_project_plan_v2.md` and *Engineering Agent Skills: Implementation Brief for AI Agent* (PDF)
-**Status:** Phase 0 foundation and Phase 1 non-run artifacts implemented locally on 2026-11-12; one experimental skill, benchmark, scenarios, activation prompts and scoring exist. **No agent run, evaluation report or effectiveness result exists.**
-**Last updated:** 2026-11-22
+**Status:** Phase 0 foundation and Phase 1 run in manual mode on 2026-11-22/28; one experimental skill, benchmark, scenarios, activation prompts and scoring exist, the 45-run matrix and 24-prompt activation set are recorded, and the first report is published. **No effectiveness claim is made.**
+**Last updated:** 2026-11-28
 **Decision source of truth:** `decision-log.md` (this plan indexes decisions; it never overrides the log)
 **Owner of decisions:** Human maintainer
 
@@ -80,12 +80,12 @@ Legend: ✅ implemented and verified locally · 🟡 drafted / partially verifie
 | CI workflow | `.github/workflows/validate.yml` | 🟡 | Authored and SHA-pinned; **not executed on a remote runner** (Q3) |
 | Issue/PR templates | `.github/ISSUE_TEMPLATE/*.yml`, `PULL_REQUEST_TEMPLATE.md` | ✅ | Bug, skill request, compatibility report, PR gate |
 | CODEOWNERS | `.github/CODEOWNERS` | ✅ | Comment-only by design (D5) |
-| Skill | `skills/dotnet-di-lifetimes/` | 🟡 | Written, validated, examples compiled; **experimental; no agent run, activation result or evaluation** |
+| Skill | `skills/dotnet-di-lifetimes/` | 🟡 | Written, validated, examples compiled; **experimental; tested on one agent (VS Code), no effectiveness claim** |
 | Benchmark | `evals/benchmark/di-reference-service/` | ✅ | 4/6 tests fail as designed; reference fix makes 6/6 pass; see `VERIFICATION.md` |
 | Scenarios | `evals/scenarios/dotnet-di-lifetimes/` | ✅ | Dev fix, held-out fix, review, simplicity control, negative activation |
-| Activation prompts | `evals/activation/dotnet-di-lifetimes.md` | 🟡 | 24 prompts written; **no activation result** |
+| Activation prompts | `evals/activation/dotnet-di-lifetimes.md` | ✅ | 24 prompts; 24/24 recorded, 2 passes, description revision tested and reverted |
 | Scoring | `evals/scoring/dotnet-di-lifetimes.md` | ✅ | Visible weights and aggregation rules |
-| Reports | `evals/reports/` | 🟡 | Template and status only; **no report can be published without runs** |
+| Reports | `evals/reports/` | ✅ | `dotnet-di-lifetimes-2026-11-28.md` published; per-arm run files under `runs/` |
 | Skill examples | `skills/dotnet-di-lifetimes/examples/` | ✅ | `dotnet run` on SDK 10.0.404 prints the pass line |
 | Packs | `packs/` | ⬜ | Schema documented; no pack exists |
 | Adapters | `adapters/` | ⬜ | Rules only; no tested agent path |
@@ -111,11 +111,11 @@ dotnet run --project skills/dotnet-di-lifetimes/examples/DotnetDiLifetimes.Examp
   -> All dependency-injection lifetime examples passed.
 ```
 
-**Not verified:** the GitHub Actions workflow has not run remotely; CI targets Python 3.12 while local tests ran on 3.9.6; no agent has been tested; no activation test has been run; no baseline or three-arm run has been executed; no report exists. Local .NET SDK is 10.0.404 (installed user-locally).
+**Not verified:** the GitHub Actions workflow has not run remotely; CI targets Python 3.12 while local tests ran on 3.9.6. Phase 1 ran on one agent only (VS Code Copilot Chat, manual protocol) with uncontrolled model routing (D5), and the full-skill arm's activation during scenario runs remains unverified. Local .NET SDK is 10.0.404 (installed user-locally).
 
 **Phase 0 exit criteria:** not met. Local foundations exist, but CI has not run on a runner, D2/D4/D5 remain open, and the first skill has not been through an end-to-end contributor/PR flow.
 
-**Phase 1 exit criteria:** not met. Benchmark, skill and scenarios exist; Q4 approved the $50 cap on 2026-11-20, but the baseline, activation, three-arm runs and report have not been executed.
+**Phase 1 exit criteria:** partially met. The 45-run matrix, 24-prompt activation set and first report exist, all on one agent with manual protocol; reproducibility for a second person and the second-agent requirement (C1) remain open.
 
 ---
 
@@ -132,11 +132,11 @@ Update this table as work progresses. Keep the status column consistent with §1
 | 0.5 | Evaluation methodology | 0 | DONE | Records D8: 3 runs/arm, $50 cap |
 | 0.6 | CI validator + workflow | 0 | IN REVIEW | Local validator + 22 self-tests pass; workflow authored, not executed on a remote runner |
 | 1.1 | Benchmark scaffold + DI scenarios | 1 | DONE | D7 decided (container-free .NET 10 + xUnit); fixture fails 4/6 and reference fix passes 6/6 |
-| 1.2 | Baseline run (no skill) | 1 | DEFERRED | Maintainer will run the full 15-run baseline later; partial local pass attested 2026-11-22 (R5) |
-| 1.3 | Write `dotnet-di-lifetimes` | 1 | DONE | Validator passes; examples run on SDK 10.0.404; **experimental, no agent run** |
-| 1.4 | Activation tests | 1 | NOT STARTED | 24 prompts ready; execution requires a VS Code session; Q4 approved |
-| 1.5 | Three-arm runs with variance + held-out split | 1 | NOT STARTED | Depends on 1.2; Q4 approved 2026-11-20; not yet executed |
-| 1.6 | First evaluation report | 1 | NOT STARTED | Depends on 1.5; no report exists |
+| 1.2 | Baseline run (no skill) | 1 | DONE | 15 valid runs + 1 preserved invalid attempt, 2026-11-22/23; `evals/reports/runs/2026-11-23-baseline.md` |
+| 1.3 | Write `dotnet-di-lifetimes` | 1 | DONE | Validator passes; examples run on SDK 10.0.404; **experimental** |
+| 1.4 | Activation tests | 1 | DONE | 24/24 prompts recorded; 7/12 should-activate, 10/10 scorable should-not; description revision trialled and reverted |
+| 1.5 | Three-arm runs with variance + held-out split | 1 | DONE | 15 runs per arm, 45 valid, manual protocol; `evals/reports/runs/` |
+| 1.6 | First evaluation report | 1 | DONE | `evals/reports/dotnet-di-lifetimes-2026-11-28.md` |
 | 2.1 | Containerized broker/DB + failure-injection environment | 2 | NOT STARTED | D6, D7 (Phase 2 revision) |
 | 2.2 | `reliable-message-consumer` + scenarios + results | 2 | NOT STARTED | 2.1 |
 | 2.3 | `transactional-outbox-inbox` + scenarios + results | 2 | NOT STARTED | 2.1 |
@@ -216,9 +216,9 @@ engineering-agent-skills/        # working name (D1)
 ├── evals/
 │   ├── benchmark/               # ✅ .NET 10 reference service + xUnit tests; verified locally
 │   ├── scenarios/               # ✅ 5 scenarios for dotnet-di-lifetimes
-│   ├── activation/              # ✅ 24 prompts; all results not run
+│   ├── activation/              # ✅ 24 prompts; 24/24 recorded, two passes
 │   ├── scoring/                 # ✅ deterministic scoring for dotnet-di-lifetimes
-│   └── reports/                 # ✅ template + README; no report yet
+│   └── reports/                 # ✅ Phase 1 report published 2026-11-28
 ├── examples/                    # ✅ conventions documented; skill examples live in the skill
 ├── adapters/                    # ✅ rules documented; ⬜ no tested adapter
 ├── tools/validate/              # ✅ validator.py + 22 self-tests
@@ -298,7 +298,7 @@ Automated checks support review; they never replace it.
 **Skill:** `dotnet-di-lifetimes`
 **Goal:** the full loop — broken scenario, detecting tests, baseline, skill, three-arm runs, published report.
 
-**Status 2026-11-22:** 🟡 benchmark, scenarios, scoring, activation prompts and the skill are implemented and locally verified. The maintainer recorded a **partial** local pass and deferred the full 15-run baseline to later testing (R5), so **the baseline is not recorded as complete**. **No activation or three-arm run has been executed**, no report is published and no effectiveness claim is made. D6, D7 and Q4 are decided; the $50 cap is released. A manual runbook is prepared at `evals/runbook/dotnet-di-lifetimes.md`. **Deviation (C8):** the skill (1.3) was authored before the blocked no-skill baseline (1.2); the baseline remains unrecorded and the first report must record the ordering.
+**Status 2026-11-28:** 🟡 the loop is closed on one agent. Benchmark, scenarios, scoring, activation prompts and the skill are implemented; 45 scenario runs (15 per arm) and 24 activation prompts are recorded under the manual protocol; the first report is published at `evals/reports/dotnet-di-lifetimes-2026-11-28.md`. **No effectiveness claim is made**: three runs per arm is a variance check, the model router is uncontrolled (D5), and skill activation during the scenario runs was not verified. **Deviation (C8):** the skill (1.3) was authored before the no-skill baseline (1.2); both are now recorded, out of the planned order, and the report states it. C1 (one agent) remains open.
 
 > **Constraint (recorded 2026-11-11):** only the **VS Code agent** is available for testing. Use a documented manual protocol, label every result as manual, and do not claim automated/headless execution. The second-agent requirement for launch is tracked as gap **C1** in the decision log.
 
@@ -308,17 +308,17 @@ Automated checks support review; they never replace it.
 |---|---|---|
 | Benchmark fixture | `evals/benchmark/di-reference-service/` | Fails 4/6 tests; reference fix passes 6/6; SDK 10.0.404 |
 | Benchmark evidence | `evals/benchmark/VERIFICATION.md` | Commands and observed output recorded |
-| Dev fix scenario | `evals/scenarios/dotnet-di-lifetimes/fix-captive-dependency.md` | Check written; no agent run |
-| Held-out fix scenario | `evals/scenarios/dotnet-di-lifetimes/fix-hosted-service-scope.md` | Check written; no agent run |
-| Review scenario | `evals/scenarios/dotnet-di-lifetimes/review-lifetimes.md` | Rubric written; no agent run |
+| Dev fix scenario | `evals/scenarios/dotnet-di-lifetimes/fix-captive-dependency.md` | 3 runs per arm recorded |
+| Held-out fix scenario | `evals/scenarios/dotnet-di-lifetimes/fix-hosted-service-scope.md` | 3 runs per arm recorded |
+| Review scenario | `evals/scenarios/dotnet-di-lifetimes/review-lifetimes.md` | Rubric written; 3 runs per arm recorded |
 | Simplicity control | `evals/scenarios/dotnet-di-lifetimes/simplicity-pending-count.md` | Hidden check fails before and passes after |
-| Negative activation | `evals/scenarios/dotnet-di-lifetimes/negative-activation-rename.md` | Checks written; no agent run |
+| Negative activation | `evals/scenarios/dotnet-di-lifetimes/negative-activation-rename.md` | 3 runs per arm recorded |
 | Scoring | `evals/scoring/dotnet-di-lifetimes.md` | Visible component weights |
-| Activation prompts | `evals/activation/dotnet-di-lifetimes.md` | 24 prompts; no results |
-| Manual runbook | `evals/runbook/dotnet-di-lifetimes.md` | Prepared; not executed |
-| Phase 1 testing plan | `evals/runbook/phase-1-testing.md` | Exact steps, commands, prompts and pass criteria; not executed |
+| Activation prompts | `evals/activation/dotnet-di-lifetimes.md` | 24/24 recorded; 2 passes |
+| Manual runbook | `evals/runbook/dotnet-di-lifetimes.md` | Prepared; executed manually for Phase 1 |
+| Phase 1 testing plan | `evals/runbook/phase-1-testing.md` | Exact steps, commands, prompts and pass criteria; executed manually |
 | Skill | `skills/dotnet-di-lifetimes/` | Validator passes; examples run |
-| Report | `evals/reports/README.md`, `TEMPLATE.md` | **No report published; runs blocked** |
+| Report | `evals/reports/dotnet-di-lifetimes-2026-11-28.md` | Published 2026-11-28 |
 
 ### 6.1 Tasks and acceptance criteria
 
@@ -366,16 +366,16 @@ No `scripts/`.
 
 ### 6.5 Exit criteria
 
-**Status 2026-11-20:** 2 of 5 met. Q4 approved the cap, but no run exists, so no report can be reproduced yet.
+**Status 2026-11-28:** 4 of 5 met. All runs are recorded and the report is published; reproducibility by a second person and a second agent remain open.
 
 - [ ] Another person can reproduce the report from documented steps.
-  - No report exists yet. The benchmark and checks are reproducible; runs are authorized but not executed.
-- [ ] Skill tested on at least one agent; activation results recorded.
-  - Blocked: no agent run; prompts written only.
+  - The commands, prompts, checks and deviations are documented and the validator passes; raw transcripts are operator-held and not committed, so an independent reproduction has not been attempted.
+- [x] Skill tested on at least one agent; activation results recorded.
+  - VS Code Copilot Chat 0.75.0, manual protocol: 24/24 activation prompts and 45 scenario runs recorded.
 - [x] Skill passes the quality checklist and structural validation.
   - Validator passes; references cite Microsoft Learn; examples run; checklist items addressed. No domain reviewer exists (D5).
-- [ ] Report published under `evals/reports/` including null results, limitations, run counts, dev vs held-out split, cost/time.
-  - Blocked by 1.2/1.5; Q4 is approved (2026-11-20).
+- [x] Report published under `evals/reports/` including null results, limitations, run counts, dev vs held-out split, cost/time.
+  - `evals/reports/dotnet-di-lifetimes-2026-11-28.md`; null and invalid runs listed, cost $0, duration not recorded.
 - [x] Deviations and assumptions logged.
   - D7, A10, A11, C8 and R4 in the decision log; R4 records verification.
 

@@ -221,8 +221,8 @@
 | C4 | DCO+CLA both drafted, neither selected | `CONTRIBUTING.md` carries a marked `TODO(D3)`; no sign-off requirement enforced in CI yet | IN FORCE |
 | C5 | License still open | No `LICENSE`, no license headers/frontmatter, no badge; avoid language that invites reuse | IN FORCE |
 | C6 | Public name still open | No tags, releases, badges or announcements using the working name | IN FORCE |
-| C7 | Phase 1 benchmark exists but no agent run exists | Q4 approval recorded 2026-11-20; baseline, activation and three-arm runs are authorized. None has executed yet; do not publish effectiveness claims until they do. | OPEN |
-| C8 | The skill (1.3) was authored before the no-skill baseline (1.2), which the plan intended to run first | The baseline will still be run as the no-skill arm; the first report must state that the original ordering was not followed. The skill was written from public .NET guidance, not from baseline observations. | OPEN |
+| C7 | Phase 1 benchmark exists but no agent run exists | **Closed 2026-11-28:** 45 scenario runs and 24 activation prompts recorded on VS Code Copilot Chat, report published. No effectiveness claim: three runs per arm is a variance check and activation during the scenario runs is unverified. | CLOSED 2026-11-28 |
+| C8 | The skill (1.3) was authored before the no-skill baseline (1.2), which the plan intended to run first | **Closed 2026-11-28:** the no-skill arm was run and the report states that the original ordering was not followed. The skill was written from public .NET guidance, not from baseline observations. | CLOSED 2026-11-28 |
 
 ---
 
@@ -309,7 +309,7 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 - **Attestation record:** `evals/reports/attestations/2026-11-22-baseline.md`.
 - **What it supports:** a reported partial pass in the maintainer's environment.
 - **What it does not support:** 15 of 15 runs, per-scenario outcomes, agent/model versions, wall time, spend, rubric scores, or any effectiveness claim. It is not independently verified.
-- **Effect on task 1.2:** `DEFERRED` — the full baseline will be run later. The partial attestation is evidence of activity, not completion.
+- **Effect on task 1.2:** superseded on 2026-11-23/28 by the full 15-run baseline and the other two arms; the attestation remains the record of the earlier partial pass and is not counted separately. Current results: `evals/reports/dotnet-di-lifetimes-2026-11-28.md`.
 
 ---
 
@@ -327,3 +327,8 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-20 | 8 | Manual Phase 1 runbook prepared (not executed); C8 logged for authoring the skill before the no-skill baseline; Q4 spend approval still open | Agent |
 | 2026-11-20 | 9 | Q4 approved: maintainer is approver, $50 cap released for the 45-run Phase 1 matrix; runs authorized but none executed; C7 stays open until results exist | Agent, Q4 approved by maintainer |
 | 2026-11-22 | 10 | Partial baseline attestation recorded (R5): local checks reported passing, but full 15-run baseline deferred; scope, run counts and per-run artifacts missing; no effectiveness claim; task 1.2 `DEFERRED` | Agent, attestation by maintainer |
+| 2026-11-23 | 11 | Baseline arm executed: 15 valid runs + 1 preserved invalid attempt; scores re-derived from the Copilot session store after the first pass (D8) | Agent, runs by maintainer |
+| 2026-11-24 | 12 | Generic arm (15 runs) and full-skill arm (15 runs) executed from `ffa4153` under deviation D9; skill package hash `c5a43fcb...`; activation unverified in the full-skill arm | Agent, runs by maintainer |
+| 2026-11-26 | 13 | Activation set executed (24 prompts, manual, pass 1): should-activate 7/12, should-not 10/10 scorable with 2 invalid; no activation telemetry exists in the client, so citation-based grading is used and labelled proxy | Agent, runs by maintainer |
+| 2026-11-28 | 14 | Activation pass 2 trialled a longer `description` (skill 0.1.1); result 3/11 with no target prompt moving and four regressions, so the description was reverted; D10 records that only the 12 should-activate prompts were re-run | Agent, runs by maintainer |
+| 2026-11-28 | 15 | First Phase 1 report published (`evals/reports/dotnet-di-lifetimes-2026-11-28.md`); C7 and C8 closed; plan tasks 1.2, 1.4, 1.5 and 1.6 marked DONE; C1 remains open | Agent |

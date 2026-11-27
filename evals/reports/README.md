@@ -1,23 +1,28 @@
 # Evaluation reports
 
-**No report is published yet.** The first report (`dotnet-di-lifetimes`) cannot
-be produced until baseline and three-arm runs are executed. No effectiveness
-claim is made anywhere in this repository.
+**One report is published:** `dotnet-di-lifetimes-2026-11-28.md`. It records the
+45-run three-arm matrix and the 24-prompt activation set on VS Code Copilot Chat,
+under the manual protocol. No effectiveness claim is made: three runs per arm is a
+variance check, the model router is uncontrolled (D5), and skill activation during
+the scenario runs was not verified.
 
 ## Status
 
 | Item | Status | Blocker |
 |---|---|---|
 | Benchmark and scenarios | Implemented, deterministic checks verified locally | — |
-| Baseline run (task 1.2) | Deferred to later maintainer testing; partial pass attested 2026-11-22 | Full 15-run baseline not recorded; see `attestations/2026-11-22-baseline.md` |
-| Three-arm runs (task 1.5) | Not started | 1.2; D8 cost cap released |
-| First report (task 1.6) | Not started | 1.5 |
+| Baseline run (task 1.2) | **Recorded 2026-11-22/23**: 15 valid runs, 1 invalid preserved | — |
+| Generic arm (task 1.5) | **Recorded 2026-11-24**: 15 valid runs | — |
+| Full-skill arm (task 1.5) | **Recorded 2026-11-24**: 15 valid runs | — |
+| Activation (task 1.4) | **Recorded 2026-11-26/28**: 24/24 prompts, 2 passes | — |
+| First report (task 1.6) | **Published 2026-11-28** | — |
+| Second agent (C1) | Not started | Only VS Code was available |
 
 Execution checklist: `evals/runbook/phase-1-testing.md`.
 
 The plan requires 3 runs per arm per scenario and a $50 total cap (D8). Q4
-recorded the maintainer as approver and released the cap on 2026-11-20. No run
-has executed yet. The ordered execution plan is
+recorded the maintainer as approver and released the cap on 2026-11-20. Spend was
+$0 (free Copilot plan). The ordered execution plan is
 `evals/runbook/dotnet-di-lifetimes.md`.
 
 ## Rules
@@ -25,8 +30,8 @@ has executed yet. The ordered execution plan is
 - Publish null, negative and invalid runs.
 - Report dev and held-out results separately.
 - Never publish a run from conditions that cannot be reproduced.
-- Use the template in `TEMPLATE.md`; name the result
-  `reports/dotnet-di-lifetimes-<YYYY-MM-DD>.md` only when runs exist.
+- Use the template in `TEMPLATE.md`; the published report is
+  `dotnet-di-lifetimes-2026-11-28.md`.
 
 ## What the current evidence does show
 
