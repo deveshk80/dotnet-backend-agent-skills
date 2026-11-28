@@ -85,7 +85,8 @@ git push --force-with-lease
 ```
 
 CI checks every commit in a pull request (`tools/ci/check_dco.sh`). Commits made
-before the DCO was adopted are exempt. AI-assisted commits are welcome, but the
+before the DCO was adopted are exempt, and so are commits by Dependabot, which
+cannot sign off; the maintainer who merges a bot PR is responsible for it. AI-assisted commits are welcome, but the
 human who submits them signs off and is accountable for them (see "AI-assisted
 contributions").
 
