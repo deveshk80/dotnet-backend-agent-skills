@@ -73,20 +73,20 @@ skills. A real user and real feedback are worth more than skill number two.
 | A5 | **README rewrite** for users: problem → 60-second install → before/after example → what was measured → limits | Decision codes and governance moved below the fold or into `docs/`; the first screen has no internal jargon |
 | A6 | **Before/after demo**: one real transcript pair from the headless runner where the skill changed the outcome or explanation | Committed under `examples/` with model and version; claims match the evidence exactly |
 | A7 | **Contributor terms** (D3): ~~pick DCO or CLA~~ **done 2026-11-28: DCO**, sign-off checked in CI | ✅ |
-| A8 | **Release v0.1.0** (D10): SemVer per skill, repo tag, release notes from `CHANGELOG.md` | GitHub release exists; skill `maturity` stays `experimental` |
+| A8 | **Release v0.1.0** (D10): make the repo public (D12), turn on S1–S3 the same day, then tag; release notes from `CHANGELOG.md` | Repo public; S1–S3 verified on; GitHub release exists; skill `maturity` stays `experimental` |
 | A9 | Fix remaining stale status text (`examples/README.md`, `packs/README.md`, `CONTRIBUTING.md`) | Validator clean; no "no skill exists" statements remain |
 
 **Security gates before the v0.1.0 release (A8 is blocked until all hold):**
 
 | # | Gate | Done when |
 |---|---|---|
-| S1 | Private vulnerability reporting enabled on GitHub; `SECURITY.md` points to it (removes `TODO(D5)` contact) | A report can be filed privately |
-| S2 | `main` protected (PRs only, CI required, no force-push); release tags protected | Repository settings checked and recorded |
-| S3 | Secret scanning with push protection on; Dependabot for GitHub Actions | Settings on; first Dependabot run seen |
+| S1 | Private vulnerability reporting enabled on GitHub; `SECURITY.md` points to it | **Blocked until public (D12).** Interim contact process in `SECURITY.md` done 2026-11-28 |
+| S2 | `main` protected (PRs only, CI required, no force-push); release tags protected | **Blocked until public (D12)**: needs a public repo or GitHub Pro |
+| S3 | Secret scanning with push protection on; Dependabot for GitHub Actions | Dependabot alerts, security fixes and `dependabot.yml` **done 2026-11-28**; secret scanning **blocked until public** |
 | S4 | Marketplace entry and copy guides pinned to a release tag, never `main` | A2/A3 reviewed against `docs/security.md` → "Distribution" |
 | S5 | Guardrails snippets follow the snippet rules | A4 reviewed against `docs/security.md` → "Guardrails snippets" |
 | S6 | "Agent got it wrong" template warns against pasting secrets, proprietary code or personal data | B1 template contains the warning |
-| S7 | CODEOWNERS covers `skills/`, `tools/`, `.github/` | File updated (maintainer identity, D5) |
+| S7 | CODEOWNERS covers `skills/`, `tools/`, `.github/` | ✅ Done 2026-11-28 (`@deveshk80`, also `evals/`) |
 
 Not in Phase A: new skills, installers or scripts, more languages.
 

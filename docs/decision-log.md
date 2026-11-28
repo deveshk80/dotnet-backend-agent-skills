@@ -2,7 +2,7 @@
 
 **Project:** `dotnet-reliability-skills` (public name, D11; formerly the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 21 (security review of the plan)
+**Opened:** 2026-11-11 · **Revision:** 22 (D12 visibility; maintainer recorded)
 **Decision owner:** Maintainer (identity not recorded — see D5)
 **Last updated:** 2026-11-22
 
@@ -40,7 +40,8 @@
 | D2 | License model | **DECIDED** (MIT) | Phase 0 |
 | D3 | Contributor terms | **DECIDED** (DCO 1.1) | Phase 0 |
 | D4 | Agent Skills spec revision + limits | PROPOSED | Phase 0 |
-| D5 | Maintainers and reviewers | OPEN | Phase 0 (non-blocking) |
+| D5 | Maintainers and reviewers | **PARTIAL** (maintainer `@deveshk80`; reviewers open) | Phase 0 (non-blocking) |
+| D12 | Repository visibility and commit identity | **DECIDED** (private until v0.1.0; noreply email) | Before public launch |
 | D6 | Technology versions (.NET) | **DECIDED** | Phase 1 |
 | D7 | Benchmark implementation | **DECIDED** (Phase 1 scope) | Phase 1 |
 | D8 | Evaluation protocol + cost cap | **DECIDED** | Phase 1 |
@@ -173,12 +174,24 @@
 - **Action required:** maintainer confirmation of the pinning method (URL + date + commit reference) and of the limits in R1.
 - **Safe default:** implement validator limits from R1 and label them `pinned-by-url-and-date`.
 
-### D5 — Maintainers and reviewers — OPEN
+### D5 — Maintainers and reviewers — PARTIAL
+
+- **Update (2026-11-28, maintainer):** the maintainer is GitHub user `@deveshk80`, recorded in `.github/CODEOWNERS` for `skills/`, `tools/`, `.github/` and `evals/` (security gate S7). External domain reviewers are still open and are needed for roadmap task C4.
+
+**Original entry:**
 
 - **Needed by:** Phase 0 (non-blocking); Phase 2/3 reviews.
 - **Recommendation:** none. Do not list owners before they volunteer.
 - **Safe default:** `CODEOWNERS` absent or comment-only; no reviewer names in skills or README.
 - **Note:** the repository currently has no recorded maintainer identity, which also blocks `SECURITY.md` contact details and the README "About the maintainer" section.
+
+### D12 — Repository visibility and commit identity — DECIDED
+
+- **Decision (2026-11-28, maintainer):** keep the repository **private until the v0.1.0 release**, then make it public and turn on gates S1–S3 the same day.
+- **Why:** on a free GitHub plan, branch/tag protection, secret scanning with push protection and private vulnerability reporting are only available for public repositories. Going public early would expose an unfinished project.
+- **Commit identity:** new commits in this repository use the GitHub noreply address (repo-local `git config user.email`). The 14 commits before this decision carry the maintainer's personal email; history is **not** rewritten, so that address becomes public with the repository. The maintainer accepted this.
+- **Pre-publication check (2026-11-28):** full-history scan with the validator's secret patterns found no secrets; no tracked file contains a home-directory path.
+- **Already enabled while private:** Dependabot alerts and automated security fixes; `.github/dependabot.yml` for GitHub Actions.
 
 ### D9 — Distribution approach — OPEN
 
@@ -357,3 +370,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-28 | 19 | D11 decided: public name `dotnet-reliability-skills` (0 GitHub repositories with that name); D1 superseded, C6 closed; README, LICENSE, validator and plan titles renamed; landscape of existing .NET skill collections recorded and roadmap repositioned on the reliability gap | Agent, D11 decided by maintainer |
 | 2026-11-28 | 20 | D3 decided: DCO 1.1 (no CLA); CONTRIBUTING section, PR checkbox and CI sign-off check (`tools/ci/check_dco.sh`, pre-adoption commits exempt); C4 closed | Agent, D3 decided by maintainer |
 | 2026-11-28 | 21 | Security review of the plan: validator gains skill-content checks (hidden/bidi/tag characters and pipe-to-shell are errors; HTML comments, encoded blobs and non-allowlisted links warn); runner allow-list drops shell readers and `find`, strips credential-like env vars and redacts secrets from evidence; `security.md` adds the reliability domain checklist and rules for guardrails snippets, distribution and the evaluation harness; roadmap adds security gates S1–S7 before v0.1.0 and a security scenario per new skill | Agent |
+| 2026-11-28 | 22 | D12 decided (private until v0.1.0, then public with S1–S3; noreply commit email, history not rewritten); D5 partial (maintainer `@deveshk80` in CODEOWNERS); Dependabot automated security fixes enabled and `dependabot.yml` added for Actions; SECURITY.md interim contact process; history scan clean | Agent, D12 decided by maintainer |

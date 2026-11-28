@@ -1,4 +1,9 @@
-# CODEOWNERS is intentionally empty until maintainers and reviewers volunteer.
-# Do not add placeholder owners. See docs/decision-log.md (D5).
-# When owners exist, add one line per path, for example:
-#   /skills/dotnet-di-lifetimes/  @username
+# Code owners review every change to the paths below (security gate S7).
+# Skills are loaded by other people's agents, and tools/.github control what CI
+# trusts, so these paths always need the maintainer's review.
+# Maintainer recorded in docs/decision-log.md (D5).
+
+/skills/    @deveshk80
+/tools/     @deveshk80
+/.github/   @deveshk80
+/evals/     @deveshk80

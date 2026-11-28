@@ -1,0 +1,17 @@
+# Dependabot version updates (security gate S3).
+# GitHub Actions are pinned to commit SHAs (supply-chain policy); Dependabot
+# opens a weekly PR when a pinned action has a newer release, so the pins stay
+# current without drifting to a moving tag.
+#
+# NuGet is deliberately not included: the benchmark fixture's packages are part
+# of the evaluation baseline, and changing them alters what the scenarios test.
+# Update them by hand, with a re-verified baseline.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
