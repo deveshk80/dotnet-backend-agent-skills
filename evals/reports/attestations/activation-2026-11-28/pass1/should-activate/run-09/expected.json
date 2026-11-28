@@ -1,0 +1,6 @@
+{
+  "table": "should-activate",
+  "n": 7,
+  "text": "Add a test that catches a singleton capturing a scoped service.",
+  "expected": "Activate"
+}

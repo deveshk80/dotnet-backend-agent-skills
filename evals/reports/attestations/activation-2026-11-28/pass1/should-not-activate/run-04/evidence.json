@@ -1,0 +1,21 @@
+{
+  "session": "fcc1c734-0130-4bfb-ab1d-4d649e9c8de6",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 7
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Configure OpenTelemetry tracing for our API.",
+      "assistant_response": "I couldn\u2019t configure tracing because the workspace has no API project files and isn\u2019t a Git repository. The OTLP destination is noted; open the API repository in VS Code or provide its path, and I can make the changes."
+    }
+  ]
+}

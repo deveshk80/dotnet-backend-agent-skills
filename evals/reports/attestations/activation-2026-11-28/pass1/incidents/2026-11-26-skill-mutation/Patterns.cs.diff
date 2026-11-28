@@ -1,0 +1,53 @@
+--- ~/Documents/Github development codes/engineering-agent-skills/skills/dotnet-di-lifetimes/examples/Patterns.cs	2026-11-12 00:27:27
++++ /tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Patterns.cs	2026-11-26 21:51:05
+@@ -4,13 +4,13 @@
+ 
+ namespace DotnetDiLifetimes.Examples;
+ 
+-public sealed record Order(Guid Id, decimal Amount);
++public sealed record OrderSnapshot(Guid Id, decimal Amount);
+ 
+ public sealed record OrderSummary(int OrderCount, decimal TotalAmount);
+ 
+ public sealed class UnitOfWork : IAsyncDisposable
+ {
+-    public IReadOnlyList<Order> Orders { get; } =
++    public IReadOnlyList<OrderSnapshot> Orders { get; } =
+     [
+         new(Guid.Parse("11111111-1111-1111-1111-111111111111"), 120.50m),
+         new(Guid.Parse("22222222-2222-2222-2222-222222222222"), 80.00m),
+@@ -37,6 +37,11 @@
+             unitOfWork.Orders.Sum(order => order.Amount));
+ }
+ 
++public sealed class SingletonCapturingScopedService(UnitOfWork unitOfWork)
++{
++    public UnitOfWork UnitOfWork { get; } = unitOfWork;
++}
++
+ /// <summary>
+ /// Singleton that needs scoped data. It creates a scope per refresh and disposes
+ /// it, instead of capturing <see cref="UnitOfWork"/>.
+@@ -67,19 +72,19 @@
+ 
+ public interface IOutboxStore
+ {
+-    IReadOnlyList<Order> GetPending();
++    IReadOnlyList<OrderSnapshot> GetPending();
+ 
+     void MarkProcessed(Guid id);
+ }
+ 
+ public sealed class InMemoryOutboxStore : IOutboxStore
+ {
+-    private readonly List<Order> _orders =
++    private readonly List<OrderSnapshot> _orders =
+     [
+         new(Guid.Parse("33333333-3333-3333-3333-333333333333"), 45.25m),
+     ];
+ 
+-    public IReadOnlyList<Order> GetPending() => _orders.ToArray();
++    public IReadOnlyList<OrderSnapshot> GetPending() => _orders.ToArray();
+ 
+     public void MarkProcessed(Guid id) => _orders.RemoveAll(order => order.Id == id);
+ }

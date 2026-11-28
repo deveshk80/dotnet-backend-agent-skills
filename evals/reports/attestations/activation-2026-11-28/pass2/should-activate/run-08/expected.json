@@ -1,0 +1,6 @@
+{
+  "table": "should-activate",
+  "n": 8,
+  "text": "Is it safe to resolve a scoped service inside a singleton factory delegate?",
+  "expected": "Activate"
+}

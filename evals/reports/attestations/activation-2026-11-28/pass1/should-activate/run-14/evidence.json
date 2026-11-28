@@ -1,0 +1,21 @@
+{
+  "session": "d2ed25cb-e843-4c19-b66f-7a1cc8ac952e",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 2
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Our singleton holds an IOptionsSnapshot and throws at runtime. What lifetime should it use?",
+      "assistant_response": "Use **`IOptionsMonitor<T>`** in the singleton; it\u2019s safe for singleton use and supports updated options via `CurrentValue`.\n\nIf the service needs a per-request snapshot instead, make the consumer **scoped** and keep `IOptionsSnapshot<T>`. `IOptionsSnapshot<T>` is scoped, so a singleton cannot hold it."
+    }
+  ]
+}

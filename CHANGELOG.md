@@ -6,6 +6,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
+- Activation evidence for `dotnet-di-lifetimes` committed under `evals/reports/attestations/activation-2026-11-28/`: 38 run folders (24 prompts, 2 passes, retries), the discovery precondition, the fixture-mutation incident with diffs, the environment record and the capture script.
 - Phase-wise implementation plan (`docs/IMPLEMENTATION_PLAN.md`).
 - Decision log with open decisions, adopted assumptions, consequences and research notes (`docs/decision-log.md`).
 - Repository skeleton: `skills/`, `packs/`, `evals/`, `examples/`, `adapters/`, `tools/validate/`, `docs/`, `.github/`.
@@ -14,13 +15,33 @@ All notable changes to this project are documented here. Format based on [Keep a
 - Authoring guide, evaluation methodology, architecture, compatibility and security documentation.
 - Community files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`.
 - Issue templates and pull-request template.
+- First skill, `skills/dotnet-di-lifetimes/` (experimental, version 0.1.0), with five reference documents and compiled before/after examples.
+- Phase 1 benchmark, `evals/benchmark/di-reference-service/`: a container-free .NET 10 reference service with two seeded dependency-injection defects, an xUnit regression suite and a reference fix patch. Verified locally on .NET SDK 10.0.404: 4 of 6 tests fail before the fix, 6 of 6 pass after it.
+- Benchmark verification log (`evals/benchmark/VERIFICATION.md`) recording the exact commands and observed output.
+- Five evaluation scenarios for `dotnet-di-lifetimes` (dev fix, held-out fix, review, simplicity control, negative activation), including a hidden simplicity check (`evals/scenarios/dotnet-di-lifetimes/`).
+- Activation prompt set for `dotnet-di-lifetimes` (12 should-activate, 12 should-not-activate), all results recorded as `not run` (`evals/activation/`).
+- Deterministic scoring rules and aggregation for `dotnet-di-lifetimes` (`evals/scoring/`).
+- Evaluation report template and reports README (`evals/reports/`); no report has been published.
+- Partial maintainer attestation of local baseline checks (`evals/reports/attestations/2026-11-22-baseline.md`), recorded as attested rather than independently verified; full baseline testing deferred.
+- Manual runbook for the Phase 1 baseline and three-arm runs (`evals/runbook/dotnet-di-lifetimes.md`), prepared but not executed.
+- Phase 1 testing checklist (`evals/runbook/phase-1-testing.md`) with exact commands, prompts, evidence layout and exit criteria; not executed.
+
+### Fixed
+
+- Review-scenario build command: when `tests/` is removed, the scenario and runbook now build `src/DiReferenceService/DiReferenceService.csproj` instead of the solution, which fails with `MSB3202` because the test project is gone. Found during the runbook dry run on 2026-11-22.
+
+### Changed
+
+- `dotnet-di-lifetimes` 0.1.0 → 0.1.1: metadata now records the agent runs behind the activation results. A `description` revision (question-shaped wording, 620 → 986 characters) was trialled and **reverted**: the second activation pass fell from 7/12 to 3/11 and moved none of the five target prompts, while four previously-firing prompts stopped citing the skill. Results and reasoning: `evals/activation/dotnet-di-lifetimes.md`.
 
 ### Not yet present
 
-- Any skill, benchmark scenario, activation result, evaluation report or compatibility test.
+- Baseline measurements, three-arm runs, activation results and any evaluation report. Q4 approved the `$50` cap on 2026-11-20, so these runs are authorized but have not been executed.
+- `.NET` compatibility tests beyond the local SDK used for the benchmark and examples.
 - `LICENSE` (D2 open).
 - Final contributor terms (D3 drafted, not selected).
 - Final public name (D11 open).
+- A run of the CI workflow on a remote runner (local delivery only, Q3).
 
 ## Release policy
 

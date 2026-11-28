@@ -1,0 +1,21 @@
+{
+  "session": "5178e8f2-6053-4783-aeff-56938ebaf8e4",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 3
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "We resolve a scoped service from the root provider and it is only disposed at shutdown.",
+      "assistant_response": "That\u2019s expected when resolving a scoped service from the **root provider**: it\u2019s effectively held by the root and disposed only when the root provider shuts down.\n\nResolve it from a short-lived scope instead:\n\n```csharp\nawait using var scope = serviceScopeFactory.CreateAsyncScope();\nvar service = scope.ServiceProvider.GetRequiredService<IMyService>();\n\nawait service.DoWorkAsync();\n```\n\nCreate and dispose a scope for each request or unit of work. For a hosted service, use `IServiceScopeFactory` to create one per iteration. Keep `ValidateScopes` enabled so root-provider resolutions are caught. Don\u2019t dispose the resolved service yourself; disposing the scope handles it."
+    }
+  ]
+}

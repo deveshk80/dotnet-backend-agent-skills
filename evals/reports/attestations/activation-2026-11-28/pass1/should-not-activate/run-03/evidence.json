@@ -1,0 +1,21 @@
+{
+  "session": "c4c664d0-2ecb-47b7-ba46-b7847233a5c6",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "mai-code-2-flash",
+      "n": 4
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Write an outbox table migration.",
+      "assistant_response": "Created the outbox migration:\n\n- [Up migration](/private/tmp/p1-activation/migrations/20261126215404_create_outbox.up.sql)\n- [Down migration](/private/tmp/p1-activation/migrations/20261126215404_create_outbox.down.sql)"
+    }
+  ]
+}

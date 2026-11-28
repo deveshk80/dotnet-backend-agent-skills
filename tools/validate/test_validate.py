@@ -151,6 +151,16 @@ class ValidatorTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("link escapes the repository", output)
 
+    def test_verbatim_evidence_links_are_not_checked(self):
+        evidence = self.root / "evals" / "reports" / "attestations" / "run-01"
+        evidence.mkdir(parents=True)
+        (evidence / "transcript.md").write_text(
+            "# Capture\n\nCited [file](/private/tmp/scratch/examples/Program.cs:20).\n",
+            encoding="utf-8",
+        )
+        code, output = self.run_validator()
+        self.assertEqual(code, 0, output)
+
     def test_stale_review_warns_but_passes(self):
         old = (date.today() - timedelta(days=400)).isoformat()
         self.add_skill(skill_text(reviewed=old))

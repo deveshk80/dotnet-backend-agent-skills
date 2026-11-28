@@ -1,0 +1,21 @@
+{
+  "session": "a0bda370-9932-4dde-adc5-680a5a744ac3",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 3
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "A transient IDisposable resolved from the root provider keeps growing memory.",
+      "assistant_response": "With the built-in .NET DI container, this is expected: disposable transients resolved from the **root provider** are tracked for disposal when that provider shuts down. If you keep resolving them, they can accumulate in memory until then.\n\nResolve them inside a short-lived scope instead:\n\n```csharp\nusing var scope = scopeFactory.CreateScope();\nvar service = scope.ServiceProvider.GetRequiredService<MyDisposable>();\nservice.DoWork();\n```\n\nDispose the scope at the end of each operation (or loop iteration); the container will dispose the transient with it. For async disposal, use `CreateAsyncScope()` and `await using`.\n\nIf you need to return an instance for the caller to own, use a factory that creates it outside the container\u2019s tracking, and have the caller dispose it. Don\u2019t manually dispose a service resolved from a scope."
+    }
+  ]
+}

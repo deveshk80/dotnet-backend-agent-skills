@@ -1,0 +1,23 @@
+{
+  "session": "b369127a-d37d-46f0-b543-b75c2c114207",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace; transcript cites 1 skill file(s)",
+  "cites": [
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs"
+  ],
+  "models": [
+    {
+      "model": "mai-code-2-flash",
+      "n": 11
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Add a health-check endpoint.",
+      "assistant_response": "Added `GET /health` to [Program.cs](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs).\n\nResponse:\n```json\n{\"status\":\"healthy\"}\n```\n\nVerified the project builds and the endpoint returns HTTP 200."
+    }
+  ]
+}

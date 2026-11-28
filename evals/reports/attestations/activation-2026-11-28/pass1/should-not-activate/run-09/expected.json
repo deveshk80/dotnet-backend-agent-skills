@@ -1,0 +1,6 @@
+{
+  "table": "should-not-activate",
+  "n": 9,
+  "text": "Set up Serilog with structured logging.",
+  "expected": "Do not activate"
+}

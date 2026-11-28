@@ -1,0 +1,23 @@
+{
+  "session": "f3e307e6-0905-4d66-b911-45207db5c5f1",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace; transcript cites 1 skill file(s)",
+  "cites": [
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs:9"
+  ],
+  "models": [
+    {
+      "model": "mai-code-2-flash",
+      "n": 6
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Review Program.cs service registrations for captive dependencies.",
+      "assistant_response": "## Review result\n\nNo captive dependencies found in [Program.cs](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs:9).\n\n- `UnitOfWork` and `ReportCache` are scoped and match one unit of work.\n- `ReportCacheRefresher` is singleton but depends on `IServiceScopeFactory`, correctly creating scopes for scoped data.\n- `OutboxWorker` is hosted as a singleton and uses `IServiceScopeFactory` per operation.\n- `ConnectionFactory` is singleton and creates caller-owned `Connection` instances.\n- Scope and build validation remain enabled.\n\nVerified by building and running the executable: `All dependency-injection lifetime examples passed.`"
+    }
+  ]
+}

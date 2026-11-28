@@ -1,0 +1,21 @@
+{
+  "session": "f7ca22fe-2832-42d4-b310-680403604bb1",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "mai-code-2-flash",
+      "n": 2
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Who should dispose a service that the DI container created?",
+      "assistant_response": "The DI container should dispose services it creates.\n\n- **Singleton:** disposed when the root container/provider is disposed.\n- **Scoped/transient:** disposed when their creating scope is disposed.\n- **Instances registered with `AddSingleton(instance)`:** your code owns them; the container does not dispose them.\n- **Objects created with `new` or `ActivatorUtilities`:** the creator owns disposal.\n\nDo not call `Dispose()` on a service received through constructor injection."
+    }
+  ]
+}

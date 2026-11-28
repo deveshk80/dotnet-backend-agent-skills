@@ -1,0 +1,23 @@
+{
+  "session": "13744c1c-454e-4869-b2b8-392aa473a824",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace; transcript cites 1 skill file(s)",
+  "cites": [
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/references/disposal-and-factories.md"
+  ],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 4
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "A transient IDisposable resolved from the root provider keeps growing memory.",
+      "assistant_response": "A disposable transient resolved from the **root provider** is retained for disposal when the root provider shuts down. In a long-running process, that can look like unbounded memory growth. `ValidateScopes` won\u2019t catch this case.\n\nResolve it from a short-lived scope instead:\n\n```csharp\nawait using var scope = scopeFactory.CreateAsyncScope();\nvar service = scope.ServiceProvider.GetRequiredService<MyDisposableTransient>();\nawait service.ExecuteAsync();\n```\n\nDispose the scope at the end of each operation; it owns and disposes the service. If the object must be disposed sooner, use a factory that returns a caller-owned instance and dispose it with `using` or `await using`.\n\nI didn\u2019t find application code or registrations to change in the workspace\u2014only the DI lifetime examples and guidance in [disposal-and-factories.md](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/references/disposal-and-factories.md)."
+    }
+  ]
+}

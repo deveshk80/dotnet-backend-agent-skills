@@ -1,0 +1,48 @@
+--- ~/Documents/Github development codes/engineering-agent-skills/skills/dotnet-di-lifetimes/examples/Program.cs	2026-11-12 00:27:38
++++ /tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs	2026-11-28 00:38:52
+@@ -20,6 +20,8 @@
+     ValidateOnBuild = true,
+ });
+ 
++AssertCaptiveDependencyIsRejected();
++
+ // 1. Scoped cache: lifetime matches the unit of work, and the scope disposes it.
+ UnitOfWork unitOfWork;
+ await using (var scope = provider.CreateAsyncScope())
+@@ -64,3 +66,36 @@
+         throw new InvalidOperationException(message);
+     }
+ }
++
++static void AssertCaptiveDependencyIsRejected()
++{
++    var services = new ServiceCollection();
++    services.AddScoped<UnitOfWork>();
++    services.AddSingleton<ReportCache>();
++
++    try
++    {
++        using var provider = services.BuildServiceProvider(new ServiceProviderOptions
++        {
++            ValidateScopes = true,
++            ValidateOnBuild = true,
++        });
++    }
++    catch (AggregateException exception)
++    {
++        var hasCaptiveDependencyError = exception.Flatten().InnerExceptions
++            .OfType<InvalidOperationException>()
++            .Any(error =>
++                error.Message.Contains("Cannot consume scoped service", StringComparison.Ordinal)
++                && error.Message.Contains(nameof(UnitOfWork), StringComparison.Ordinal)
++                && error.Message.Contains(nameof(ReportCache), StringComparison.Ordinal));
++
++        Require(
++            hasCaptiveDependencyError,
++            "Scope validation should report the scoped UnitOfWork captured by singleton ReportCache.");
++        return;
++    }
++
++    throw new InvalidOperationException(
++        "Scope validation should reject a singleton that captures a scoped service.");
++}

@@ -1,0 +1,6 @@
+{
+  "table": "should-activate",
+  "n": 3,
+  "text": "Review Program.cs service registrations for captive dependencies.",
+  "expected": "Activate"
+}

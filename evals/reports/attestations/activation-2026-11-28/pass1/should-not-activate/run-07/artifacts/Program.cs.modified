@@ -1,0 +1,76 @@
+using DotnetDiLifetimes.Examples;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+
+// Compiled "after" patterns for the dotnet-di-lifetimes skill.
+// Run: dotnet run --project DotnetDiLifetimes.Examples.csproj
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseDefaultServiceProvider(options =>
+{
+    options.ValidateScopes = true;
+    options.ValidateOnBuild = true;
+});
+builder.Services.AddLogging();
+builder.Services.AddScoped<UnitOfWork>();
+builder.Services.AddScoped<ReportCache>();
+builder.Services.AddSingleton<ReportCacheRefresher>();
+builder.Services.AddSingleton<ConnectionFactory>();
+builder.Services.AddScoped<IOutboxStore, InMemoryOutboxStore>();
+builder.Services.AddHostedService<OutboxWorker>();
+
+var app = builder.Build();
+
+// 1. Scoped cache: lifetime matches the unit of work, and the scope disposes it.
+UnitOfWork unitOfWork;
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var cache = scope.ServiceProvider.GetRequiredService<ReportCache>();
+    var summary = cache.GetSummary();
+    Require(summary.OrderCount == 3, "expected three orders");
+    Require(ReferenceEquals(summary, cache.GetSummary()), "cache should cache");
+    unitOfWork = scope.ServiceProvider.GetRequiredService<UnitOfWork>();
+    Require(!unitOfWork.Disposed, "unit of work should be alive inside the scope");
+}
+
+Require(unitOfWork.Disposed, "scope should dispose the unit of work");
+
+// 2. Singleton refresher: opens and disposes its own scope, so it never captures
+//    a scoped dependency.
+var refresher = app.Services.GetRequiredService<ReportCacheRefresher>();
+var refreshed = await refresher.RefreshAsync(CancellationToken.None);
+Require(refreshed.OrderCount == 3, "refresher should see the seeded orders");
+
+// 3. Caller-owned factory: the caller creates and disposes the connection.
+var factory = app.Services.GetRequiredService<ConnectionFactory>();
+Connection connection;
+using (connection = factory.Create())
+{
+    Require(!connection.Disposed, "connection should be alive while used");
+}
+
+Require(connection.Disposed, "caller should dispose the factory-created connection");
+
+// 4. Hosted service: a singleton that creates a scope per unit of work.
+var worker = app.Services.GetServices<IHostedService>().OfType<OutboxWorker>().Single();
+var processed = await worker.RunOnceAsync(CancellationToken.None);
+Require(processed == 1, "worker should process one synthetic message");
+
+Console.WriteLine("All dependency-injection lifetime examples passed.");
+
+app.MapGet("/health", () => Results.Ok(new
+{
+    status = "healthy"
+}));
+
+await app.RunAsync();
+
+static void Require(bool condition, string message)
+{
+    if (!condition)
+    {
+        throw new InvalidOperationException(message);
+    }
+}

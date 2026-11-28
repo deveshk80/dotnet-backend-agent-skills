@@ -1,0 +1,23 @@
+{
+  "session": "4a2c4bb2-a5ca-48b0-95c1-b4849f490282",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace; transcript cites 1 skill file(s)",
+  "cites": [
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Patterns.cs"
+  ],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 5
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Scope validation fails: Cannot consume scoped service 'AppDbContext' from singleton 'ReportCache'.",
+      "assistant_response": "`ReportCache` is registered as a singleton but constructor-injects `AppDbContext`, which is scoped. That makes the context live too long and can also cause unsafe concurrent use.\n\n- If the cache is request-specific, register `ReportCache` as **scoped**.\n- If it must be process-wide, keep it singleton but inject `IServiceScopeFactory`; create and dispose a scope for each refresh, resolve `AppDbContext` inside it, and keep only materialized data in the cache\u2014not the context. Don\u2019t let scoped entities escape the scope.\n\nDon\u2019t make `AppDbContext` a singleton or disable scope validation. The workspace has no application source to patch, but [Patterns.cs](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Patterns.cs) shows the scoped-cache and singleton-with-scope-factory patterns."
+    }
+  ]
+}

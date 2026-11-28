@@ -1,11 +1,13 @@
-# Engineering Agent Skills — Phase-Wise Implementation Plan
+# dotnet-reliability-skills — Phase-Wise Implementation Plan
 
 **Document type:** Execution plan (agent-facing)
 **Derived from:** `engineering_agent_skills_project_plan_v2.md` and *Engineering Agent Skills: Implementation Brief for AI Agent* (PDF)
-**Status:** Phase 0 — foundation implemented locally on 2026-11-11; no skill, benchmark or evaluation exists yet
-**Last updated:** 2026-11-11
+**Status:** Phase 0 foundation and Phase 1 run in manual mode on 2026-11-22/28; one experimental skill, benchmark, scenarios, activation prompts and scoring exist, the 45-run matrix and 24-prompt activation set are recorded, and the first report is published. **No effectiveness claim is made.**
+**Last updated:** 2026-11-28
 **Decision source of truth:** `decision-log.md` (this plan indexes decisions; it never overrides the log)
 **Owner of decisions:** Human maintainer
+
+> **Sequencing superseded 2026-11-28:** the active plan is `roadmap.md` (Phases A–D, organised around adoption by other developers). This document remains the reference for standards (§7), security (§11) and risks (§12); its Phase 2–3 task order is replaced.
 
 > This document turns the strategy into ordered, verifiable work. It does not claim that any phase, skill, benchmark, report or tooling is complete until the acceptance criteria and exit criteria below are met and recorded in the decision log.
 
@@ -58,48 +60,64 @@ A task is done only when **all** of the following hold:
 
 Capacity assumption: **one maintainer, ~8–10 hours/week**. Durations are estimates, not commitments. If capacity differs, scale durations, never the order.
 
-### 1.5 Implementation snapshot — 2026-11-11 (last verified 2026-11-12)
+### 1.5 Implementation snapshot — updated 2026-11-20
 
-Legend: ✅ implemented and verified locally · 🟡 drafted, awaiting a decision or review · ⬜ not started
+Legend: ✅ implemented and verified locally · 🟡 drafted / partially verified / awaiting a decision or review · ⬜ not started
 
 | Artifact | Path | Status | Verification / note |
 |---|---|---|---|
 | Execution plan | `docs/IMPLEMENTATION_PLAN.md` | ✅ | This file |
-| Decision log | `docs/decision-log.md` | ✅ | Rev 5; D1, D3, D6, D8, Q1, Q3, Q5, Q6 resolved; D2 open; D4 proposed |
+| Decision log | `docs/decision-log.md` | ✅ | Rev 10; D1, D3, D6, D7, D8, Q1, Q3, Q4, Q5, Q6 resolved; D2 open; D4 proposed; R5 attestation recorded |
 | Source documents | `engineering_agent_skills_project_plan_v2.md`, brief PDF | ✅ | Relocated into `docs/`; linked from Appendix B |
 | Repository skeleton | `skills/`, `packs/`, `evals/`, `examples/`, `adapters/`, `tools/`, `docs/`, `.github/` | ✅ | Empty dirs use `.gitkeep`; no placeholder skills |
 | Root community files | `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `CHANGELOG.md`, `.gitignore` | ✅ | No license claim (D2); no owner names (D5); both contributor terms drafted (D3) |
-| Architecture doc | `docs/architecture.md` | ✅ | Spec limits verified 2026-11-11; pinning method proposed (D4) |
+| Architecture doc | `docs/architecture.md` | ✅ | Spec limits verified 2026-11-11; pinning method proposed (D4); benchmark described |
 | Authoring guide | `docs/skill-authoring-guide.md` | ✅ | Limits provisional until D4 |
 | Evaluation methodology | `docs/evaluation-methodology.md` | ✅ | Records D8: 3 runs/arm, $50 cap |
 | Compatibility doc | `docs/compatibility.md` | ✅ | Matrix intentionally empty — nothing tested |
 | Security doc | `docs/security.md` | ✅ | Reporting contact pending D5 |
 | Roadmap | `docs/roadmap.md` | ✅ | Points to this plan |
-| Validator | `tools/validate/validate.py` | ✅ | 13 check groups; stdlib only |
-| Validator self-tests | `tools/validate/test_validate.py` | ✅ | 22 tests pass on Python 3.9.6 |
+| Validator | `tools/validate/validate.py` | ✅ | 13 check groups; stdlib only; passes with 1 skill |
+| Validator self-tests | `tools/validate/test_validate.py` | ✅ | 23 tests pass on Python 3.9.6 |
 | CI workflow | `.github/workflows/validate.yml` | 🟡 | Authored and SHA-pinned; **not executed on a remote runner** (Q3) |
 | Issue/PR templates | `.github/ISSUE_TEMPLATE/*.yml`, `PULL_REQUEST_TEMPLATE.md` | ✅ | Bug, skill request, compatibility report, PR gate |
 | CODEOWNERS | `.github/CODEOWNERS` | ✅ | Comment-only by design (D5) |
-| Skills | `skills/` | ⬜ | Empty; none authored |
-| Benchmark, scenarios, activation sets, scoring, reports | `evals/` | ⬜ | Layout documented in `evals/README.md`; no content |
-| Examples | `examples/` | ⬜ | Conventions only |
-| Packs | `packs/` | ⬜ | Schema documented; no pack can exist without skills |
+| Skill | `skills/dotnet-di-lifetimes/` | 🟡 | Written, validated, examples compiled; **experimental; tested on one agent (VS Code), no effectiveness claim** |
+| Benchmark | `evals/benchmark/di-reference-service/` | ✅ | 4/6 tests fail as designed; reference fix makes 6/6 pass; see `VERIFICATION.md` |
+| Scenarios | `evals/scenarios/dotnet-di-lifetimes/` | ✅ | Dev fix, held-out fix, review, simplicity control, negative activation |
+| Activation prompts | `evals/activation/dotnet-di-lifetimes.md` | ✅ | 24 prompts; 24/24 recorded, 2 passes, description revision tested and reverted |
+| Scoring | `evals/scoring/dotnet-di-lifetimes.md` | ✅ | Visible weights and aggregation rules |
+| Reports | `evals/reports/` | ✅ | `dotnet-di-lifetimes-2026-11-28.md` published; per-arm run files under `runs/` |
+| Skill examples | `skills/dotnet-di-lifetimes/examples/` | ✅ | `dotnet run` on SDK 10.0.404 prints the pass line |
+| Packs | `packs/` | ⬜ | Schema documented; no pack exists |
 | Adapters | `adapters/` | ⬜ | Rules only; no tested agent path |
-| LICENSE | `LICENSE` | ⬜ | Blocked by D2 |
+| LICENSE | `LICENSE` | ✅ | MIT (D2 decided 2026-11-28) |
 
 **Verification commands actually run (last run 2026-11-12):**
 
 ```text
 python3 tools/validate/validate.py --root .
-  -> 0 skills, 0 errors, 1 expected warning (no skills yet), exit 0
+  -> 1 skill, 0 errors, 0 warnings, exit 0
 
 python3 -m unittest discover -s tools/validate -p "test_*.py"
   -> Ran 22 tests, OK (Python 3.9.6)
+
+cd evals/benchmark/di-reference-service && dotnet test DiReferenceService.sln --nologo
+  -> Failed: 4, Passed: 2 (seeded defects reproduced)
+
+# same fixture copied to a temporary directory, reference-fix.patch applied:
+dotnet test DiReferenceService.sln --nologo
+  -> Failed: 0, Passed: 6
+
+dotnet run --project skills/dotnet-di-lifetimes/examples/DotnetDiLifetimes.Examples.csproj
+  -> All dependency-injection lifetime examples passed.
 ```
 
-**Not verified:** the GitHub Actions workflow has not run remotely; CI targets Python 3.12 while local tests ran on 3.9.6; no .NET code exists to compile or test; no agent has been tested; no benchmark has been run.
+**Not verified:** the GitHub Actions workflow has not run remotely; CI targets Python 3.12 while local tests ran on 3.9.6. Phase 1 ran on one agent only (VS Code Copilot Chat, manual protocol) with uncontrolled model routing (D5), and the full-skill arm's activation during scenario runs remains unverified. Local .NET SDK is 10.0.404 (installed user-locally).
 
-**Phase 0 exit criteria:** not met. Local foundations exist, but CI has not run on a runner, D2/D4/D5 remain open, and no contributor has authored a skill end-to-end yet.
+**Phase 0 exit criteria:** not met. Local foundations exist, but CI has not run on a runner, D2/D4/D5 remain open, and the first skill has not been through an end-to-end contributor/PR flow.
+
+**Phase 1 exit criteria:** partially met. The 45-run matrix, 24-prompt activation set and first report exist, all on one agent with manual protocol; reproducibility for a second person and the second-agent requirement (C1) remain open.
 
 ---
 
@@ -109,19 +127,19 @@ Update this table as work progresses. Keep the status column consistent with §1
 
 | ID | Task | Phase | Status | Blocker / dependency |
 |---|---|---|---:|---|
-| 0.1 | Resolve D1–D5, capture Q1–Q6 | 0 | IN PROGRESS | D2 kept open; D4 needs confirmation; D5, Q2, Q4 unanswered |
+| 0.1 | Resolve D1–D5, capture Q1–Q6 | 0 | IN PROGRESS | D2 kept open; D4 needs confirmation; D5, Q2 unanswered |
 | 0.2 | Pin Agent Skills specification revision | 0 | IN REVIEW | Spec facts verified; pinning method awaiting D4 confirmation |
 | 0.3 | Repository skeleton | 0 | DONE | License file intentionally absent (D2); CONTRIBUTING drafts both terms (D3) |
 | 0.4 | Skill authoring guide | 0 | DONE | Limits provisional until D4 confirmation |
 | 0.5 | Evaluation methodology | 0 | DONE | Records D8: 3 runs/arm, $50 cap |
-| 0.6 | CI validator + workflow | 0 | IN REVIEW | Local validator + 22 self-tests pass; workflow authored, not executed on a remote runner |
-| 1.1 | Benchmark scaffold + DI scenarios | 1 | NOT STARTED | D6, D7 |
-| 1.2 | Baseline run (no skill) | 1 | NOT STARTED | 1.1, D8 |
-| 1.3 | Write `dotnet-di-lifetimes` | 1 | NOT STARTED | 1.2 |
-| 1.4 | Activation tests | 1 | NOT STARTED | 1.3 |
-| 1.5 | Three-arm runs with variance + held-out split | 1 | NOT STARTED | D8 |
-| 1.6 | First evaluation report | 1 | NOT STARTED | 1.5 |
-| 2.1 | Containerized broker/DB + failure-injection environment | 2 | NOT STARTED | D6, D7 |
+| 0.6 | CI validator + workflow | 0 | IN REVIEW | Local validator + 23 self-tests pass; workflow authored, not executed on a remote runner |
+| 1.1 | Benchmark scaffold + DI scenarios | 1 | DONE | D7 decided (container-free .NET 10 + xUnit); fixture fails 4/6 and reference fix passes 6/6 |
+| 1.2 | Baseline run (no skill) | 1 | DONE | 15 valid runs + 1 preserved invalid attempt, 2026-11-22/23; `evals/reports/runs/2026-11-23-baseline.md` |
+| 1.3 | Write `dotnet-di-lifetimes` | 1 | DONE | Validator passes; examples run on SDK 10.0.404; **experimental** |
+| 1.4 | Activation tests | 1 | DONE | 24/24 prompts recorded; 7/12 should-activate, 10/10 scorable should-not; description revision trialled and reverted |
+| 1.5 | Three-arm runs with variance + held-out split | 1 | DONE | 15 runs per arm, 45 valid, manual protocol; `evals/reports/runs/` |
+| 1.6 | First evaluation report | 1 | DONE | `evals/reports/dotnet-di-lifetimes-2026-11-28.md` |
+| 2.1 | Containerized broker/DB + failure-injection environment | 2 | NOT STARTED | D6, D7 (Phase 2 revision) |
 | 2.2 | `reliable-message-consumer` + scenarios + results | 2 | NOT STARTED | 2.1 |
 | 2.3 | `transactional-outbox-inbox` + scenarios + results | 2 | NOT STARTED | 2.1 |
 | 2.4 | Boundary cross-links implemented | 2 | NOT STARTED | 2.2, 2.3 |
@@ -138,13 +156,13 @@ Update this table as work progresses. Keep the status column consistent with §1
 
 All items require maintainer input. Do not pre-fill answers. Record every outcome in `decision-log.md`.
 
-**Resolved as of 2026-11-11:** D1 (working name), D3 (draft both DCO and CLA), D6 (.NET 10 LTS only, support window verified), D8 (3 runs/arm, $50 cap), Q1 (VS Code agent only), Q3 (local files only), Q5 (.NET-only examples), Q6 (3 skills for launch). **D2 is deliberately kept open** — no license file, headers or frontmatter until decided. **D4 is proposed** pending confirmation of the pinning method. Still open: D5, D7, D9, D10, D11, Q2, Q4. Full rationale and consequences: `decision-log.md`.
+**Resolved as of 2026-11-20:** D1 (working name), D3 (draft both DCO and CLA), D6 (.NET 10 LTS only, support window verified), D7 (container-free Phase 1 benchmark), D8 (3 runs/arm, $50 cap), Q1 (VS Code agent only), Q3 (local files only), Q4 (maintainer approver, $50 cap released), Q5 (.NET-only examples), Q6 (3 skills for launch). **D2 is deliberately kept open** — no license file, headers or frontmatter until decided. **D4 is proposed** pending confirmation of the pinning method. Still open: D5, D9, D10, D11, Q2. Full rationale and consequences: `decision-log.md`.
 
 | ID | Decision | Needed by | Blocker? | Safe default while waiting |
 |---|---|---|---|---|
 | D1 | Project/repository name (check repo, package, trademark availability) | Phase 0 | Yes (for public naming) | Use `engineering-agent-skills` as working directory name only; do not publish or hard-code in public text |
 | D2 | License: single vs split (e.g. Apache-2.0 code + CC prose) | Phase 0 | Yes | No license headers, no `license:` frontmatter value; leave `TODO(D2)` in the file list |
-| D3 | Contributor terms: DCO or CLA | Phase 0 | Yes (for `CONTRIBUTING.md`) | Draft both options; select neither |
+| D3 | Contributor terms: DCO or CLA | Phase 0 | Yes (for `CONTRIBUTING.md`) | **Decided 2026-11-28: DCO** |
 | D4 | Agent Skills spec revision + name/description length limits | Phase 0 | Yes | Fetch spec from agentskills.io, propose a revision, ask for confirmation |
 | D5 | Maintainers and reviewers (.NET, distributed systems, security) | Phase 0 | No | Leave `CODEOWNERS` empty; never invent owners |
 | D6 | Tech versions: current .NET LTS, Kafka, RabbitMQ, DB engine/version | Phase 1 | Yes (examples/benchmark) | Propose current .NET LTS after verifying official docs; ask before fixing the rest |
@@ -188,24 +206,24 @@ Create only what is needed. Target shape:
 ```text
 engineering-agent-skills/        # working name (D1)
 ├── README.md                    # ✅ implemented (pre-release, honest status)
-├── LICENSE                      # ⬜ pending D2
+├── LICENSE                      # ✅ MIT (D2)
 ├── CONTRIBUTING.md              # ✅ drafted; DCO + CLA both documented (D3)
 ├── CODE_OF_CONDUCT.md           # ✅ original text; enforcement contact pending D5
 ├── SECURITY.md                  # ✅ reporting process; contact pending D5
 ├── SUPPORT.md                   # ✅
 ├── CHANGELOG.md                 # ✅
 ├── .gitignore                   # ✅
-├── skills/                      # ✅ directory exists (empty; .gitkeep)
+├── skills/                      # ✅ one experimental skill: dotnet-di-lifetimes
 ├── packs/                       # ✅ schema documented (README); no JSON manifest yet
 ├── evals/
-│   ├── benchmark/               # ✅ directory exists; ⬜ no benchmark app
-│   ├── scenarios/               # ✅ directory exists; ⬜ no scenarios
-│   ├── activation/              # ✅ directory exists; ⬜ no activation sets
-│   ├── scoring/                 # ✅ directory exists; ⬜ no scoring rules
-│   └── reports/                 # ✅ directory exists; ⬜ no reports
-├── examples/                    # ✅ conventions documented; ⬜ no examples
+│   ├── benchmark/               # ✅ .NET 10 reference service + xUnit tests; verified locally
+│   ├── scenarios/               # ✅ 5 scenarios for dotnet-di-lifetimes
+│   ├── activation/              # ✅ 24 prompts; 24/24 recorded, two passes
+│   ├── scoring/                 # ✅ deterministic scoring for dotnet-di-lifetimes
+│   └── reports/                 # ✅ Phase 1 report published 2026-11-28
+├── examples/                    # ✅ conventions documented; skill examples live in the skill
 ├── adapters/                    # ✅ rules documented; ⬜ no tested adapter
-├── tools/validate/              # ✅ validator.py + 22 self-tests
+├── tools/validate/              # ✅ validator.py + 23 self-tests
 ├── docs/
 │   ├── IMPLEMENTATION_PLAN.md   # ✅ this file
 │   ├── architecture.md          # ✅
@@ -214,7 +232,7 @@ engineering-agent-skills/        # working name (D1)
 │   ├── evaluation-methodology.md # ✅
 │   ├── security.md              # ✅
 │   ├── roadmap.md               # ✅
-│   └── decision-log.md          # ✅ rev 4
+│   └── decision-log.md          # ✅ rev 10
 └── .github/
     ├── workflows/               # 🟡 validate.yml authored, SHA-pinned, not run remotely
     ├── ISSUE_TEMPLATE/          # ✅ bug, skill request, compatibility report
@@ -224,18 +242,18 @@ engineering-agent-skills/        # working name (D1)
 
 ### 4.3 Exit criteria (all must hold)
 
-**Status 2026-11-11:** 2 of 5 met. Not met — CI has not run on a remote runner, no skill has been authored end-to-end, and D2/D4/D5 are unresolved.
+**Status 2026-11-12:** 2 of 5 met. Not met — CI has not run on a remote runner, no contributor has taken a skill through the documented PR flow, and D2/D4/D5 are unresolved.
 
 - [ ] A contributor can create a skill, run validation locally, and open a PR using documented steps.
-  - Guide and validator exist; no one has authored a skill end-to-end; PR flow unexercised (local-only delivery, Q3).
+  - Guide and validator exist; one skill was authored locally, but no contributor/PR flow has been exercised (local-only delivery, Q3).
 - [ ] CI rejects malformed frontmatter, invalid names, broken links and secret-looking content.
-  - Proven locally by 22 self-tests; the workflow has not run on a remote runner.
+  - Proven locally by 23 self-tests; the workflow has not run on a remote runner.
 - [x] The pinned spec revision and its limits are documented with a source.
   - Documented in `architecture.md`; pinning method still needs D4 confirmation.
 - [ ] The decision log exists and records D1–D5 outcomes plus Q1–Q6 answers or deferrals.
-  - Log exists (rev 4); D2, D4 (confirmation), D5, Q2 and Q4 remain open.
+  - Log exists (rev 10); D2, D4 (confirmation), D5 and Q2 remain open.
 - [x] No placeholder or empty skill directories exist.
-  - `skills/` is intentionally empty; no placeholder skills.
+  - Only `skills/dotnet-di-lifetimes/` exists; it is a real experimental skill, not a placeholder.
 
 ---
 
@@ -243,7 +261,7 @@ engineering-agent-skills/        # working name (D1)
 
 Implement under `tools/validate/`; run in CI; never distribute inside a skill directory.
 
-**Implementation status (2026-11-11):** ✅ all 13 checks below are implemented in `tools/validate/validate.py` and proven by 22 self-tests on Python 3.9.6. 🟡 The CI workflow (`.github/workflows/validate.yml`) is authored and SHA-pinned but has never run on a remote runner. The validator is stdlib-only; `skills-ref` reuse is deferred (assumption A6 in the decision log).
+**Implementation status (2026-11-12):** ✅ all 13 checks below are implemented in `tools/validate/validate.py` and proven by 23 self-tests on Python 3.9.6; a run with the new skill reports 1 skill, 0 errors, 0 warnings. 🟡 The CI workflow (`.github/workflows/validate.yml`) is authored and SHA-pinned but has never run on a remote runner. The validator is stdlib-only; `skills-ref` reuse is deferred (assumption A6 in the decision log).
 
 | # | Check | Failure behavior |
 |---:|---|---|
@@ -282,9 +300,27 @@ Automated checks support review; they never replace it.
 **Skill:** `dotnet-di-lifetimes`
 **Goal:** the full loop — broken scenario, detecting tests, baseline, skill, three-arm runs, published report.
 
-**Status 2026-11-11:** ⬜ not started. D6 (.NET 10) is decided; D7 (benchmark stack) and Q4 (spend approver) are still open.
+**Status 2026-11-28:** 🟡 the loop is closed on one agent. Benchmark, scenarios, scoring, activation prompts and the skill are implemented; 45 scenario runs (15 per arm) and 24 activation prompts are recorded under the manual protocol; the first report is published at `evals/reports/dotnet-di-lifetimes-2026-11-28.md`. **No effectiveness claim is made**: three runs per arm is a variance check, the model router is uncontrolled (D5), and skill activation during the scenario runs was not verified. **Deviation (C8):** the skill (1.3) was authored before the no-skill baseline (1.2); both are now recorded, out of the planned order, and the report states it. C1 (one agent) remains open.
 
 > **Constraint (recorded 2026-11-11):** only the **VS Code agent** is available for testing. Use a documented manual protocol, label every result as manual, and do not claim automated/headless execution. The second-agent requirement for launch is tracked as gap **C1** in the decision log.
+
+### 6.0 Implemented artifacts (2026-11-12)
+
+| Artifact | Path | Verified |
+|---|---|---|
+| Benchmark fixture | `evals/benchmark/di-reference-service/` | Fails 4/6 tests; reference fix passes 6/6; SDK 10.0.404 |
+| Benchmark evidence | `evals/benchmark/VERIFICATION.md` | Commands and observed output recorded |
+| Dev fix scenario | `evals/scenarios/dotnet-di-lifetimes/fix-captive-dependency.md` | 3 runs per arm recorded |
+| Held-out fix scenario | `evals/scenarios/dotnet-di-lifetimes/fix-hosted-service-scope.md` | 3 runs per arm recorded |
+| Review scenario | `evals/scenarios/dotnet-di-lifetimes/review-lifetimes.md` | Rubric written; 3 runs per arm recorded |
+| Simplicity control | `evals/scenarios/dotnet-di-lifetimes/simplicity-pending-count.md` | Hidden check fails before and passes after |
+| Negative activation | `evals/scenarios/dotnet-di-lifetimes/negative-activation-rename.md` | 3 runs per arm recorded |
+| Scoring | `evals/scoring/dotnet-di-lifetimes.md` | Visible component weights |
+| Activation prompts | `evals/activation/dotnet-di-lifetimes.md` | 24/24 recorded; 2 passes |
+| Manual runbook | `evals/runbook/dotnet-di-lifetimes.md` | Prepared; executed manually for Phase 1 |
+| Phase 1 testing plan | `evals/runbook/phase-1-testing.md` | Exact steps, commands, prompts and pass criteria; executed manually |
+| Skill | `skills/dotnet-di-lifetimes/` | Validator passes; examples run |
+| Report | `evals/reports/dotnet-di-lifetimes-2026-11-28.md` | Published 2026-11-28 |
 
 ### 6.1 Tasks and acceptance criteria
 
@@ -312,9 +348,9 @@ Every scenario contains: problem statement, reproducible setup, defect descripti
 
 - Deliberately flawed .NET reference service with seeded DI defects.
 - xUnit (or equivalent) tests that **fail before** and **pass after** a correct fix.
-- No broker required in Phase 1; if containers are used, prefer Testcontainers or Docker Compose per D7.
+- No broker required in Phase 1. D7 decided a container-free benchmark; containers, broker/DB and fault injection are deferred to Phase 2.
 - All data synthetic; no secrets or personal data.
-- Record exact SDK/framework versions used (D6).
+- Record exact SDK/framework versions used (D6). Local verification: SDK 10.0.404.
 
 ### 6.4 Skill content outline
 
@@ -332,11 +368,18 @@ No `scripts/`.
 
 ### 6.5 Exit criteria
 
+**Status 2026-11-28:** 4 of 5 met. All runs are recorded and the report is published; reproducibility by a second person and a second agent remain open.
+
 - [ ] Another person can reproduce the report from documented steps.
-- [ ] Skill tested on at least one agent; activation results recorded.
-- [ ] Skill passes the quality checklist and structural validation.
-- [ ] Report published under `evals/reports/` including null results, limitations, run counts, dev vs held-out split, cost/time.
-- [ ] Deviations and assumptions logged.
+  - The commands, prompts, checks and deviations are documented, the validator passes, and activation transcripts are committed under `evals/reports/attestations/activation-2026-11-28/`; scenario-run transcripts are operator-held, and an independent reproduction has not been attempted.
+- [x] Skill tested on at least one agent; activation results recorded.
+  - VS Code Copilot Chat 0.75.0, manual protocol: 24/24 activation prompts and 45 scenario runs recorded.
+- [x] Skill passes the quality checklist and structural validation.
+  - Validator passes; references cite Microsoft Learn; examples run; checklist items addressed. No domain reviewer exists (D5).
+- [x] Report published under `evals/reports/` including null results, limitations, run counts, dev vs held-out split, cost/time.
+  - `evals/reports/dotnet-di-lifetimes-2026-11-28.md`; null and invalid runs listed, cost $0, duration not recorded.
+- [x] Deviations and assumptions logged.
+  - D7, A10, A11, C8 and R4 in the decision log; R4 records verification.
 
 ---
 
@@ -608,7 +651,7 @@ Progress as of 2026-11-11:
 1. ~~Create `decision-log.md`~~ — **done** (revision 2).
 2. ~~Send the maintainer one grouped message with D1–D8 and Q1–Q6~~ — **done**; answers recorded in the log.
 3. ~~Fetch the Agent Skills specification and propose a revision for D4~~ — **done**; spec limits and .NET support window verified (R1, R2), pinning method proposed.
-4. Confirm the remaining inputs: D2 (license stance), D4 (pinning method), D5 (owners/reviewers), D7 (benchmark stack), Q2 (capacity), Q4 (spend approver). Also resolve C1 (second agent) before Phase 3.
+4. Confirm the remaining inputs: D2 (license stance), D4 (pinning method), D5 (owners/reviewers), Q2 (capacity). D7 and Q4 are decided. Execute the runbook, then resolve C1 (second agent) before Phase 3.
 5. Then execute Phase 0 in task order: skeleton (0.3) → authoring guide (0.4) → evaluation methodology (0.5) → validator + workflow (0.6), reporting what was verified and what could not be.
 
 ---

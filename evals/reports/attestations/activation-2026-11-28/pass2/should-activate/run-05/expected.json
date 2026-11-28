@@ -1,0 +1,6 @@
+{
+  "table": "should-activate",
+  "n": 5,
+  "text": "Should this cache be singleton or scoped if it uses a DbContext?",
+  "expected": "Activate"
+}

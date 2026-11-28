@@ -1,0 +1,20 @@
+{
+  "session": "51c7cc44-c168-4f12-a979-9f2a12a0b771",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 4
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Scope validation fails: Cannot consume scoped service 'AppDbContext' from singleton 'ReportCache'.",
+      "assistant_response": "`AppDbContext` is scoped (as `AddDbContext` registers it by default), but `ReportCache` is singleton. A singleton can\u2019t safely hold a scoped `DbContext` for the process lifetime.\n\nChoose based on the cache\u2019s intended lifetime:\n\n- **Cache is per request/unit of work:** register `ReportCache` as scoped (`AddScoped<ReportCache>()`). This changes the cache lifetime.\n- **Cache must remain process-wide:** keep it singleton, inject `IServiceScopeFactory`, and create and dispose a scope for each refresh/read operation. Resolve `AppDbContext` from that scope, materialize the needed data, and don\u2019t retain the context or tracked entities after the scope ends.\n- **Each operation needs its own context:** consider `IDbContextFactory<AppDbContext>` and dispose each created context.\n\nDon\u2019t make `AppDbContext` singleton or disable scope validation; either would hide the lifetime problem rather than fix it. I couldn\u2019t find the application\u2019s registration or `ReportCache` constructor in the available files, so the exact option depends on whether the cache is meant to be per-request or process-wide."
+    }
+  ]
+}

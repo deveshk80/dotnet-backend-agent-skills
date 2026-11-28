@@ -1,0 +1,15 @@
+--- ~/Documents/Github development codes/engineering-agent-skills/skills/dotnet-di-lifetimes/examples/README.md	2026-11-12 00:27:06
++++ /tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/README.md	2026-11-26 00:37:45
+@@ -21,9 +21,9 @@
+ All dependency-injection lifetime examples passed.
+ ```
+ 
+-The project has `TreatWarningsAsErrors` enabled. It builds a provider with
+-`ValidateScopes = true` and `ValidateOnBuild = true`, so the correct patterns are
+-checked by the runtime as well as the compiler.
++The project has `TreatWarningsAsErrors` enabled. It includes a regression check
++that confirms validation rejects a singleton capturing a scoped service, and
++builds the valid examples with `ValidateScopes = true` and `ValidateOnBuild = true`.
+ 
+ ## What each example shows
+ 

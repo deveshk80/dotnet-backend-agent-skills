@@ -1,40 +1,166 @@
 # Roadmap
 
-The authoritative execution plan, acceptance criteria and tracking table are in `IMPLEMENTATION_PLAN.md`. This page is a short orientation.
+**Revised 2026-11-28 around one goal: other developers can install these skills
+and get real problems solved by their coding agents.** Evidence stays central,
+but as the way to show a skill helps, not as the product.
 
-## Current position
+This page is the active plan. `IMPLEMENTATION_PLAN.md` still holds the detailed
+standards (skill format, quality checklist, evaluation protocol, security), and
+its task tables are historical for Phases 0–1. Where the two disagree on
+sequencing, this page wins.
 
-**Phase 0 — Foundation (in progress).** Repository skeleton, validator, authoring guide and evaluation methodology exist. No skill, benchmark scenario or evaluation result exists.
+## Where we are
 
-## Phases
+- **One experimental skill**, `dotnet-di-lifetimes`. The guidance is solid, but
+  the Phase 1 report (`evals/reports/dotnet-di-lifetimes-2026-11-28.md`) found
+  no measurable correctness gain: current models already handle DI lifetimes
+  well. Activation was 58%.
+- **Strong evaluation machinery**: benchmark, scenarios, scoring, a validator,
+  and a headless Claude Code runner with usage limits (`tools/eval/run_claude.py`).
+- **Nobody outside can use it yet**: there is no install path, no public name, no
+  release, and the README opens with warnings and decision codes.
 
-| Phase | Goal | Exit signal |
+## Landscape and positioning (checked 2026-11-28)
+
+Large .NET skill collections already exist, so this project competes on focus
+and evidence, not on size:
+
+| Collection | Size | Covers | Overlap with us |
+|---|---|---|---|
+| `dotnet/skills` (official) | ~6.4k stars, 116 skills | Build/MSBuild, testing, migrations, performance, MAUI, Blazor, EF Core query optimisation | EF Core queries, testing |
+| `Aaronontheweb/dotnet-skills` | ~1.3k stars, 39 skills | Akka, Aspire, EF Core patterns, DI, concurrency, OpenTelemetry | **DI** (`microsoft-extensions-dependency-injection` ≈ `dotnet-di-lifetimes`) |
+| `managedcode/dotnet-skills` | ~500 stars, 321 skills | Broad catalog, CLI installer, aggregates others | Broad |
+
+**Gap none of them fills:** distributed-systems reliability: message-consumer
+idempotency and ack timing, outbox/inbox, retry and resilience policy,
+background-worker correctness, and an evidence-based production-readiness
+review. **Differentiator:** every skill ships with scenarios where the no-skill
+agent fails, plus published results.
+
+What this means for the plan:
+
+- Don't build what `dotnet/skills` already covers (EF Core query tuning,
+  testing frameworks, migrations, MSBuild). Link to it instead.
+- `dotnet-di-lifetimes` overlaps an existing community skill and showed no
+  measurable gain. Keep it as the reference example of the evaluation loop, but
+  make the reliability skills the headline.
+- Make it easy to use alongside those collections: clear names, narrow
+  descriptions, no conflicting guidance.
+
+## What a user needs (the test for every task below)
+
+A .NET developer arriving from search or a link should be able to:
+
+1. Understand in 30 seconds which agent mistakes this prevents.
+2. Install it for their agent in under 2 minutes, with one command or one copy.
+3. See it change their agent's behaviour on a real task.
+4. Report "my agent still got X wrong" and see that turn into a fix.
+5. Trust it: no scripts, reviewed content, versioned releases, honest results.
+
+## Plan
+
+### Phase A — Usable (target: 2 weeks)
+
+Ship `dotnet-di-lifetimes` as v0.1, installable and honest, before writing more
+skills. A real user and real feedback are worth more than skill number two.
+
+| # | Task | Done when |
 |---|---|---|
-| 0 — Foundation | A contributor can author, validate and propose a skill | Validator runs in CI; guides exist |
-| 1 — Prove the loop | `dotnet-di-lifetimes` with scenarios, activation tests and one report | Another person can reproduce the report |
-| 2 — Core reliability | `reliable-message-consumer`, `transactional-outbox-inbox` | Both validated, reviewed, with results |
-| 3 — Review and launch | `production-readiness-review`, install path, launch docs | Launch criteria met |
-| 4 — Second wave | More reliability skills; tooling on demonstrated need | Per-skill quality gate |
-| 5 — Ecosystem | More languages, domains, translations | Maintainer approval + evidence |
+| A1 | **Public name** (D11): ~~pick a searchable name~~ **decided: `dotnet-reliability-skills`**. Remaining: rename the GitHub repository and local folder | Repository renamed (maintainer action) |
+| A2 | **Claude Code plugin marketplace**: `.claude-plugin/marketplace.json` + plugin manifest pointing at `skills/` | `/plugin marketplace add <owner>/<repo>` then `/plugin install` works in a clean Claude Code; tested and dated |
+| A3 | **Copy-install guides** in `adapters/` for Copilot (`.github/skills/`), Codex (`.agents/skills/`) and Cursor | Each guide gives the exact target path, how to remove it, and its test status (tested / free-tier spot check / untested) |
+| A4 | **Guardrails snippet** per skill: `skills/<name>/guardrails.md`, 5–10 always-on rules for `AGENTS.md`, `CLAUDE.md` or `copilot-instructions.md` | Covers the rules that matter most when the skill doesn't activate (e.g. "never disable `ValidateScopes` to fix a lifetime error"); README explains when to use it |
+| A5 | **README rewrite** for users: problem → 60-second install → before/after example → what was measured → limits | Decision codes and governance moved below the fold or into `docs/`; the first screen has no internal jargon |
+| A6 | **Before/after demo**: one real transcript pair from the headless runner where the skill changed the outcome or explanation | Committed under `examples/` with model and version; claims match the evidence exactly |
+| A7 | **Contributor terms** (D3): ~~pick DCO or CLA~~ **done 2026-11-28: DCO**, sign-off checked in CI | ✅ |
+| A8 | **Release v0.1.0** (D10): SemVer per skill, repo tag, release notes from `CHANGELOG.md` | GitHub release exists; skill `maturity` stays `experimental` |
+| A9 | Fix remaining stale status text (`examples/README.md`, `packs/README.md`, `CONTRIBUTING.md`) | Validator clean; no "no skill exists" statements remain |
 
-## Near-term sequence
+Not in Phase A: new skills, installers or scripts, more languages.
 
-1. Confirm open decisions (license, spec pin, benchmark stack, owners, capacity, spend approver).
-2. Build the benchmark scaffold for DI scenarios before writing the first skill.
-3. Run the no-skill baseline, then write `dotnet-di-lifetimes`, then re-run.
-4. Publish the first report, including limitations.
-5. Resolve the second-agent gap before Phase 3.
+### Phase B — Find real problems (starts with A, then ongoing)
+
+Choose skills by **where agents actually fail for users**, not by which topics
+seem important.
+
+| # | Task | Done when |
+|---|---|---|
+| B1 | **"Agent got it wrong" issue template**: agent, model, prompt, what it did, what was right, .NET version | Template live; README links it as the main way to ask for help |
+| B2 | **Baseline probes**: for each candidate topic, 2–3 small no-skill scenarios run once on Haiku and once on Sonnet with the runner | Probe results table in `evals/reports/probes-<date>.md` listing failure rate per topic |
+| B3 | **Pick the next 2 skills** from B1 reports and B2 failures | Decision recorded with the evidence; topics with no baseline failure are dropped or deferred |
+| B4 | Harden `dotnet-di-lifetimes` scenarios so the baseline can fail (larger repo, distractors, the single-process-scope trap as a test) | At least one scenario where no-skill Haiku fails at least 1 run in 3 |
+
+Candidate topics to probe, all inside the reliability focus (unranked until B2 runs):
+
+- **Message consumers**: at-least-once delivery, idempotency, ack timing,
+  poison messages and DLQs, ordering, graceful shutdown.
+- **Outbox/inbox**: atomicity with the database write, dedup, cleanup,
+  and when *not* to use it.
+- **Retries and resilience**: Polly v7 vs `Microsoft.Extensions.Http.Resilience`
+  (an outdated-API trap), retry storms, non-idempotent retries, timeouts, circuit breakers.
+- **Background workers**: `BackgroundService` lifetime, scope per unit of work,
+  cancellation, crash-on-exception behaviour, concurrency limits.
+- **Transaction boundaries and concurrency**: optimistic concurrency, distributed
+  transactions avoided, `DbContext` across threads.
+- **Production-readiness review**: evidence-based findings across the above.
+
+Out of focus (already covered by `dotnet/skills`): EF Core query tuning, test
+frameworks, migrations, MSBuild.
+
+### Phase C — Skills that move the needle (target: 4–6 weeks after B3)
+
+| # | Task | Done when |
+|---|---|---|
+| C1 | Write the 2 chosen skills, each with scenarios that **start from a baseline failure** | Validator clean; scenarios include a simplicity control and a negative-activation case |
+| C2 | Evaluate each skill on Haiku and Sonnet with the headless runner (3 arms × 3 runs), plus a Copilot free-tier activation spot check | Report per skill, published including null results |
+| C3 | Decide whether to **merge or bundle** skills: one `dotnet-backend` pack versus separate skills, using activation data | Pack manifest in `packs/` if it helps; the decision is recorded |
+| C4 | Domain review by one external .NET reviewer (D5) | Review notes recorded; findings addressed |
+| C5 | Release v0.2.0 | Tag, notes, updated compatibility matrix |
+
+### Phase D — Launch and feedback loop
+
+| # | Task | Done when |
+|---|---|---|
+| D1 | Launch post: the problem, the measured results (including where skills didn't help), install steps | Published where .NET developers are; links back to the issue template |
+| D2 | Triage routine: weekly look at "agent got it wrong" reports; each one becomes a scenario, a skill fix, or a documented "out of scope" | Each report gets a response within 7 days |
+| D3 | Maintenance: re-check version-sensitive claims each quarter and on every .NET release; update `last-reviewed` | Validator staleness warning stays clean |
+| D4 | Lower the bar for contributors: "experimental" skills accepted with scenarios only; the maintainer runs the evaluation | `CONTRIBUTING.md` documents the two tiers |
+
+## How we measure usefulness
+
+| Signal | Why it matters |
+|---|---|
+| Baseline-fail → skill-pass rate per scenario (Haiku, Sonnet) | Direct evidence that the skill solves something |
+| Activation rate on realistic prompts | A skill that never loads helps nobody |
+| "Agent got it wrong" reports received, converted to scenarios, fixed | Real user problems entering the loop |
+| Install path tested per agent (dated) | Users can actually adopt it |
+| External contributors and reviewers | Sustainability beyond one maintainer |
+
+Stars and download counts are tracked but are not success criteria.
+
+## Constraints that shape the plan
+
+- **Agents**: paid Claude only; other agents are free-tier with uncontrolled
+  models (Q1). Claude Code is the primary test agent. Others are spot-checked
+  and labelled.
+- **Usage**: headless runs use plan limits, so the runner caps itself (15 runs
+  and $15 notional per invocation by default).
+- **Capacity**: single maintainer (Q2 open). The plan favours fewer, better
+  skills and a feedback loop over breadth.
+
+## Decisions needed from the maintainer
+
+| ID | Decision | Needed for |
+|---|---|---|
+| D9 | Distribution: Claude plugin marketplace + copy guides (proposed) | A2, A3 |
+| D10 | Release model: SemVer per skill + repo tags (proposed) | A8 |
+| Q2 | Weekly capacity | Phase dates |
+| — | Allow `guardrails.md` snippets (a small, deliberate exception to "no vendor rule files that duplicate skill content") | A4 |
 
 ## Explicit non-goals for now
 
-- Broad language support.
-- A CLI, installer, MCP server or catalog before a demonstrated need.
-- Any skill without benchmark scenarios and activation tests.
+- Broad language support or non-.NET examples.
+- Custom installers, CLIs or MCP servers. Vendor mechanisms (plugin
+  marketplace, copy paths) come first.
+- Any skill without a scenario where the baseline can fail.
 - Any effectiveness claim without a published evaluation.
-
-## Limitations to keep in view
-
-- The specification is unversioned and may change.
-- Only one agent is available for testing.
-- Three runs per arm is a variance floor, not statistical proof.
-- Single-maintainer capacity constrains scope; see Q2.

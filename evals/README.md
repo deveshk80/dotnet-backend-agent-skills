@@ -1,6 +1,17 @@
 # Evaluations
 
-This directory holds the evidence for every effectiveness claim the project makes. Nothing here exists yet.
+This directory holds the evidence for every effectiveness claim the project makes.
+
+## Status
+
+Phase 1 (`dotnet-di-lifetimes`) has a benchmark, five scenarios, activation
+prompts and scoring rules. The benchmark's seeded defects and the reference fix
+were verified locally on .NET SDK 10.0.404. The first evaluation report,
+[`reports/dotnet-di-lifetimes-2026-11-28.md`](reports/dotnet-di-lifetimes-2026-11-28.md),
+covers 45 scenario runs and 24 activation prompts on one agent. It found no
+measurable correctness lift. No effectiveness claim is made.
+
+See `benchmark/VERIFICATION.md` for what was actually executed.
 
 ## Layout
 
@@ -9,6 +20,7 @@ This directory holds the evidence for every effectiveness claim the project make
 | `benchmark/` | A deliberately flawed reference application with seeded defects |
 | `scenarios/` | Per-skill scenarios; dev and held-out sets separated |
 | `activation/` | `<skill-name>.md` with `## Should activate` and `## Should not activate` prompts |
+| `runbook/` | `<skill-name>.md` run plans and `phase-<n>-testing.md` checklists |
 | `scoring/` | Deterministic checks, rubric definitions and aggregation rules |
 | `reports/` | Published reports, one per skill evaluation |
 
@@ -24,9 +36,14 @@ This directory holds the evidence for every effectiveness claim the project make
 ## Naming
 
 - Activation: `activation/<skill-name>.md`
+- Runbooks: `runbook/<skill-name>.md`
+- Phase test plans: `runbook/phase-<n>-testing.md`
 - Scenarios: `scenarios/<skill-name>/<scenario-id>.md` plus its harness fixture
 - Reports: `reports/<skill-name>-<YYYY-MM-DD>.md`
 
-## Status
+## What exists today
 
-No benchmark, scenario, activation set, scoring rule or report has been created. The methodology is documented in `docs/evaluation-methodology.md`.
+One report exists (see the status section above). The benchmark, scenarios,
+activation prompts and scoring rules are described in `benchmark/VERIFICATION.md`.
+The methodology is documented in `docs/evaluation-methodology.md`; reports must
+follow `TEMPLATE.md`.

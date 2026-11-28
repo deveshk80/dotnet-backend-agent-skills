@@ -1,0 +1,6 @@
+{
+  "table": "should-activate",
+  "n": 2,
+  "text": "Our BackgroundService injects a scoped repository and the host fails at startup.",
+  "expected": "Activate"
+}

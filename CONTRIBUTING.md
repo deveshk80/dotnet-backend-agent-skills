@@ -1,6 +1,6 @@
 # Contributing
 
-> Status: the project is pre-release and has no published skills yet. Contribution rules below are in force for documentation and tooling work; the contribution agreement is not finalized (D3).
+> Status: the project is pre-release. One experimental skill exists (`dotnet-di-lifetimes`); no release has been tagged yet. Contribution rules below are in force for documentation and tooling work; the contribution agreement is not finalized (D3).
 
 ## Before you start
 
@@ -56,23 +56,38 @@ AI assistance is allowed and must be disclosed in the pull request.
 
 Never commit credentials, keys, certificates, connection strings, tokens or production data. Benchmark data must be synthetic. The validator scans for common secret patterns, but passing that scan is not proof of safety.
 
-## Contribution agreement — TODO(D3)
+## Developer Certificate of Origin (DCO)
 
-Two options are being considered. **Neither is adopted yet.** Do not assume either applies to your contribution until this section is updated.
+This project uses the [Developer Certificate of Origin 1.1](https://developercertificate.org/)
+(D3). There is no CLA to sign.
 
-### Option A: Developer Certificate of Origin (DCO)
+By adding a sign-off line to a commit, you certify that you wrote the
+contribution, or otherwise have the right to submit it, under the project's
+[MIT license](LICENSE). The full text is at the link above; in short, you
+confirm that:
 
-Contributors certify they have the right to submit the contribution by adding a sign-off line to each commit:
+- the contribution is yours, or is based on work you may submit under an open
+  source license, or was given to you by someone who certified the same; and
+- you understand the contribution and your sign-off are public and kept
+  permanently in the project history.
+
+Every commit needs a sign-off line whose email matches the commit author:
 
 ```text
-Signed-off-by: Your Name <your@email.example>
+Signed-off-by: Your Name <you@example.com>
 ```
 
-### Option B: Contributor License Agreement (CLA)
+`git commit -s` adds it for you. To fix commits you already made on your branch:
 
-Contributors sign a separate agreement before their first contribution is merged. The text and signing mechanism are not yet chosen.
+```bash
+git rebase --signoff main
+git push --force-with-lease
+```
 
-The maintainer will select one option and record it in `docs/decision-log.md` before the first external contribution is accepted.
+CI checks every commit in a pull request (`tools/ci/check_dco.sh`). Commits made
+before the DCO was adopted are exempt. AI-assisted commits are welcome, but the
+human who submits them signs off and is accountable for them (see "AI-assisted
+contributions").
 
 ## Review and merging
 

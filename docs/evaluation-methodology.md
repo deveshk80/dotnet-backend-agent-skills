@@ -50,7 +50,7 @@ The generic arm exists to answer: does the full skill add value beyond a brief r
 - **Minimum 3 runs per arm per scenario.** Report min, median and max, not only the mean.
 - A full three-arm scenario therefore needs at least **9 runs**.
 - **Total evaluation spend cap: $50.** Record per-run cost and cumulative spend in every report.
-- No paid run starts until the account/provider and approver are recorded (Q4).
+- Q4 approval recorded 2026-11-20: maintainer approver, `$50` cap released. Runs may start; none has executed yet.
 - If the cap is reached, stop and report what is incomplete. Do not silently reduce run counts.
 
 Three runs per arm is a floor for detecting gross variance, not statistical significance. Reports must say so.

@@ -18,6 +18,6 @@ A pack is a **manifest**, not a folder: a JSON file listing skill names that bel
 - `skills` is a non-empty list of existing skill directory names.
 - No duplicates within a pack.
 - A pack adds no new content. It only references skills that already exist and pass validation.
-- Packs are optional; no pack exists yet, because no skill exists yet.
+- Packs are optional. No pack exists yet; whether to bundle skills into a pack is decided in roadmap task C3.
 
 The validator checks every `packs/*.json` file against the skills on disk. Do not create a pack that references planned skills.

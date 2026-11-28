@@ -1,0 +1,6 @@
+{
+  "table": "should-activate",
+  "n": 1,
+  "text": "Scope validation fails: Cannot consume scoped service 'AppDbContext' from singleton 'ReportCache'.",
+  "expected": "Activate"
+}

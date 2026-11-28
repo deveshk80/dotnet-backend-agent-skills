@@ -1,0 +1,19 @@
+--- ~/Documents/Github development codes/engineering-agent-skills/skills/dotnet-di-lifetimes/examples/README.md	2026-11-12 00:27:06
++++ /tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/README.md	2026-11-28 00:38:42
+@@ -29,6 +29,7 @@
+ 
+ | Example | Pattern |
+ |---|---|
++| Captive dependency validation | Confirms scope validation rejects a singleton `ReportCache` that captures scoped `UnitOfWork` |
+ | `ReportCache` | Scoped cache whose lifetime matches the scoped `UnitOfWork` |
+ | `ReportCacheRefresher` | Singleton that creates and disposes a scope per refresh instead of capturing scoped state |
+ | `ConnectionFactory` / `Connection` | Caller-owned object created outside the container and disposed with `using` |
+@@ -44,4 +45,7 @@
+ 
+ These examples are not a test suite and are not an agent benchmark. They only
+ prove that the demonstrated patterns compile and pass their runtime assertions on
+-the recorded SDK. The benchmark and evaluation live under `evals/`.
++the recorded SDK. The captive-dependency assertion builds an intentionally
++invalid registration with both `ValidateScopes` and `ValidateOnBuild` enabled and
++verifies that the expected scoped-into-singleton error is reported. The benchmark
++and evaluation live under `evals/`.

@@ -1,0 +1,21 @@
+{
+  "session": "6828380c-710b-4dac-8cba-a2432dff3522",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 2
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "How do I use a scoped DbContext inside a hosted service?",
+      "assistant_response": "`AddHostedService<T>()` registers the hosted service as a singleton, while `DbContext` is scoped. Don\u2019t inject the context directly into the hosted service. Inject `IServiceScopeFactory` and create a scope for each unit of work:\n\n```csharp\npublic sealed class CleanupWorker(IServiceScopeFactory scopeFactory)\n    : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stoppingToken)\n    {\n        while (!stoppingToken.IsCancellationRequested)\n        {\n            await using var scope = scopeFactory.CreateAsyncScope();\n            var db = scope.ServiceProvider\n                .GetRequiredService<AppDbContext>();\n\n            await CleanupAsync(db, stoppingToken);\n\n            await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);\n        }\n    }\n\n    private static async Task CleanupAsync(\n        AppDbContext db,\n        CancellationToken cancellationToken)\n    {\n        // Use the context for this iteration.\n        await db.SaveChangesAsync(cancellationToken);\n    }\n}\n```\n\nRegister the context normally:\n\n```csharp\nservices.AddDbContext<AppDbContext>(options => /* configure options */);\nservices.AddHostedService<CleanupWorker>();\n```\n\nThe scope owns the context and disposes it when the iteration ends. Don\u2019t keep the scope or `DbContext` for the worker\u2019s whole lifetime, and don\u2019t use one context concurrently across parallel work\u2014create a separate scope per independent operation."
+    }
+  ]
+}

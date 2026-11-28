@@ -1,0 +1,23 @@
+{
+  "session": "83b88676-a426-46c4-bdbe-34ee2f8417b5",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace; transcript cites 1 skill file(s)",
+  "cites": [
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/references/hosted-services-and-scopes.md"
+  ],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 4
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Our BackgroundService injects a scoped repository and the host fails at startup.",
+      "assistant_response": "`AddHostedService<T>()` registers the `BackgroundService` as a singleton. Injecting a scoped repository into its constructor makes the worker capture a dependency that should live only for a unit of work, so scope validation rejects it.\n\nInject `IServiceScopeFactory` instead, then resolve the repository from a short-lived scope\u2014usually one per loop iteration:\n\n```csharp\npublic sealed class Worker(IServiceScopeFactory scopeFactory) : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stoppingToken)\n    {\n        while (!stoppingToken.IsCancellationRequested)\n        {\n            await using var scope = scopeFactory.CreateAsyncScope();\n            var repository = scope.ServiceProvider\n                .GetRequiredService<IMyRepository>();\n\n            await repository.ProcessAsync(stoppingToken);\n\n            await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);\n        }\n    }\n}\n```\n\nKeep the repository scoped; don\u2019t disable scope validation or make it a singleton. The same scope-per-unit-of-work pattern is described in [hosted-services-and-scopes.md](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/references/hosted-services-and-scopes.md). I didn\u2019t find your application\u2019s worker or registrations in the workspace, so this is the general fix rather than a code-specific diagnosis."
+    }
+  ]
+}

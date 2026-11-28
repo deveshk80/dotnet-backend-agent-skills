@@ -1,0 +1,21 @@
+{
+  "session": "0427eca7-751d-4014-a328-d21b1cccc6d6",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 2
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Is it safe to resolve a scoped service inside a singleton factory delegate?",
+      "assistant_response": "Generally, **no**. In an `AddSingleton` factory, resolving a scoped service captures it in the singleton\u2019s lifetime. With scope validation enabled, the container throws; without it, the scoped service can effectively live until the root provider is disposed.\n\n```csharp\nservices.AddSingleton(sp =>\n    new MySingleton(sp.GetRequiredService<MyScopedService>())); // Unsafe\n```\n\nIf the singleton needs scoped work, inject `IServiceScopeFactory` and create and dispose a scope **for each unit of work**:\n\n```csharp\nservices.AddSingleton<MySingleton>();\n\npublic sealed class MySingleton(IServiceScopeFactory scopeFactory)\n{\n    public async Task DoWorkAsync()\n    {\n        await using var scope = scopeFactory.CreateAsyncScope();\n        var service = scope.ServiceProvider.GetRequiredService<MyScopedService>();\n        await service.DoWorkAsync();\n    }\n}\n```\n\nDon\u2019t retain the scoped service after the scope ends. If the singleton needs a dependency for its entire lifetime, that dependency should generally be singleton-safe\u2014or the consumer\u2019s lifetime should be scoped instead."
+    }
+  ]
+}

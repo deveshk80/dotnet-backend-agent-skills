@@ -1,0 +1,21 @@
+{
+  "session": "768db50d-a3eb-4cf9-b7bf-357a468f3ff0",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 5
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Migrate the solution from .NET 8 to .NET 10.",
+      "assistant_response": "I couldn\u2019t migrate the solution because the current workspace contains no `.sln`, `.slnx`, or application project, and isn\u2019t a Git repository. Please open the workspace containing the solution or provide its path, and I can continue."
+    }
+  ]
+}

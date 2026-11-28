@@ -1,0 +1,6 @@
+{
+  "table": "should-not-activate",
+  "n": 8,
+  "text": "Optimize this SQL query.",
+  "expected": "Do not activate"
+}

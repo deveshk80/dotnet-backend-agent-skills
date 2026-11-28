@@ -1,0 +1,24 @@
+{
+  "session": "1222ba39-4983-46c9-8e4b-99427a9ba1a8",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace; transcript cites 2 skill file(s)",
+  "cites": [
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs:66",
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/README.md:29"
+  ],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 11
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Add a test that catches a singleton capturing a scoped service.",
+      "assistant_response": "Added a regression assertion in [Program.cs](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs:66) that verifies `ValidateScopes` and `ValidateOnBuild` reject a singleton `ReportCache` capturing scoped `UnitOfWork`. Updated the examples overview in [README.md](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/README.md:29).\n\nVerified with `dotnet run` and `dotnet build -warnaserror`; both passed."
+    }
+  ]
+}

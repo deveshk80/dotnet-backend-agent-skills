@@ -1,0 +1,6 @@
+{
+  "table": "should-not-activate",
+  "n": 7,
+  "text": "Add a health-check endpoint.",
+  "expected": "Do not activate"
+}

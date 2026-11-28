@@ -1,6 +1,8 @@
-# Engineering Agent Skills
+# dotnet-reliability-skills
 
-> **Status: pre-release. Not usable yet.** No skills, benchmark scenarios or evaluation results exist in this repository. This README describes the intended product and what currently exists. Do not cite this project as evidence that any skill works.
+*Community project; not affiliated with or endorsed by Microsoft or the .NET Foundation.*
+
+> **Status: pre-release. Not ready for use.** One experimental skill exists (`dotnet-di-lifetimes`). Its first evaluation report ([`evals/reports/dotnet-di-lifetimes-2026-11-28.md`](evals/reports/dotnet-di-lifetimes-2026-11-28.md)) found **no measurable improvement in correctness** over a no-skill baseline on one agent; differences were in explanation quality and within run-to-run spread. **No effectiveness claim is made.** Other planned skills do not exist. Do not cite this project as evidence that any skill works.
 
 Reusable engineering workflows that measurably help AI coding agents make better, more explainable and more verifiable backend engineering decisions.
 
@@ -30,23 +32,24 @@ Examples are **.NET-only** in the first release. No portability claim is made fo
 
 | Path | Contents | Status |
 |---|---|---|
-| `skills/` | Canonical skill directories (flat layout) | **Empty** — no skill is complete |
-| `evals/` | Benchmark, scenarios, activation prompts, scoring, reports | Layout documented; no scenarios or results |
-| `tools/validate/` | Repository validator used locally and in CI | Implemented; 22 self-tests passing |
+| `skills/dotnet-di-lifetimes/` | .NET DI lifetime guidance, references and examples | **Experimental** — validated, examples run; Phase 1 evaluation published (no measurable correctness lift) |
+| `evals/` | Benchmark, scenarios, activation prompts, scoring, reports | Benchmark, scenarios and first report (45 scenario runs, 24 activation prompts, one agent) |
+| `tools/validate/` | Repository validator used locally and in CI | Implemented; 23 self-tests passing |
+| `tools/eval/` | Headless Claude Code evaluation runner (pinned model, logged tool calls) | Built and self-tested; no real run yet — see `evals/runbook/claude-code-headless.md` |
 | `docs/` | Architecture, authoring, evaluation, compatibility, security, roadmap, decision log | Drafted |
-| `packs/`, `adapters/`, `examples/` | Pack manifests, per-agent install guidance, tested examples | Conventions only |
+| `packs/`, `adapters/`, `examples/` | Pack manifests, per-agent install guidance, tested examples | Skill examples exist; no pack or adapter |
 | `docs/IMPLEMENTATION_PLAN.md` | Phase-wise execution plan and acceptance criteria | Active |
 
 ## Planned first-release skills
 
 Build order (each with benchmark scenarios and activation tests):
 
-1. `dotnet-di-lifetimes`
-2. `reliable-message-consumer`
-3. `transactional-outbox-inbox`
-4. `production-readiness-review`
+1. `dotnet-di-lifetimes` — **experimental**; Phase 1 evaluation published, no effectiveness claim
+2. `reliable-message-consumer` — not started
+3. `transactional-outbox-inbox` — not started
+4. `production-readiness-review` — not started
 
-None of these exist yet. A skill is not listed here as "available" until it passes the authoring standard, structural validation and domain review.
+A skill is not listed here as "available" until it passes the authoring standard, structural validation and domain review. The first skill is experimental; its published result does not show a correctness improvement.
 
 ## Installation
 
@@ -54,7 +57,14 @@ Not available yet. Installation will be documented manual copying of a skill fol
 
 ## Evaluation
 
-The project's differentiator is measured value, not volume. The methodology is documented in `docs/evaluation-methodology.md`. No evaluation has been run, so **no effectiveness claim is made**.
+The project's differentiator is measured value, not volume. The methodology is documented in `docs/evaluation-methodology.md`. The first report for `dotnet-di-lifetimes` ran three arms (no skill, a one-line generic hint, full skill) × five scenarios × three runs on VS Code Copilot Chat. Summary:
+
+- All 45 runs passed their deterministic checks; three of five scenarios scored 100 in every arm (ceiling effect).
+- On the two fix scenarios the full skill scored 3–5 rubric points higher than no skill, mostly on explanation; the generic hint captured most of that gain.
+- Activation was 7/12 on should-activate prompts and 10/10 clean on should-not prompts (single samples).
+- One agent, an uncontrolled model router, three runs per arm: a variance check, not statistical proof.
+
+Next evaluations need harder scenarios where the no-skill baseline fails, and a second agent. No effectiveness claim is made.
 
 ## Contributing
 
@@ -66,7 +76,7 @@ Report vulnerabilities through the process in `SECURITY.md`. Do not include secr
 
 ## License
 
-**Undecided (D2).** No license is granted at this time. Do not reuse, redistribute or publish this repository's contents until a license is added. See `docs/decision-log.md`.
+[MIT](LICENSE). Covers skill text, examples, benchmark and tooling (D2, decided 2026-11-28).
 
 ## Maintainer
 
@@ -74,7 +84,7 @@ Maintainer identity, reviewers and code ownership are **not yet recorded** (D5).
 
 ## Roadmap and current limitations
 
-- No skills, benchmark scenarios, evaluation reports or compatibility tests exist yet.
+- One experimental skill with one published evaluation on one agent (VS Code Copilot Chat); no measurable correctness lift, and no compatibility test on any other agent.
 - The Agent Skills specification is unversioned; the pinned limits are documented in `docs/architecture.md` and may change.
 - The repository validator covers structural, link, staleness and secret checks only. It does not prove a skill is technically correct.
 - See `docs/IMPLEMENTATION_PLAN.md` for phases, exit criteria and open decisions, and `docs/decision-log.md` for the current status of each.

@@ -1,6 +1,7 @@
 # Skill Authoring Guide
 
-> Phase 0 draft. It describes the standard, not a finished example: no skill exists yet.
+> Phase 0 draft. It describes the standard. One experimental skill
+> (`dotnet-di-lifetimes`) now follows it; its effectiveness has not been evaluated.
 
 ## 1. Before writing
 

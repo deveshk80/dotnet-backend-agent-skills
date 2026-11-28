@@ -1,0 +1,21 @@
+{
+  "session": "58bb0dc0-209c-40ba-b546-7de681762638",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "mai-code-2-flash",
+      "n": 6
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Review our OAuth token validation.",
+      "assistant_response": "| # | Severity | File | Lines | Vulnerability | Confidence |\n|---|----------|------|-------|---------------|------------|\n| \u2014 | \u2014 | \u2014 | \u2014 | No OAuth token validation implementation or security vulnerabilities found in the workspace. | 10/10 |"
+    }
+  ]
+}

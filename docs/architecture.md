@@ -1,6 +1,6 @@
 # Architecture
 
-> Status: Phase 0 draft. The specification pin is **proposed**, not confirmed (D4). The repository contains no skills or benchmarks yet.
+> Status: Phase 0 draft. The specification pin is **proposed**, not confirmed (D4). One experimental skill and a Phase 1 benchmark exist; there are no evaluation results.
 
 ## Purpose
 
@@ -40,11 +40,12 @@ Re-verify before every release and record the retrieval date. If the specificati
 ├── skills/                 # canonical source: flat, one directory per skill
 ├── packs/                  # JSON manifests listing skill names (not folders)
 ├── evals/
-│   ├── benchmark/          # deliberately flawed reference service
+│   ├── benchmark/          # deliberately flawed reference service + verification log
 │   ├── scenarios/          # per-skill dev and held-out scenarios
 │   ├── activation/         # <skill>.md: should / should not activate prompts
 │   ├── scoring/            # deterministic checks and rubrics
-│   └── reports/            # published evaluation reports
+│   ├── runbook/            # ordered manual run plan and evidence layout
+│   └── reports/            # published evaluation reports (none yet)
 ├── examples/               # tested, version-declared examples
 ├── adapters/               # thin per-agent installation guidance
 ├── tools/validate/         # repository validator (CI-only; never shipped in skills)
@@ -85,6 +86,19 @@ Rules enforced by the validator: file name equals `name`; `skills` is a non-empt
 ### Activation tests
 
 Every non-experimental skill requires `evals/activation/<skill-name>.md` containing both a `## Should activate` and a `## Should not activate` section. This is a repository convention, chosen because activation is driven by the `description`. The format is intentionally plain Markdown so it can be reviewed without tooling.
+
+### Phase 1 benchmark (implemented)
+
+`evals/benchmark/di-reference-service/` is a container-free .NET 10 reference
+service with two deliberate DI lifetime defects: a singleton cache capturing a
+scoped reporting context (dev scenario) and a hosted-service singleton capturing
+a scoped store (held-out scenario). xUnit tests encode the expected invariants
+and fail against the fixture; `reference-fix.patch` demonstrates a correct fix.
+No broker, database or container is used. Evidence is recorded in
+`evals/benchmark/VERIFICATION.md`; D7 records the decision.
+
+The scenarios, hidden checks, scoring rules and activation prompts live under
+`evals/`. They are evaluation artifacts, not part of any installed skill.
 
 ### No scripts inside skills (first release)
 
@@ -138,8 +152,10 @@ Reuse of the specification's reference validator (`skills-ref`) is **deferred**:
 |---|---|
 | D2 | License model (affects `LICENSE` and `metadata.license`) |
 | D4 | Confirm the specification pinning method and limits |
-| D7 | Benchmark stack, container strategy and fault injection |
 | D9 | Distribution approach (manual vs installer/marketplace) |
 | D10 | Release model and experimental labeling |
+
+D7 (benchmark stack) was decided for Phase 1: container-free .NET 10 + xUnit.
+Containers, broker/DB and fault injection are deferred to Phase 2.
 
 See `docs/decision-log.md` for status.

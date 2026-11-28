@@ -1,0 +1,6 @@
+{
+  "table": "should-activate",
+  "n": 10,
+  "text": "A transient IDisposable resolved from the root provider keeps growing memory.",
+  "expected": "Activate"
+}

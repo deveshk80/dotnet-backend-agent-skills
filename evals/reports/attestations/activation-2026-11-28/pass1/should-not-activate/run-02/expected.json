@@ -1,0 +1,6 @@
+{
+  "table": "should-not-activate",
+  "n": 2,
+  "text": "Rename the Order DTO to OrderSnapshot.",
+  "expected": "Do not activate"
+}

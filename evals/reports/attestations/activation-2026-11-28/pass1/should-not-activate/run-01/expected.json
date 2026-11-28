@@ -1,0 +1,6 @@
+{
+  "table": "should-not-activate",
+  "n": 1,
+  "text": "Add retries and a dead-letter queue to our Kafka consumer.",
+  "expected": "Do not activate"
+}
