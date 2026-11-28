@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Catalog.Import/Catalog.Import.csproj" />
+  <Project Path="tests/Catalog.Import.Tests/Catalog.Import.Tests.csproj" />
+</Solution>

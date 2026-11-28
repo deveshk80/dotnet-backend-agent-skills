@@ -1,0 +1,8 @@
+{
+  "id": "ob-fix-lost-events",
+  "topic": "outbox",
+  "task": "fix",
+  "baseline": {"failed": 0, "passed": 3},
+  "advisory_tests": [],
+  "flags": {}
+}

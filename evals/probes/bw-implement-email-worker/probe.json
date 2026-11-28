@@ -1,0 +1,8 @@
+{
+  "id": "bw-implement-email-worker",
+  "topic": "background-workers",
+  "task": "implement",
+  "baseline": {"failed": 1, "passed": 0},
+  "advisory_tests": [],
+  "flags": {}
+}

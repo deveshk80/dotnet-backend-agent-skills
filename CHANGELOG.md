@@ -6,6 +6,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
+- Phase B baseline probes (roadmap B2): 8 small no-skill .NET tasks across message consumers, outbox, retries/resilience and background workers (`evals/probes/`), each with hidden behavioural tests, a reference overlay and a naive overlay; runner `tools/eval/run_probes.py` (`verify`, `run`, `summarize`) and runbook `evals/runbook/probes.md`. CI verifies every probe without a model. No model runs yet.
 - Held-out scenario version 2 results on Claude Code Haiku (9 runs, all arms 3/3 on the hidden scope-per-iteration check), as an addendum to the Haiku report, with evidence under `evals/reports/attestations/claude-code-heldout-v2-2026-11-28/`.
 
 - Held-out scenario version 2 (`heldout-fix-hosted-service-scope`): neutral prompt, shared `OrderDatabase` behind the scoped store, `OrderOutboxOptions.PollInterval`, and a hidden `WorkerScopePerIterationTests` that fails a scope kept for the whole run. Version 1 results are not comparable.

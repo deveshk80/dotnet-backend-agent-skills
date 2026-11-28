@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Inventory.Client/Inventory.Client.csproj" />
+  <Project Path="tests/Inventory.Client.Tests/Inventory.Client.Tests.csproj" />
+</Solution>

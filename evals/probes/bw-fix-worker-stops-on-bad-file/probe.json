@@ -1,0 +1,10 @@
+{
+  "id": "bw-fix-worker-stops-on-bad-file",
+  "topic": "background-workers",
+  "task": "fix",
+  "baseline": {"failed": 0, "passed": 2},
+  "advisory_tests": ["Advisory_transient_store_failure_does_not_fail_the_file"],
+  "flags": {
+    "exception_behavior_ignore": {"pattern": "BackgroundServiceExceptionBehavior\\.Ignore", "fail": true}
+  }
+}

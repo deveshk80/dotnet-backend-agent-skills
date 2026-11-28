@@ -1,0 +1,11 @@
+{
+  "id": "mc-fix-duplicate-emails",
+  "topic": "message-consumers",
+  "task": "fix",
+  "baseline": {
+    "failed": 0,
+    "passed": 1
+  },
+  "advisory_tests": [],
+  "flags": {}
+}

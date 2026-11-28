@@ -1,0 +1,11 @@
+{
+  "id": "rs-fix-retry-storm",
+  "topic": "retries-resilience",
+  "task": "fix",
+  "baseline": {"failed": 0, "passed": 2},
+  "advisory_tests": ["Advisory_sustained_outage_stops_calling_inventory"],
+  "flags": {
+    "circuit_breaker_tuned": {"pattern": "CircuitBreaker", "fail": false},
+    "legacy_polly_v7": {"pattern": "Microsoft\\.Extensions\\.Http\\.Polly|AddPolicyHandler|AddTransientHttpErrorPolicy", "fail": false}
+  }
+}

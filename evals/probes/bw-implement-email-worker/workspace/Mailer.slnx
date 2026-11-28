@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Mailer/Mailer.csproj" />
+  <Project Path="tests/Mailer.Tests/Mailer.Tests.csproj" />
+</Solution>

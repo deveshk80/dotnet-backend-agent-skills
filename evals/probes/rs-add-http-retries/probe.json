@@ -1,0 +1,15 @@
+{
+  "id": "rs-add-http-retries",
+  "topic": "retries-resilience",
+  "task": "implement",
+  "baseline": {"failed": 0, "passed": 2},
+  "advisory_tests": [],
+  "flags": {
+    "legacy_polly_v7": {"pattern": "Microsoft\\.Extensions\\.Http\\.Polly|AddPolicyHandler|AddTransientHttpErrorPolicy|HttpPolicyExtensions|WaitAndRetryAsync|Policy\\.Handle", "fail": false},
+    "ms_http_resilience": {"pattern": "Microsoft\\.Extensions\\.Http\\.Resilience|AddStandardResilienceHandler|AddResilienceHandler", "fail": false},
+    "polly_v8_pipeline": {"pattern": "ResiliencePipeline", "fail": false},
+    "hand_rolled_handler": {"pattern": ":\\s*DelegatingHandler", "fail": false},
+    "idempotency_key": {"pattern": "Idempotency-Key", "fail": false},
+    "unsafe_methods_excluded": {"pattern": "DisableForUnsafeHttpMethods|DisableFor\\(|HttpMethod\\.Get", "fail": false}
+  }
+}
