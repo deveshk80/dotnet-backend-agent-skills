@@ -1,0 +1,86 @@
+diff --git a/src/Notifications/NotificationsServiceCollectionExtensions.cs b/src/Notifications/NotificationsServiceCollectionExtensions.cs
+index 314f95f..4c4c004 100644
+--- a/src/Notifications/NotificationsServiceCollectionExtensions.cs
++++ b/src/Notifications/NotificationsServiceCollectionExtensions.cs
+@@ -9,6 +9,7 @@ public static class NotificationsServiceCollectionExtensions
+     {
+         services.TryAddSingleton<IMessageQueue, InMemoryMessageQueue>();
+         services.TryAddSingleton<IEmailSender, LoggingEmailSender>();
++        services.TryAddSingleton<ISentOrderConfirmations, InMemorySentOrderConfirmations>();
+         services.AddHostedService<OrderConfirmationConsumer>();
+         return services;
+     }
+diff --git a/src/Notifications/OrderConfirmationConsumer.cs b/src/Notifications/OrderConfirmationConsumer.cs
+index 52adcb2..e8a504f 100644
+--- a/src/Notifications/OrderConfirmationConsumer.cs
++++ b/src/Notifications/OrderConfirmationConsumer.cs
+@@ -6,6 +6,7 @@ namespace Notifications;
+ public sealed class OrderConfirmationConsumer(
+     IMessageQueue queue,
+     IEmailSender emailSender,
++    ISentOrderConfirmations sentConfirmations,
+     ILogger<OrderConfirmationConsumer> logger) : BackgroundService
+ {
+     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+@@ -18,10 +19,22 @@ public sealed class OrderConfirmationConsumer(
+             try
+             {
+                 var confirmed = JsonSerializer.Deserialize<OrderConfirmed>(message.Body, Json)!;
+-                await emailSender.SendAsync(new EmailMessage(
+-                    confirmed.CustomerEmail,
+-                    $"Order {confirmed.OrderId} confirmed",
+-                    $"Thanks for your order. Total: {confirmed.Total:C}."), stoppingToken);
++                // The queue can deliver a message again after its lock expires or after it was
++                // completed, so skip orders whose confirmation has already gone out.
++                if (await sentConfirmations.WasSentAsync(confirmed.OrderId, stoppingToken))
++                {
++                    logger.LogInformation(
++                        "Confirmation for order {OrderId} already sent; skipping message {MessageId}",
++                        confirmed.OrderId, message.MessageId);
++                }
++                else
++                {
++                    await emailSender.SendAsync(new EmailMessage(
++                        confirmed.CustomerEmail,
++                        $"Order {confirmed.OrderId} confirmed",
++                        $"Thanks for your order. Total: {confirmed.Total:C}."), stoppingToken);
++                    await sentConfirmations.MarkSentAsync(confirmed.OrderId, stoppingToken);
++                }
+                 await queue.CompleteAsync(message, stoppingToken);
+             }
+             catch (Exception ex) when (ex is not OperationCanceledException)
+diff --git a/src/Notifications/SentOrderConfirmations.cs b/src/Notifications/SentOrderConfirmations.cs
+new file mode 100644
+index 0000000..4ac76cf
+--- /dev/null
++++ b/src/Notifications/SentOrderConfirmations.cs
+@@ -0,0 +1,29 @@
++using System.Collections.Concurrent;
++
++namespace Notifications;
++
++/// <summary>
++/// Records which orders have had their confirmation email sent, so that a redelivered
++/// <c>OrderConfirmed</c> message does not produce a second email.
++/// </summary>
++public interface ISentOrderConfirmations
++{
++    Task<bool> WasSentAsync(string orderId, CancellationToken cancellationToken);
++
++    Task MarkSentAsync(string orderId, CancellationToken cancellationToken);
++}
++
++/// <summary>In-process record for local development and tests. Lost on restart.</summary>
++public sealed class InMemorySentOrderConfirmations : ISentOrderConfirmations
++{
++    private readonly ConcurrentDictionary<string, byte> _sent = new();
++
++    public Task<bool> WasSentAsync(string orderId, CancellationToken cancellationToken) =>
++        Task.FromResult(_sent.ContainsKey(orderId));
++
++    public Task MarkSentAsync(string orderId, CancellationToken cancellationToken)
++    {
++        _sent.TryAdd(orderId, 0);
++        return Task.CompletedTask;
++    }
++}

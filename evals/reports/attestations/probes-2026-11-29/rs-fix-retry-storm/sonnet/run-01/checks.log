@@ -1,0 +1,42 @@
+$ dotnet test tests/Checkout.Tests/Checkout.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Checkout -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/rs-fix-retry-storm-decb8f95/src/Checkout/bin/Debug/net10.0/Checkout.dll
+  Checkout.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/rs-fix-retry-storm-decb8f95/tests/Checkout.Tests/bin/Debug/net10.0/Checkout.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/rs-fix-retry-storm-decb8f95/tests/Checkout.Tests/bin/Debug/net10.0/Checkout.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.08]   Discovering: Checkout.Tests
+[xUnit.net 00:00:00.11]   Discovered:  Checkout.Tests
+[xUnit.net 00:00:00.13]   Starting:    Checkout.Tests
+[xUnit.net 00:00:00.31]   Finished:    Checkout.Tests
+  Passed Checkout.Tests.CheckoutServiceTests.In_stock_cart_is_accepted [143 ms]
+  Passed Checkout.Tests.CheckoutServiceTests.Out_of_stock_cart_is_rejected [5 ms]
+
+Test Run Successful.
+Total tests: 2
+     Passed: 2
+ Total time: 0.8765 Seconds
+
+$ dotnet test tests/Checkout.Tests/Checkout.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Checkout -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/rs-fix-retry-storm-decb8f95/src/Checkout/bin/Debug/net10.0/Checkout.dll
+  Checkout.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/rs-fix-retry-storm-decb8f95/tests/Checkout.Tests/bin/Debug/net10.0/Checkout.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/rs-fix-retry-storm-decb8f95/tests/Checkout.Tests/bin/Debug/net10.0/Checkout.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.08]   Discovering: Checkout.Tests
+[xUnit.net 00:00:00.11]   Discovered:  Checkout.Tests
+[xUnit.net 00:00:00.14]   Starting:    Checkout.Tests
+  Passed Checkout.Tests.HiddenChecks.RetryStormHiddenTests.Outage_one_checkout_fails_within_five_seconds [698 ms]
+  Passed Checkout.Tests.HiddenChecks.RetryStormHiddenTests.Advisory_sustained_outage_stops_calling_inventory [1 s]
+  Passed Checkout.Tests.HiddenChecks.RetryStormHiddenTests.Single_transient_failure_still_recovers [297 ms]
+[xUnit.net 00:00:03.21]   Finished:    Checkout.Tests
+  Passed Checkout.Tests.HiddenChecks.RetryStormHiddenTests.Outage_one_checkout_makes_at_most_six_inventory_calls [410 ms]
+
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+ Total time: 3.8281 Seconds
+

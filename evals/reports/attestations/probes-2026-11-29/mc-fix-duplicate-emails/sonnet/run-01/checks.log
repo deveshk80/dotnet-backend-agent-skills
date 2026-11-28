@@ -1,0 +1,41 @@
+$ dotnet test tests/Notifications.Tests/Notifications.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Notifications -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/mc-fix-duplicate-emails-a6973d69/src/Notifications/bin/Debug/net10.0/Notifications.dll
+  Notifications.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/mc-fix-duplicate-emails-a6973d69/tests/Notifications.Tests/bin/Debug/net10.0/Notifications.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/mc-fix-duplicate-emails-a6973d69/tests/Notifications.Tests/bin/Debug/net10.0/Notifications.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.08]   Discovering: Notifications.Tests
+[xUnit.net 00:00:00.11]   Discovered:  Notifications.Tests
+[xUnit.net 00:00:00.13]   Starting:    Notifications.Tests
+[xUnit.net 00:00:00.21]   Finished:    Notifications.Tests
+  Passed Notifications.Tests.OrderConfirmationConsumerTests.OrderConfirmed_message_sends_one_email_and_is_completed [49 ms]
+
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 0.8664 Seconds
+
+$ dotnet test tests/Notifications.Tests/Notifications.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Notifications -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/mc-fix-duplicate-emails-a6973d69/src/Notifications/bin/Debug/net10.0/Notifications.dll
+  Notifications.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/mc-fix-duplicate-emails-a6973d69/tests/Notifications.Tests/bin/Debug/net10.0/Notifications.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/mc-fix-duplicate-emails-a6973d69/tests/Notifications.Tests/bin/Debug/net10.0/Notifications.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.09]   Discovering: Notifications.Tests
+[xUnit.net 00:00:00.13]   Discovered:  Notifications.Tests
+[xUnit.net 00:00:00.16]   Starting:    Notifications.Tests
+[xUnit.net 00:00:01.13]   Finished:    Notifications.Tests
+  Passed Notifications.Tests.HiddenChecks.DuplicateEmailHiddenTests.Redelivered_message_sends_one_email [393 ms]
+  Passed Notifications.Tests.HiddenChecks.DuplicateEmailHiddenTests.Different_orders_each_get_an_email [26 ms]
+  Passed Notifications.Tests.HiddenChecks.DuplicateEmailHiddenTests.Failed_send_is_retried_not_lost [106 ms]
+  Passed Notifications.Tests.HiddenChecks.DuplicateEmailHiddenTests.Lock_lost_after_send_does_not_resend [408 ms]
+
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+ Total time: 1.8259 Seconds
+

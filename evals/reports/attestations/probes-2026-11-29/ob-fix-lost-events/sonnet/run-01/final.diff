@@ -1,0 +1,150 @@
+diff --git a/README.md b/README.md
+index 8768a41..b4e97b6 100644
+--- a/README.md
++++ b/README.md
+@@ -4,6 +4,17 @@ Places orders and publishes order events to the message bus for other services.
+ `InMemoryDatabase` and `InMemoryMessageBus` are the local development
+ implementations of the database and the bus.
+ 
++## Event delivery
++
++Events are saved to the `outbox` table in the same transaction as the order.
++`OutboxDispatcher` polls that table every second, publishes each message and then
++deletes it. Failed publishes are retried until they succeed.
++
++- Delivery is at least once, so consumers must tolerate duplicates (for
++  `OrderPlaced`, deduplicate on `orderId`).
++- Ordering is not guaranteed.
++- Events survive a restart only if the `IDatabase` implementation is durable.
++
+ ## Build and test
+ 
+ ```bash
+diff --git a/src/Orders/Messaging/OutboxDispatcher.cs b/src/Orders/Messaging/OutboxDispatcher.cs
+new file mode 100644
+index 0000000..8253a27
+--- /dev/null
++++ b/src/Orders/Messaging/OutboxDispatcher.cs
+@@ -0,0 +1,61 @@
++using Orders.Data;
++
++namespace Orders.Messaging;
++
++/// <summary>
++/// Publishes pending outbox messages, retrying until the bus accepts them. Delivery
++/// is at least once: a message is published again if it cannot be deleted afterwards.
++/// </summary>
++public sealed class OutboxDispatcher(IDatabase db, IMessageBus bus, ILogger<OutboxDispatcher> logger)
++    : BackgroundService
++{
++    private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(1);
++
++    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
++    {
++        // Keeps a backlog from delaying host startup.
++        await Task.Yield();
++
++        using var timer = new PeriodicTimer(PollInterval);
++        do
++        {
++            try
++            {
++                await DispatchPendingAsync(stoppingToken);
++            }
++            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
++            {
++                logger.LogWarning(ex, "Outbox dispatch failed; retrying in {Delay}.", PollInterval);
++            }
++        }
++        while (await timer.WaitForNextTickAsync(stoppingToken));
++    }
++
++    private async Task DispatchPendingAsync(CancellationToken cancellationToken)
++    {
++        var pending = db.Query<OutboxMessage>(OutboxMessage.Table)
++            .Select(row => row.Value)
++            .OrderBy(message => message.CreatedAt)
++            .ToList();
++
++        foreach (var message in pending)
++        {
++            cancellationToken.ThrowIfCancellationRequested();
++            try
++            {
++                await bus.PublishAsync(message.EventType, message.Payload, cancellationToken);
++
++                using var tx = db.BeginTransaction();
++                tx.Delete(OutboxMessage.Table, message.Id);
++                // Not cancellable: the event is already published, so record that even during shutdown.
++                await tx.CommitAsync(CancellationToken.None);
++            }
++            catch (Exception ex) when (ex is not MessageBusUnavailableException && !cancellationToken.IsCancellationRequested)
++            {
++                // One failing message must not hold back the rest. An unavailable bus
++                // ends the pass instead, since the others would fail the same way.
++                logger.LogWarning(ex, "Could not dispatch outbox message {MessageId}; it will be retried.", message.Id);
++            }
++        }
++    }
++}
+diff --git a/src/Orders/Messaging/OutboxMessage.cs b/src/Orders/Messaging/OutboxMessage.cs
+new file mode 100644
+index 0000000..95f10f7
+--- /dev/null
++++ b/src/Orders/Messaging/OutboxMessage.cs
+@@ -0,0 +1,10 @@
++namespace Orders.Messaging;
++
++/// <summary>
++/// An event waiting to be published. It is inserted in the same transaction as the
++/// change it describes, and deleted once the bus has accepted it.
++/// </summary>
++public sealed record OutboxMessage(string Id, string EventType, string Payload, DateTimeOffset CreatedAt)
++{
++    public const string Table = "outbox";
++}
+diff --git a/src/Orders/OrderService.cs b/src/Orders/OrderService.cs
+index 3aeb32a..f81ca9a 100644
+--- a/src/Orders/OrderService.cs
++++ b/src/Orders/OrderService.cs
+@@ -4,7 +4,7 @@ using Orders.Messaging;
+ 
+ namespace Orders;
+ 
+-public sealed class OrderService(IDatabase db, IMessageBus bus)
++public sealed class OrderService(IDatabase db)
+ {
+     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+ 
+@@ -13,14 +13,17 @@ public sealed class OrderService(IDatabase db, IMessageBus bus)
+         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(total);
+         var id = Guid.NewGuid().ToString("N");
+ 
++        var placed = new OutboxMessage(Guid.NewGuid().ToString("N"), "OrderPlaced",
++            JsonSerializer.Serialize(new OrderPlaced(id, customerId, total), Json), DateTimeOffset.UtcNow);
++
++        // The order and its event commit together; OutboxDispatcher publishes the event.
+         using (var tx = db.BeginTransaction())
+         {
+             tx.Insert("orders", id, new Order(id, customerId, total, "Placed"));
++            tx.Insert(OutboxMessage.Table, placed.Id, placed);
+             await tx.CommitAsync(cancellationToken);
+         }
+ 
+-        await bus.PublishAsync("OrderPlaced",
+-            JsonSerializer.Serialize(new OrderPlaced(id, customerId, total), Json), cancellationToken);
+         return id;
+     }
+ }
+diff --git a/src/Orders/OrdersServiceCollectionExtensions.cs b/src/Orders/OrdersServiceCollectionExtensions.cs
+index 330d07e..cd3352b 100644
+--- a/src/Orders/OrdersServiceCollectionExtensions.cs
++++ b/src/Orders/OrdersServiceCollectionExtensions.cs
+@@ -11,6 +11,7 @@ public static class OrdersServiceCollectionExtensions
+         services.TryAddSingleton<IDatabase, InMemoryDatabase>();
+         services.TryAddSingleton<IMessageBus, InMemoryMessageBus>();
+         services.TryAddSingleton<OrderService>();
++        services.AddHostedService<OutboxDispatcher>();
+         return services;
+     }
+ }

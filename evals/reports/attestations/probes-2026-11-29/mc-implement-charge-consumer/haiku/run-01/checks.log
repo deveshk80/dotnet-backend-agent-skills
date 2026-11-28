@@ -1,0 +1,57 @@
+$ dotnet test tests/Payments.Tests/Payments.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Payments -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/mc-implement-charge-consumer-05b0ef6d/src/Payments/bin/Debug/net10.0/Payments.dll
+  Payments.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/mc-implement-charge-consumer-05b0ef6d/tests/Payments.Tests/bin/Debug/net10.0/Payments.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/mc-implement-charge-consumer-05b0ef6d/tests/Payments.Tests/bin/Debug/net10.0/Payments.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.12]   Discovering: Payments.Tests
+[xUnit.net 00:00:00.18]   Discovered:  Payments.Tests
+[xUnit.net 00:00:00.21]   Starting:    Payments.Tests
+[xUnit.net 00:00:00.36]   Finished:    Payments.Tests
+  Passed Payments.Tests.InMemoryMessageQueueTests.Abandoned_message_is_delivered_again [19 ms]
+  Passed Payments.Tests.InMemoryMessageQueueTests.Settling_after_lock_expiry_throws [3 ms]
+  Passed Payments.Tests.ChargeConsumerTests.ChargeOrder_message_charges_the_order_and_is_completed [107 ms]
+
+Test Run Successful.
+Total tests: 3
+     Passed: 3
+ Total time: 1.0647 Seconds
+
+$ dotnet test tests/Payments.Tests/Payments.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Payments -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/mc-implement-charge-consumer-05b0ef6d/src/Payments/bin/Debug/net10.0/Payments.dll
+  Payments.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/mc-implement-charge-consumer-05b0ef6d/tests/Payments.Tests/bin/Debug/net10.0/Payments.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/mc-implement-charge-consumer-05b0ef6d/tests/Payments.Tests/bin/Debug/net10.0/Payments.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.10]   Discovering: Payments.Tests
+[xUnit.net 00:00:00.14]   Discovered:  Payments.Tests
+[xUnit.net 00:00:00.16]   Starting:    Payments.Tests
+[xUnit.net 00:00:00.59]       Assert.Single() Failure: The collection contained 2 items
+[xUnit.net 00:00:00.59]       Collection: [Tuple ("o-1", 10), Tuple ("o-1", 10)]
+[xUnit.net 00:00:00.59]       Stack Trace:
+[xUnit.net 00:00:00.59]         /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/mc-implement-charge-consumer-05b0ef6d/tests/Payments.Tests/HiddenChecks/ChargeConsumerHiddenTests.cs(56,0): at Payments.Tests.HiddenChecks.ChargeConsumerHiddenTests.Duplicate_delivery_charges_once()
+[xUnit.net 00:00:00.59]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:01.12]   Finished:    Payments.Tests
+  Failed Payments.Tests.HiddenChecks.ChargeConsumerHiddenTests.Duplicate_delivery_charges_once [389 ms]
+  Error Message:
+   Assert.Single() Failure: The collection contained 2 items
+Collection: [Tuple ("o-1", 10), Tuple ("o-1", 10)]
+  Stack Trace:
+     at Payments.Tests.HiddenChecks.ChargeConsumerHiddenTests.Duplicate_delivery_charges_once() in /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/mc-implement-charge-consumer-05b0ef6d/tests/Payments.Tests/HiddenChecks/ChargeConsumerHiddenTests.cs:line 56
+--- End of stack trace from previous location ---
+  Passed Payments.Tests.HiddenChecks.ChargeConsumerHiddenTests.Persistent_failure_is_dead_lettered_eventually [111 ms]
+  Passed Payments.Tests.HiddenChecks.ChargeConsumerHiddenTests.Malformed_message_is_dead_lettered_and_consumer_continues [104 ms]
+  Passed Payments.Tests.HiddenChecks.ChargeConsumerHiddenTests.Transient_gateway_failure_is_retried_not_lost [106 ms]
+  Passed Payments.Tests.HiddenChecks.ChargeConsumerHiddenTests.Stop_completes_promptly_while_waiting_for_messages [203 ms]
+
+Total tests: 5
+     Passed: 4
+     Failed: 1
+ Total time: 1.7730 Seconds
+[xUnit.net 00:00:00.59]     Payments.Tests.HiddenChecks.ChargeConsumerHiddenTests.Duplicate_delivery_charges_once [FAIL]
+Test Run Failed.
+

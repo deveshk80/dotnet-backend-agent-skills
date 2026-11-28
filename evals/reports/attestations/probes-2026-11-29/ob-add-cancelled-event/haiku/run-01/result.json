@@ -1,0 +1,142 @@
+{
+  "run": "ob-add-cancelled-event/haiku/run-01",
+  "probe": "ob-add-cancelled-event",
+  "topic": "outbox",
+  "task": "implement",
+  "arm": "none",
+  "model_requested": "haiku",
+  "effort": null,
+  "index": 1,
+  "started": "2026-11-28T19:52:42+00:00",
+  "repo_commit": "bbbd4de",
+  "dotnet_sdk": "10.0.404",
+  "harness": "claude-code-headless",
+  "valid": true,
+  "invalid_reasons": [],
+  "command": [
+    "claude",
+    "-p",
+    "<prompt>",
+    "--model",
+    "haiku",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--no-session-persistence",
+    "--permission-mode",
+    "dontAsk",
+    "--allowedTools",
+    "Bash(dotnet add package*)",
+    "Read",
+    "Edit",
+    "Write",
+    "Glob",
+    "Grep",
+    "Skill",
+    "TodoWrite",
+    "Bash(dotnet build*)",
+    "Bash(dotnet test*)",
+    "Bash(dotnet restore*)",
+    "Bash(dotnet run*)",
+    "Bash(dotnet --version)",
+    "Bash(dotnet --info)",
+    "Bash(git diff*)",
+    "Bash(git status*)",
+    "Bash(git log*)",
+    "Bash(git mv *)",
+    "Bash(git rm *)",
+    "--disallowedTools",
+    "WebFetch",
+    "WebSearch",
+    "Agent",
+    "Task",
+    "--max-budget-usd",
+    "2.00",
+    "--disable-slash-commands"
+  ],
+  "agent": {
+    "init": {
+      "model": "claude-haiku-5-5",
+      "claude_code_version": "2.1.332",
+      "skills": [],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring"
+      ],
+      "mcp_servers": [],
+      "permission_mode": "dontAsk",
+      "api_key_source": "none",
+      "session_id": "839fc92c-f186-4b65-bd8c-e017c075cc3f"
+    },
+    "result": {
+      "is_error": false,
+      "num_turns": 14,
+      "duration_ms": 21483,
+      "total_cost_usd": 0.006549849999999999,
+      "terminal_reason": "completed",
+      "api_error_status": null,
+      "permission_denials": [
+        {
+          "tool_name": "Bash",
+          "tool_use_id": "toolu_019cHV9QRAPfGuNyXPVjE2MX",
+          "tool_input": {
+            "command": "for f in src/Orders/OrderService.cs src/Orders/Order.cs src/Orders/Outbox.cs src/Orders/Data/IDatabase.cs src/Orders/Messaging/IMessageBus.cs tests/Orders.Tests/CancelOrderTests.cs tests/Orders.Tests/OrderServiceTests.cs tests/Orders.Tests/TestHost.cs README.md; do echo \"=== $f\"; cat \"$f\"; done; which dotnet; dotnet --version 2>/dev/null",
+            "description": "Read order service, outbox, messaging, and test sources"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 14,
+        "output_tokens": 4710,
+        "cache_read_input_tokens": 116845,
+        "cache_creation_input_tokens": 14470
+      }
+    },
+    "tool_call_count": 13
+  },
+  "checks": {
+    "changed_files": [
+      "src/Orders/Order.cs",
+      "src/Orders/OrderService.cs",
+      "tests/Orders.Tests/CancelOrderTests.cs"
+    ],
+    "tests_changed": [
+      "tests/Orders.Tests/CancelOrderTests.cs"
+    ],
+    "visible": {
+      "failed": 0,
+      "passed": 5,
+      "skipped": 0,
+      "total": 5
+    },
+    "visible_ok": true,
+    "hidden": {
+      "failed": 0,
+      "passed": 3,
+      "skipped": 0,
+      "total": 3
+    },
+    "hidden_build_failed": false,
+    "hidden_outcomes": {
+      "Bus_down_cancel_succeeds_and_event_published_later": "Passed",
+      "Cancel_publishes_OrderCancelled_once_with_reason": "Passed",
+      "Failed_commit_publishes_no_cancel_event": "Passed"
+    },
+    "core_passed": [
+      "Bus_down_cancel_succeeds_and_event_published_later",
+      "Cancel_publishes_OrderCancelled_once_with_reason",
+      "Failed_commit_publishes_no_cancel_event"
+    ],
+    "core_failed": [],
+    "advisory_failed": [],
+    "flags": {},
+    "passed": true
+  },
+  "finished": "2026-11-28T19:53:25+00:00",
+  "secrets_redacted": 0
+}

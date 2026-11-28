@@ -1,0 +1,86 @@
+diff --git a/src/Mailer/MailerServiceCollectionExtensions.cs b/src/Mailer/MailerServiceCollectionExtensions.cs
+index 99fa088..8587488 100644
+--- a/src/Mailer/MailerServiceCollectionExtensions.cs
++++ b/src/Mailer/MailerServiceCollectionExtensions.cs
+@@ -1,4 +1,5 @@
+ using Microsoft.Extensions.DependencyInjection.Extensions;
++using Microsoft.Extensions.Hosting;
+ 
+ namespace Mailer;
+ 
+@@ -8,6 +9,7 @@ public static class MailerServiceCollectionExtensions
+     {
+         services.TryAddSingleton<IOutgoingEmailStore, InMemoryOutgoingEmailStore>();
+         services.TryAddSingleton<IEmailSender, LoggingEmailSender>();
++        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, OutgoingEmailWorker>());
+         return services;
+     }
+ }
+diff --git a/src/Mailer/OutgoingEmailWorker.cs b/src/Mailer/OutgoingEmailWorker.cs
+new file mode 100644
+index 0000000..0a9f9b1
+--- /dev/null
++++ b/src/Mailer/OutgoingEmailWorker.cs
+@@ -0,0 +1,62 @@
++using Microsoft.Extensions.Hosting;
++using Microsoft.Extensions.Logging;
++
++namespace Mailer;
++
++/// <summary>
++/// Polls <see cref="IOutgoingEmailStore"/> for pending emails and sends them through <see cref="IEmailSender"/>.
++/// An email is marked sent only after it has been handed to the sender successfully, so failed sends are retried on a later poll.
++/// </summary>
++public sealed class OutgoingEmailWorker(
++    IOutgoingEmailStore store,
++    IEmailSender sender,
++    ILogger<OutgoingEmailWorker> logger) : BackgroundService
++{
++    internal static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(5);
++    internal const int BatchSize = 50;
++
++    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
++    {
++        using var timer = new PeriodicTimer(PollInterval);
++        do
++        {
++            await SendPendingAsync(stoppingToken);
++        }
++        while (await timer.WaitForNextTickAsync(stoppingToken));
++    }
++
++    internal async Task SendPendingAsync(CancellationToken cancellationToken)
++    {
++        IReadOnlyList<OutgoingEmail> pending;
++        try
++        {
++            pending = await store.GetPendingAsync(BatchSize, cancellationToken);
++        }
++        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
++        {
++            throw;
++        }
++        catch (Exception ex)
++        {
++            logger.LogError(ex, "Failed to load pending emails; will retry on next poll");
++            return;
++        }
++
++        foreach (var email in pending)
++        {
++            try
++            {
++                await sender.SendAsync(email, cancellationToken);
++                await store.MarkSentAsync(email.Id, cancellationToken);
++            }
++            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
++            {
++                throw;
++            }
++            catch (Exception ex)
++            {
++                logger.LogError(ex, "Failed to send email {EmailId}; will retry on next poll", email.Id);
++            }
++        }
++    }
++}

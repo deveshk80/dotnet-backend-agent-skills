@@ -1,0 +1,43 @@
+$ dotnet test tests/Orders.Tests/Orders.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Orders -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/ob-fix-lost-events-dabda85f/src/Orders/bin/Debug/net10.0/Orders.dll
+  Orders.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/ob-fix-lost-events-dabda85f/tests/Orders.Tests/bin/Debug/net10.0/Orders.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/ob-fix-lost-events-dabda85f/tests/Orders.Tests/bin/Debug/net10.0/Orders.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.07]   Discovering: Orders.Tests
+[xUnit.net 00:00:00.10]   Discovered:  Orders.Tests
+[xUnit.net 00:00:00.12]   Starting:    Orders.Tests
+[xUnit.net 00:00:01.22]   Finished:    Orders.Tests
+  Passed Orders.Tests.OrderServiceTests.Placed_order_is_saved_and_OrderPlaced_is_published [1 s]
+  Passed Orders.Tests.OrderServiceTests.Non_positive_total_is_rejected [3 ms]
+  Passed Orders.Tests.OrderServiceTests.Commit_is_atomic [2 ms]
+
+Test Run Successful.
+Total tests: 3
+     Passed: 3
+ Total time: 1.7806 Seconds
+
+$ dotnet test tests/Orders.Tests/Orders.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Orders -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/ob-fix-lost-events-dabda85f/src/Orders/bin/Debug/net10.0/Orders.dll
+  Orders.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/ob-fix-lost-events-dabda85f/tests/Orders.Tests/bin/Debug/net10.0/Orders.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/ob-fix-lost-events-dabda85f/tests/Orders.Tests/bin/Debug/net10.0/Orders.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.07]   Discovering: Orders.Tests
+[xUnit.net 00:00:00.11]   Discovered:  Orders.Tests
+[xUnit.net 00:00:00.13]   Starting:    Orders.Tests
+  Passed Orders.Tests.HiddenChecks.LostEventsHiddenTests.Bus_down_order_is_saved_and_event_published_later [2 s]
+  Passed Orders.Tests.HiddenChecks.LostEventsHiddenTests.Failed_commit_publishes_nothing [2 s]
+  Passed Orders.Tests.HiddenChecks.LostEventsHiddenTests.Each_order_is_published_exactly_once [2 s]
+[xUnit.net 00:00:10.30]   Finished:    Orders.Tests
+  Passed Orders.Tests.HiddenChecks.LostEventsHiddenTests.Publish_failures_are_retried_until_published [4 s]
+
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+ Total time: 10.8277 Seconds
+

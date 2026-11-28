@@ -1,0 +1,53 @@
+$ dotnet test tests/Checkout.Tests/Checkout.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Checkout -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/rs-fix-retry-storm-81d2ba04/src/Checkout/bin/Debug/net10.0/Checkout.dll
+  Checkout.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/rs-fix-retry-storm-81d2ba04/tests/Checkout.Tests/bin/Debug/net10.0/Checkout.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/rs-fix-retry-storm-81d2ba04/tests/Checkout.Tests/bin/Debug/net10.0/Checkout.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.08]   Discovering: Checkout.Tests
+[xUnit.net 00:00:00.11]   Discovered:  Checkout.Tests
+[xUnit.net 00:00:00.13]   Starting:    Checkout.Tests
+[xUnit.net 00:00:00.30]   Finished:    Checkout.Tests
+  Passed Checkout.Tests.CheckoutServiceTests.In_stock_cart_is_accepted [128 ms]
+  Passed Checkout.Tests.CheckoutServiceTests.Out_of_stock_cart_is_rejected [6 ms]
+
+Test Run Successful.
+Total tests: 2
+     Passed: 2
+ Total time: 0.8561 Seconds
+
+$ dotnet test tests/Checkout.Tests/Checkout.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Checkout -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/rs-fix-retry-storm-81d2ba04/src/Checkout/bin/Debug/net10.0/Checkout.dll
+  Checkout.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/rs-fix-retry-storm-81d2ba04/tests/Checkout.Tests/bin/Debug/net10.0/Checkout.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/rs-fix-retry-storm-81d2ba04/tests/Checkout.Tests/bin/Debug/net10.0/Checkout.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.08]   Discovering: Checkout.Tests
+[xUnit.net 00:00:00.11]   Discovered:  Checkout.Tests
+[xUnit.net 00:00:00.14]   Starting:    Checkout.Tests
+  Passed Checkout.Tests.HiddenChecks.RetryStormHiddenTests.Outage_one_checkout_fails_within_five_seconds [654 ms]
+[xUnit.net 00:00:06.88]       45 calls for 15 checkouts during an outage
+[xUnit.net 00:00:06.88]       Stack Trace:
+[xUnit.net 00:00:06.88]         /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/rs-fix-retry-storm-81d2ba04/tests/Checkout.Tests/HiddenChecks/RetryStormHiddenTests.cs(72,0): at Checkout.Tests.HiddenChecks.RetryStormHiddenTests.Advisory_sustained_outage_stops_calling_inventory()
+[xUnit.net 00:00:06.88]         --- End of stack trace from previous location ---
+  Failed Checkout.Tests.HiddenChecks.RetryStormHiddenTests.Advisory_sustained_outage_stops_calling_inventory [6 s]
+  Error Message:
+   45 calls for 15 checkouts during an outage
+  Stack Trace:
+     at Checkout.Tests.HiddenChecks.RetryStormHiddenTests.Advisory_sustained_outage_stops_calling_inventory() in /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/rs-fix-retry-storm-81d2ba04/tests/Checkout.Tests/HiddenChecks/RetryStormHiddenTests.cs:line 72
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:07.65]   Finished:    Checkout.Tests
+  Passed Checkout.Tests.HiddenChecks.RetryStormHiddenTests.Single_transient_failure_still_recovers [255 ms]
+  Passed Checkout.Tests.HiddenChecks.RetryStormHiddenTests.Outage_one_checkout_makes_at_most_six_inventory_calls [514 ms]
+
+Total tests: 4
+     Passed: 3
+     Failed: 1
+ Total time: 8.1958 Seconds
+[xUnit.net 00:00:06.88]     Checkout.Tests.HiddenChecks.RetryStormHiddenTests.Advisory_sustained_outage_stops_calling_inventory [FAIL]
+Test Run Failed.
+

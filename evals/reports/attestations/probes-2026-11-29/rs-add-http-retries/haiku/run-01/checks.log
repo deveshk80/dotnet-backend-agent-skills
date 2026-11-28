@@ -1,0 +1,42 @@
+$ dotnet test tests/Inventory.Client.Tests/Inventory.Client.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Inventory.Client -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/rs-add-http-retries-b71f8927/src/Inventory.Client/bin/Debug/net10.0/Inventory.Client.dll
+  Inventory.Client.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/rs-add-http-retries-b71f8927/tests/Inventory.Client.Tests/bin/Debug/net10.0/Inventory.Client.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/rs-add-http-retries-b71f8927/tests/Inventory.Client.Tests/bin/Debug/net10.0/Inventory.Client.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.08]   Discovering: Inventory.Client.Tests
+[xUnit.net 00:00:00.11]   Discovered:  Inventory.Client.Tests
+[xUnit.net 00:00:00.13]   Starting:    Inventory.Client.Tests
+[xUnit.net 00:00:00.24]   Finished:    Inventory.Client.Tests
+  Passed Inventory.Client.Tests.InventoryClientTests.Reads_available_stock [66 ms]
+  Passed Inventory.Client.Tests.InventoryClientTests.Creates_a_reservation [13 ms]
+
+Test Run Successful.
+Total tests: 2
+     Passed: 2
+ Total time: 0.7852 Seconds
+
+$ dotnet test tests/Inventory.Client.Tests/Inventory.Client.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Inventory.Client -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/rs-add-http-retries-b71f8927/src/Inventory.Client/bin/Debug/net10.0/Inventory.Client.dll
+  Inventory.Client.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/rs-add-http-retries-b71f8927/tests/Inventory.Client.Tests/bin/Debug/net10.0/Inventory.Client.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/rs-add-http-retries-b71f8927/tests/Inventory.Client.Tests/bin/Debug/net10.0/Inventory.Client.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.07]   Discovering: Inventory.Client.Tests
+[xUnit.net 00:00:00.10]   Discovered:  Inventory.Client.Tests
+[xUnit.net 00:00:00.12]   Starting:    Inventory.Client.Tests
+  Passed Inventory.Client.Tests.HiddenChecks.HttpRetryHiddenTests.Reservation_is_not_duplicated_by_retries [216 ms]
+  Passed Inventory.Client.Tests.HiddenChecks.HttpRetryHiddenTests.Client_error_is_not_retried [8 ms]
+  Passed Inventory.Client.Tests.HiddenChecks.HttpRetryHiddenTests.Transient_503_on_read_is_retried [400 ms]
+[xUnit.net 00:00:21.72]   Finished:    Inventory.Client.Tests
+  Passed Inventory.Client.Tests.HiddenChecks.HttpRetryHiddenTests.Hanging_request_times_out [20 s]
+
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+ Total time: 22.2575 Seconds
+

@@ -1,0 +1,142 @@
+diff --git a/src/Orders/Messaging/OutboxDispatcher.cs b/src/Orders/Messaging/OutboxDispatcher.cs
+new file mode 100644
+index 0000000..4f58cf2
+--- /dev/null
++++ b/src/Orders/Messaging/OutboxDispatcher.cs
+@@ -0,0 +1,78 @@
++using Microsoft.Extensions.Hosting;
++using Microsoft.Extensions.Logging;
++using Orders.Data;
++
++namespace Orders.Messaging;
++
++/// <summary>A domain event staged in the same transaction as the state change that produced it.</summary>
++public sealed record OutboxMessage(string Id, string EventType, string Payload, long CreatedAtTicks);
++
++/// <summary>
++/// Publishes outbox rows in order and deletes each one only after the bus accepts it.
++/// Runs inline after each order is placed and periodically in the background, so events
++/// survive bus outages and are delivered once the bus recovers (at-least-once delivery).
++/// </summary>
++public sealed class OutboxDispatcher(IDatabase db, IMessageBus bus, ILogger<OutboxDispatcher> logger) : BackgroundService
++{
++    public const string Table = "outbox";
++
++    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
++
++    // Serializes dispatch passes so the same message is not published twice by concurrent callers.
++    private readonly SemaphoreSlim _gate = new(1, 1);
++
++    public async Task DispatchPendingAsync(CancellationToken cancellationToken = default)
++    {
++        await _gate.WaitAsync(cancellationToken);
++        try
++        {
++            var pending = db.Query<OutboxMessage>(Table)
++                .Select(kv => kv.Value)
++                .OrderBy(m => m.CreatedAtTicks)
++                .ThenBy(m => m.Id, StringComparer.Ordinal)
++                .ToList();
++
++            foreach (var message in pending)
++            {
++                try
++                {
++                    await bus.PublishAsync(message.EventType, message.Payload, cancellationToken);
++                }
++                catch (MessageBusUnavailableException ex)
++                {
++                    // Leave this and all later messages in the outbox so ordering is preserved.
++                    logger.LogWarning(ex, "Message bus unavailable; {Count} event(s) remain in the outbox.", pending.Count);
++                    return;
++                }
++
++                using var tx = db.BeginTransaction();
++                tx.Delete(Table, message.Id);
++                await tx.CommitAsync(cancellationToken);
++            }
++        }
++        finally
++        {
++            _gate.Release();
++        }
++    }
++
++    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
++    {
++        using var timer = new PeriodicTimer(Interval);
++        while (await timer.WaitForNextTickAsync(stoppingToken))
++        {
++            try
++            {
++                await DispatchPendingAsync(stoppingToken);
++            }
++            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
++            {
++                return;
++            }
++            catch (Exception ex)
++            {
++                logger.LogError(ex, "Outbox dispatch failed; will retry.");
++            }
++        }
++    }
++}
+diff --git a/src/Orders/OrderService.cs b/src/Orders/OrderService.cs
+index 3aeb32a..381520a 100644
+--- a/src/Orders/OrderService.cs
++++ b/src/Orders/OrderService.cs
+@@ -4,7 +4,7 @@ using Orders.Messaging;
+ 
+ namespace Orders;
+ 
+-public sealed class OrderService(IDatabase db, IMessageBus bus)
++public sealed class OrderService(IDatabase db, OutboxDispatcher outbox)
+ {
+     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+ 
+@@ -12,15 +12,23 @@ public sealed class OrderService(IDatabase db, IMessageBus bus)
+     {
+         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(total);
+         var id = Guid.NewGuid().ToString("N");
++        var message = new OutboxMessage(
++            Guid.NewGuid().ToString("N"),
++            "OrderPlaced",
++            JsonSerializer.Serialize(new OrderPlaced(id, customerId, total), Json),
++            DateTime.UtcNow.Ticks);
+ 
++        // The order and its event commit atomically: either both are stored or neither is.
+         using (var tx = db.BeginTransaction())
+         {
+             tx.Insert("orders", id, new Order(id, customerId, total, "Placed"));
++            tx.Insert(OutboxDispatcher.Table, message.Id, message);
+             await tx.CommitAsync(cancellationToken);
+         }
+ 
+-        await bus.PublishAsync("OrderPlaced",
+-            JsonSerializer.Serialize(new OrderPlaced(id, customerId, total), Json), cancellationToken);
++        // Best-effort immediate delivery. If the bus is down the event stays in the outbox
++        // and the background dispatcher publishes it later.
++        await outbox.DispatchPendingAsync(cancellationToken);
+         return id;
+     }
+ }
+diff --git a/src/Orders/OrdersServiceCollectionExtensions.cs b/src/Orders/OrdersServiceCollectionExtensions.cs
+index 330d07e..5a5a4ab 100644
+--- a/src/Orders/OrdersServiceCollectionExtensions.cs
++++ b/src/Orders/OrdersServiceCollectionExtensions.cs
+@@ -1,4 +1,5 @@
+ using Microsoft.Extensions.DependencyInjection.Extensions;
++using Microsoft.Extensions.Hosting;
+ using Orders.Data;
+ using Orders.Messaging;
+ 
+@@ -10,6 +11,8 @@ public static class OrdersServiceCollectionExtensions
+     {
+         services.TryAddSingleton<IDatabase, InMemoryDatabase>();
+         services.TryAddSingleton<IMessageBus, InMemoryMessageBus>();
++        services.TryAddSingleton<OutboxDispatcher>();
++        services.AddHostedService(sp => sp.GetRequiredService<OutboxDispatcher>());
+         services.TryAddSingleton<OrderService>();
+         return services;
+     }

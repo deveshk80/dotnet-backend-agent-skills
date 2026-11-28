@@ -1,0 +1,1 @@
+When the message bus is unavailable, orders are saved but their `OrderPlaced` events are lost, and the services downstream never hear about those orders. Fix the Orders service so `OrderPlaced` events are not lost.

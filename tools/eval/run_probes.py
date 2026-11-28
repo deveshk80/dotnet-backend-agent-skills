@@ -19,6 +19,7 @@ Usage:
   python3 tools/eval/run_probes.py verify [--probe ID|all]     # no model calls
   python3 tools/eval/run_probes.py run --model haiku [--probe all] [--runs 1] [--out DIR]
   python3 tools/eval/run_probes.py summarize DIR
+  python3 tools/eval/run_probes.py rescore RUN_DIR [RUN_DIR ...]   # re-check saved diffs; no model calls
 
 The agent invocation, tool allow-list, credential stripping, usage guard and
 evidence redaction are shared with `run_claude.py`.
@@ -335,6 +336,39 @@ def run_one(probe: dict, model: str, index: int, out_root: Path, work_root: Path
     return result
 
 
+def rescore(run_dir: Path, work: Path) -> dict:
+    """Re-score a finished run against the current hidden tests, from its saved diff.
+
+    Used when a hidden test is corrected after runs exist. The first verdict is kept
+    under `checks_original`; every rescore is appended to `rescores`.
+    """
+    result_file = run_dir / "result.json"
+    result = json.loads(result_file.read_text(encoding="utf-8"))
+    if not result.get("checks"):
+        raise RuntimeError(f"{run_dir}: run has no checks to rescore")
+    probe = load_probe(result["probe"])
+    ws = work / f"{probe['id']}-rescore-{uuid.uuid4().hex[:6]}"
+    prepare(probe, ws)
+    diff = run_dir / "final.diff"
+    if diff.read_text(encoding="utf-8").strip():
+        res = rc.sh(["git", "apply", "--whitespace=nowarn", str(diff)], ws)
+        if res.returncode != 0:
+            raise RuntimeError(f"{run_dir}: saved diff does not apply: {res.stderr}")
+    checks, log = score(probe, ws)
+    result.setdefault("checks_original", result["checks"])
+    result.setdefault("rescores", []).append({
+        "at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "repo_commit": rc._repo_commit(),
+        "previous_passed": result["checks"]["passed"],
+        "passed": checks["passed"],
+    })
+    result["checks"] = checks
+    result_file.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    (run_dir / "checks-rescore.log").write_text(rc._redact(log), encoding="utf-8")
+    shutil.rmtree(ws, ignore_errors=True)
+    return result
+
+
 def summarize(root: Path) -> str:
     rows: dict[tuple[str, str], list[dict]] = {}
     for f in sorted(root.glob("*/*/run-*/result.json")):
@@ -385,6 +419,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--pause", type=float, default=rc.DEFAULT_PAUSE_S)
     s = sub.add_parser("summarize")
     s.add_argument("dir", type=Path)
+    rs = sub.add_parser("rescore")
+    rs.add_argument("runs", type=Path, nargs="+")
     args = ap.parse_args(argv)
 
     if args.cmd == "list":
@@ -394,6 +430,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "summarize":
         print(summarize(args.dir))
+        return 0
+    if args.cmd == "rescore":
+        work = Path(tempfile.mkdtemp(prefix="probe-rescore-"))
+        try:
+            for run_dir in args.runs:
+                r = rescore(run_dir, work)
+                last = r["rescores"][-1]
+                print(f"{run_dir}: passed {last['previous_passed']} -> {last['passed']}"
+                      f"  core failed {r['checks']['core_failed']}")
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
         return 0
 
     ids = probe_ids() if args.probe == "all" else args.probe.split(",")

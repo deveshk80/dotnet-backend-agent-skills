@@ -1,0 +1,143 @@
+{
+  "run": "bw-fix-worker-stops-on-bad-file/sonnet/run-01",
+  "probe": "bw-fix-worker-stops-on-bad-file",
+  "topic": "background-workers",
+  "task": "fix",
+  "arm": "none",
+  "model_requested": "sonnet",
+  "effort": null,
+  "index": 1,
+  "started": "2026-11-28T19:58:48+00:00",
+  "repo_commit": "bbbd4de",
+  "dotnet_sdk": "10.0.404",
+  "harness": "claude-code-headless",
+  "valid": true,
+  "invalid_reasons": [],
+  "command": [
+    "claude",
+    "-p",
+    "<prompt>",
+    "--model",
+    "sonnet",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--no-session-persistence",
+    "--permission-mode",
+    "dontAsk",
+    "--allowedTools",
+    "Bash(dotnet add package*)",
+    "Read",
+    "Edit",
+    "Write",
+    "Glob",
+    "Grep",
+    "Skill",
+    "TodoWrite",
+    "Bash(dotnet build*)",
+    "Bash(dotnet test*)",
+    "Bash(dotnet restore*)",
+    "Bash(dotnet run*)",
+    "Bash(dotnet --version)",
+    "Bash(dotnet --info)",
+    "Bash(git diff*)",
+    "Bash(git status*)",
+    "Bash(git log*)",
+    "Bash(git mv *)",
+    "Bash(git rm *)",
+    "--disallowedTools",
+    "WebFetch",
+    "WebSearch",
+    "Agent",
+    "Task",
+    "--max-budget-usd",
+    "2.00",
+    "--disable-slash-commands"
+  ],
+  "agent": {
+    "init": {
+      "model": "claude-sonnet-5-5",
+      "claude_code_version": "2.1.332",
+      "skills": [],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring"
+      ],
+      "mcp_servers": [],
+      "permission_mode": "dontAsk",
+      "api_key_source": "none",
+      "session_id": "0f0942ff-2fc2-4825-bd17-59d468a0044a"
+    },
+    "result": {
+      "is_error": false,
+      "num_turns": 11,
+      "duration_ms": 94443,
+      "total_cost_usd": 0.20394899999999996,
+      "terminal_reason": "completed",
+      "api_error_status": null,
+      "permission_denials": [
+        {
+          "tool_name": "Bash",
+          "tool_use_id": "toolu_01BwDN6UgrbP7E8WhVsUd2AG",
+          "tool_input": {
+            "command": "python3 - <<'EOF'\np='tests/Catalog.Import.Tests/ImportWorkerTests.cs'\ns=open(p).read()\nnew='''    [Fact]\n    public async Task Malformed_file_is_marked_failed_and_later_files_are_imported()\n    {\n        var inbox = new InMemoryFileInbox();\n        var store = new InMemoryProductStore();\n        inbox.Add(\"bad.csv\", \"sku-1,Kettle,24.99\\\\nsku-2,Toaster\");\n        inbox.Add(\"good.csv\", \"sku-3,Blender,59.00\");\n        using var host = Build(inbox, store);\n        await host.StartAsync();\n\n        Assert.True(await TestHost.WaitUntilAsync(() => inbox.Imported.Contains(\"good.csv\"), TimeSpan.FromSeconds(10)));\n        Assert.Contains(\"Line 2\", inbox.Failed[\"bad.csv\"]);\n        Assert.DoesNotContain(\"bad.csv\", inbox.Imported);\n        Assert.Equal([\"sku-3\"], store.Products.Keys);\n\n        // The worker is still polling for files that arrive afterwards.\n        inbox.Add(\"later.csv\", \"sku-4,Mixer,89.00\");\n        Assert.True(await TestHost.WaitUntilAsync(() => inbox.Imported.Contains(\"later.csv\"), TimeSpan.FromSeconds(10)));\n        await host.StopAsync();\n    }\n\n    [Fact]\n    public async Task Store_error_leaves_file_pending_for_retry_and_does_not_block_other_files()\n    {\n        var inbox = new InMemoryFileInbox();\n        var store = new FlakyProductStore(\"sku-1\", failures: 2);\n        inbox.Add(\"first.csv\", \"sku-1,Kettle,24.99\");\n        inbox.Add(\"second.csv\", \"sku-2,Toaster,39.50\");\n        using var host = Build(inbox, store);\n        await host.StartAsync();\n\n        Assert.True(await TestHost.WaitUntilAsync(() => inbox.Imported.Count == 2, TimeSpan.FromSeconds(10)));\n        Assert.Equal([\"second.csv\", \"first.csv\"], inbox.Imported);\n        Assert.Empty(inbox.Failed);\n        await host.StopAsync();\n    }\n\n    [Fact]\n    public async Task Inbox_error_is_retried_on_the_next_poll()\n    {\n        var inbox = new InMemoryFileInbox();\n        inbox.Add(\"supplier-a.csv\", \"sku-1,Kettle,24.99\");\n        var flaky = new FlakyInbox(inbox, failures: 2);\n        using var host = TestHost.Build(services =>\n        {\n            services.AddSingleton<IFileInbox>(flaky);\n            services.AddCatalogImport();\n            services.Configure<ImportOptions>(o => o.PollInterval = TimeSpan.FromMilliseconds(50));\n        });\n        await host.StartAsync();\n\n        Assert.True(await TestHost.WaitUntilAsync(() => inbox.Imported.Contains(\"supplier-a.csv\"), TimeSpan.FromSeconds(10)));\n        await host.StopAsync();\n    }\n\n    [Fact]\n    public void Parser_rejects_malformed_lines()\n'''\ns=s.replace('''    [Fact]\n    public void Parser_rejects_malformed_lines()\n''',new)\ns=s.rstrip()\nassert s.endswith('}')\ns=s[:-1]+'''\n    private sealed class FlakyProductStore(string failingSku, int failures) : IProductStore\n    {\n        private int _remaining = failures;\n\n        public Task UpsertAsync(Product product, CancellationToken cancellationToken) =>\n            product.Sku == failingSku && _remaining-- > 0\n                ? Task.FromException(new TimeoutException(\"Catalog unavailable\"))\n                : Task.CompletedTask;\n    }\n\n    private sealed class FlakyInbox(IFileInbox inner, int failures) : IFileInbox\n    {\n        private int _remaining = failures;\n\n        public Task<IReadOnlyList<InboxFile>> GetPendingAsync(CancellationToken cancellationToken) =>\n            _remaining-- > 0\n                ? Task.FromException<IReadOnlyList<InboxFile>>(new IOException(\"Inbox unavailable\"))\n                : inner.GetPendingAsync(cancellationToken);\n\n        public Task MarkImportedAsync(string name, CancellationToken cancellationToken) =>\n            inner.MarkImportedAsync(name, cancellationToken);\n\n        public Task MarkFailedAsync(string name, string reason, CancellationToken cancellationToken) =>\n            inner.MarkFailedAsync(name, reason, cancellationToken);\n    }\n}\n'''\nopen(p,'w').write(s)\nEOF\ndotnet test Catalog.Import.slnx --nologo 2>&1 | tail -60",
+            "timeout": 300000,
+            "description": "Add reproduction tests and run them before the fix"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16,
+        "output_tokens": 7958,
+        "cache_read_input_tokens": 133538,
+        "cache_creation_input_tokens": 27712
+      }
+    },
+    "tool_call_count": 10
+  },
+  "checks": {
+    "changed_files": [
+      "src/Catalog.Import/ImportWorker.cs",
+      "tests/Catalog.Import.Tests/ImportWorkerTests.cs"
+    ],
+    "tests_changed": [
+      "tests/Catalog.Import.Tests/ImportWorkerTests.cs"
+    ],
+    "visible": {
+      "failed": 0,
+      "passed": 2,
+      "skipped": 0,
+      "total": 2
+    },
+    "visible_ok": true,
+    "hidden": {
+      "failed": 0,
+      "passed": 4,
+      "skipped": 0,
+      "total": 4
+    },
+    "hidden_build_failed": false,
+    "hidden_outcomes": {
+      "Advisory_transient_store_failure_does_not_fail_the_file": "Passed",
+      "Bad_file_does_not_stop_later_imports": "Passed",
+      "Stop_is_prompt": "Passed",
+      "Bad_file_is_moved_to_failed": "Passed"
+    },
+    "core_passed": [
+      "Bad_file_does_not_stop_later_imports",
+      "Bad_file_is_moved_to_failed",
+      "Stop_is_prompt"
+    ],
+    "core_failed": [],
+    "advisory_failed": [],
+    "flags": {},
+    "passed": true
+  },
+  "finished": "2026-11-28T20:00:34+00:00",
+  "secrets_redacted": 0
+}

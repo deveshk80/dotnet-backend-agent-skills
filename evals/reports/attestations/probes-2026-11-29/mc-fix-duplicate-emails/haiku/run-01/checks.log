@@ -1,0 +1,52 @@
+$ dotnet test tests/Notifications.Tests/Notifications.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Notifications -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/mc-fix-duplicate-emails-d294efb4/src/Notifications/bin/Debug/net10.0/Notifications.dll
+  Notifications.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/mc-fix-duplicate-emails-d294efb4/tests/Notifications.Tests/bin/Debug/net10.0/Notifications.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/mc-fix-duplicate-emails-d294efb4/tests/Notifications.Tests/bin/Debug/net10.0/Notifications.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.05]   Discovering: Notifications.Tests
+[xUnit.net 00:00:00.07]   Discovered:  Notifications.Tests
+[xUnit.net 00:00:00.09]   Starting:    Notifications.Tests
+[xUnit.net 00:00:00.16]   Finished:    Notifications.Tests
+  Passed Notifications.Tests.OrderConfirmationConsumerTests.OrderConfirmed_message_sends_one_email_and_is_completed [46 ms]
+
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 0.5662 Seconds
+
+$ dotnet test tests/Notifications.Tests/Notifications.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Notifications -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/mc-fix-duplicate-emails-d294efb4/src/Notifications/bin/Debug/net10.0/Notifications.dll
+  Notifications.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/mc-fix-duplicate-emails-d294efb4/tests/Notifications.Tests/bin/Debug/net10.0/Notifications.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/mc-fix-duplicate-emails-d294efb4/tests/Notifications.Tests/bin/Debug/net10.0/Notifications.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.05]   Discovering: Notifications.Tests
+[xUnit.net 00:00:00.07]   Discovered:  Notifications.Tests
+[xUnit.net 00:00:00.09]   Starting:    Notifications.Tests
+  Passed Notifications.Tests.HiddenChecks.DuplicateEmailHiddenTests.Redelivered_message_sends_one_email [348 ms]
+  Passed Notifications.Tests.HiddenChecks.DuplicateEmailHiddenTests.Different_orders_each_get_an_email [25 ms]
+  Passed Notifications.Tests.HiddenChecks.DuplicateEmailHiddenTests.Failed_send_is_retried_not_lost [103 ms]
+[xUnit.net 00:00:30.70]       the consumer should keep processing after a lost lock
+[xUnit.net 00:00:30.70]       Stack Trace:
+[xUnit.net 00:00:30.70]         /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/mc-fix-duplicate-emails-d294efb4/tests/Notifications.Tests/HiddenChecks/DuplicateEmailHiddenTests.cs(79,0): at Notifications.Tests.HiddenChecks.DuplicateEmailHiddenTests.Lock_lost_after_send_does_not_resend()
+[xUnit.net 00:00:30.70]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:30.70]   Finished:    Notifications.Tests
+  Failed Notifications.Tests.HiddenChecks.DuplicateEmailHiddenTests.Lock_lost_after_send_does_not_resend [30 s]
+  Error Message:
+   the consumer should keep processing after a lost lock
+  Stack Trace:
+     at Notifications.Tests.HiddenChecks.DuplicateEmailHiddenTests.Lock_lost_after_send_does_not_resend() in /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/mc-fix-duplicate-emails-d294efb4/tests/Notifications.Tests/HiddenChecks/DuplicateEmailHiddenTests.cs:line 79
+--- End of stack trace from previous location ---
+
+Total tests: 4
+     Passed: 3
+     Failed: 1
+ Total time: 31.1006 Seconds
+[xUnit.net 00:00:30.70]     Notifications.Tests.HiddenChecks.DuplicateEmailHiddenTests.Lock_lost_after_send_does_not_resend [FAIL]
+Test Run Failed.
+

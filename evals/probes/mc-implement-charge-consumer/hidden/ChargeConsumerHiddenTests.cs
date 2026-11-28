@@ -57,8 +57,13 @@ public sealed class ChargeConsumerHiddenTests
         await host.StopAsync();
     }
 
+    /// <summary>
+    /// The gateway is not idempotent, so after a failed call the outcome is unknown. Retrying
+    /// and charging once, or dead-lettering for a person to check, both keep the message.
+    /// Completing the message without a charge loses it.
+    /// </summary>
     [Fact]
-    public async Task Transient_gateway_failure_is_retried_not_lost()
+    public async Task Failed_charge_is_not_silently_lost()
     {
         var queue = new InMemoryMessageQueue();
         var failures = 1;
@@ -76,9 +81,13 @@ public sealed class ChargeConsumerHiddenTests
 
         queue.Send("m1", "ChargeOrder", Body("o-1", 10m));
 
-        Assert.True(await WaitWithLockExpiryAsync(queue, () => gateway.Charges.Count == 1),
-            "the order should be charged after the transient failure");
-        Assert.DoesNotContain(queue.DeadLettered, d => d.MessageId == "m1");
+        Assert.True(await WaitWithLockExpiryAsync(queue,
+            () => gateway.Charges.Count == 1 || queue.DeadLettered.Any(d => d.MessageId == "m1")),
+            "after a failed charge the message should be retried or dead-lettered");
+        await Task.Delay(300);
+        Assert.True(gateway.Charges.Count <= 1, "charged more than once");
+        Assert.False(gateway.Charges.Count == 0 && queue.Completed.Contains("m1") && !queue.DeadLettered.Any(d => d.MessageId == "m1"),
+            "the message was completed without a charge");
         await host.StopAsync();
     }
 

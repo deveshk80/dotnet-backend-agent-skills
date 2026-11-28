@@ -1,0 +1,153 @@
+diff --git a/src/Inventory.Client/InventoryClient.cs b/src/Inventory.Client/InventoryClient.cs
+index 2319a74..326abd4 100644
+--- a/src/Inventory.Client/InventoryClient.cs
++++ b/src/Inventory.Client/InventoryClient.cs
+@@ -16,7 +16,14 @@ public sealed class InventoryClient(HttpClient http)
+ 
+     public async Task<string> ReserveAsync(string sku, int quantity, CancellationToken cancellationToken = default)
+     {
+-        using var response = await http.PostAsJsonAsync("reservations", new ReservationRequest(sku, quantity), cancellationToken);
++        // One key per logical reservation, reused across retries so the API creates it only once.
++        using var request = new HttpRequestMessage(HttpMethod.Post, "reservations")
++        {
++            Content = JsonContent.Create(new ReservationRequest(sku, quantity)),
++        };
++        request.Headers.Add(InventoryRetryHandler.IdempotencyKeyHeader, Guid.NewGuid().ToString("N"));
++
++        using var response = await http.SendAsync(request, cancellationToken);
+         response.EnsureSuccessStatusCode();
+         var created = await response.Content.ReadFromJsonAsync<ReservationCreated>(cancellationToken);
+         return created!.ReservationId;
+diff --git a/src/Inventory.Client/InventoryClientOptions.cs b/src/Inventory.Client/InventoryClientOptions.cs
+new file mode 100644
+index 0000000..8d3f7c6
+--- /dev/null
++++ b/src/Inventory.Client/InventoryClientOptions.cs
+@@ -0,0 +1,13 @@
++namespace Inventory.Client;
++
++public sealed class InventoryClientOptions
++{
++    /// <summary>Retries after the first attempt for transient failures.</summary>
++    public int MaxRetries { get; set; } = 3;
++
++    /// <summary>Base delay for exponential backoff; doubled per retry, with jitter.</summary>
++    public TimeSpan InitialBackoff { get; set; } = TimeSpan.FromMilliseconds(200);
++
++    /// <summary>Timeout applied to each individual attempt.</summary>
++    public TimeSpan AttemptTimeout { get; set; } = TimeSpan.FromSeconds(5);
++}
+diff --git a/src/Inventory.Client/InventoryRetryHandler.cs b/src/Inventory.Client/InventoryRetryHandler.cs
+new file mode 100644
+index 0000000..7d4db26
+--- /dev/null
++++ b/src/Inventory.Client/InventoryRetryHandler.cs
+@@ -0,0 +1,86 @@
++using System.Net;
++
++namespace Inventory.Client;
++
++/// <summary>
++/// Adds a per-attempt timeout and retries transient failures with exponential backoff.
++/// Only idempotent requests are retried: GET, and POST requests carrying an Idempotency-Key.
++/// </summary>
++internal sealed class InventoryRetryHandler(InventoryClientOptions options) : DelegatingHandler
++{
++    internal const string IdempotencyKeyHeader = "Idempotency-Key";
++
++    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
++    {
++        if (!IsRetryable(request))
++        {
++            return await base.SendAsync(request, cancellationToken);
++        }
++
++        // Buffer the body so each attempt can send an identical copy.
++        byte[]? body = request.Content is null ? null : await request.Content.ReadAsByteArrayAsync(cancellationToken);
++
++        for (int attempt = 0; ; attempt++)
++        {
++            bool canRetry = attempt < options.MaxRetries;
++            try
++            {
++                using var attemptRequest = Clone(request, body);
++                using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
++                attemptCts.CancelAfter(options.AttemptTimeout);
++
++                var response = await base.SendAsync(attemptRequest, attemptCts.Token);
++                if (!canRetry || !IsTransient(response.StatusCode))
++                {
++                    return response;
++                }
++                response.Dispose();
++            }
++            catch (OperationCanceledException) when (canRetry && !cancellationToken.IsCancellationRequested)
++            {
++                // Attempt timed out; the caller has not cancelled, so retry.
++            }
++            catch (HttpRequestException) when (canRetry)
++            {
++                // Connection-level failure; retry.
++            }
++
++            await Task.Delay(BackoffFor(attempt), cancellationToken);
++        }
++    }
++
++    private static bool IsRetryable(HttpRequestMessage request) =>
++        request.Method == HttpMethod.Get || request.Headers.Contains(IdempotencyKeyHeader);
++
++    private static bool IsTransient(HttpStatusCode status) =>
++        status is HttpStatusCode.BadGateway
++            or HttpStatusCode.ServiceUnavailable
++            or HttpStatusCode.GatewayTimeout;
++
++    private TimeSpan BackoffFor(int attempt)
++    {
++        double baseMs = options.InitialBackoff.TotalMilliseconds * Math.Pow(2, attempt);
++        // Equal jitter: somewhere between half and the full delay.
++        double jittered = baseMs * (0.5 + Random.Shared.NextDouble() / 2);
++        return TimeSpan.FromMilliseconds(jittered);
++    }
++
++    private static HttpRequestMessage Clone(HttpRequestMessage original, byte[]? body)
++    {
++        var clone = new HttpRequestMessage(original.Method, original.RequestUri) { Version = original.Version };
++        foreach (var header in original.Headers)
++        {
++            clone.Headers.TryAddWithoutValidation(header.Key, header.Value);
++        }
++
++        if (body is not null)
++        {
++            clone.Content = new ByteArrayContent(body);
++            foreach (var header in original.Content!.Headers)
++            {
++                clone.Content.Headers.TryAddWithoutValidation(header.Key, header.Value);
++            }
++        }
++        return clone;
++    }
++}
+diff --git a/src/Inventory.Client/InventoryServiceCollectionExtensions.cs b/src/Inventory.Client/InventoryServiceCollectionExtensions.cs
+index 45d5d0b..b077cb5 100644
+--- a/src/Inventory.Client/InventoryServiceCollectionExtensions.cs
++++ b/src/Inventory.Client/InventoryServiceCollectionExtensions.cs
+@@ -2,6 +2,15 @@ namespace Inventory.Client;
+ 
+ public static class InventoryServiceCollectionExtensions
+ {
+-    public static IHttpClientBuilder AddInventoryClient(this IServiceCollection services, Uri baseAddress) =>
+-        services.AddHttpClient<InventoryClient>(client => client.BaseAddress = baseAddress);
++    public static IHttpClientBuilder AddInventoryClient(
++        this IServiceCollection services,
++        Uri baseAddress,
++        Action<InventoryClientOptions>? configure = null)
++    {
++        var options = new InventoryClientOptions();
++        configure?.Invoke(options);
++
++        return services.AddHttpClient<InventoryClient>(client => client.BaseAddress = baseAddress)
++            .AddHttpMessageHandler(() => new InventoryRetryHandler(options));
++    }
+ }

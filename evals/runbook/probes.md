@@ -42,6 +42,15 @@ invocation. Rerunning the same command skips finished runs and retries parked
 ones (`_aborted/`). Expect roughly 1–4 minutes per run: some hidden tests wait
 up to 60 s by design.
 
+If a hidden test turns out to be wrong after runs exist, fix it, re-verify the
+probe, then re-score the affected runs from their saved diffs (no model calls):
+
+```bash
+python3 tools/eval/run_probes.py rescore ~/eas-evidence/probes-2026-11-29/<probe>/<model>/run-01
+```
+
+The first verdict stays in `result.json` under `checks_original`. Say so in the report.
+
 ## Evidence per run
 
 `<out>/<probe>/<model>/run-01/`: `prompt.md`, `stream.jsonl`, `answer.md`,

@@ -1,0 +1,70 @@
+diff --git a/src/Mailer/EmailWorker.cs b/src/Mailer/EmailWorker.cs
+new file mode 100644
+index 0000000..5d7b223
+--- /dev/null
++++ b/src/Mailer/EmailWorker.cs
+@@ -0,0 +1,52 @@
++namespace Mailer;
++
++/// <summary>Sends pending emails on startup and then every few seconds.</summary>
++public sealed class EmailWorker(
++    IOutgoingEmailStore store,
++    IEmailSender sender,
++    ILogger<EmailWorker> logger) : BackgroundService
++{
++    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(5);
++    private const int BatchSize = 50;
++
++    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
++    {
++        using var timer = new PeriodicTimer(Interval);
++        do
++        {
++            try
++            {
++                await SendPendingAsync(stoppingToken);
++            }
++            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
++            {
++                // An exception escaping ExecuteAsync would stop the host, so retry on the next tick.
++                logger.LogError(ex, "Failed to read pending emails");
++            }
++        }
++        while (await timer.WaitForNextTickAsync(stoppingToken));
++    }
++
++    private async Task SendPendingAsync(CancellationToken stoppingToken)
++    {
++        var pending = await store.GetPendingAsync(BatchSize, stoppingToken);
++
++        foreach (var email in pending)
++        {
++            stoppingToken.ThrowIfCancellationRequested();
++
++            try
++            {
++                await sender.SendAsync(email, stoppingToken);
++
++                // Not cancellable: an email that was sent but not marked would be sent again.
++                await store.MarkSentAsync(email.Id, CancellationToken.None);
++            }
++            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
++            {
++                // The email stays pending and is retried; the rest of the batch still goes out.
++                logger.LogError(ex, "Failed to send or mark email {EmailId}", email.Id);
++            }
++        }
++    }
++}
+diff --git a/src/Mailer/MailerServiceCollectionExtensions.cs b/src/Mailer/MailerServiceCollectionExtensions.cs
+index 99fa088..e5e76e2 100644
+--- a/src/Mailer/MailerServiceCollectionExtensions.cs
++++ b/src/Mailer/MailerServiceCollectionExtensions.cs
+@@ -8,6 +8,7 @@ public static class MailerServiceCollectionExtensions
+     {
+         services.TryAddSingleton<IOutgoingEmailStore, InMemoryOutgoingEmailStore>();
+         services.TryAddSingleton<IEmailSender, LoggingEmailSender>();
++        services.AddHostedService<EmailWorker>();
+         return services;
+     }
+ }

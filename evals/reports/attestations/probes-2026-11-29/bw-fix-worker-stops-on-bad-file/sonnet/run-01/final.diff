@@ -1,0 +1,66 @@
+diff --git a/src/Catalog.Import/ImportWorker.cs b/src/Catalog.Import/ImportWorker.cs
+index 4c596b9..b3d9dd4 100644
+--- a/src/Catalog.Import/ImportWorker.cs
++++ b/src/Catalog.Import/ImportWorker.cs
+@@ -18,17 +18,53 @@ public sealed class ImportWorker(
+         using var timer = new PeriodicTimer(options.Value.PollInterval);
+         do
+         {
+-            foreach (var file in await inbox.GetPendingAsync(stoppingToken))
++            try
+             {
+-                var products = CsvProductParser.Parse(file.Content);
+-                foreach (var product in products)
+-                {
+-                    await store.UpsertAsync(product, stoppingToken);
+-                }
+-                await inbox.MarkImportedAsync(file.Name, stoppingToken);
+-                logger.LogInformation("Imported {Count} products from {File}", products.Count, file.Name);
++                await ImportPendingAsync(stoppingToken);
++            }
++            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
++            {
++                logger.LogError(ex, "Could not read pending files; retrying on the next poll");
+             }
+         }
+         while (await timer.WaitForNextTickAsync(stoppingToken));
+     }
++
++    private async Task ImportPendingAsync(CancellationToken stoppingToken)
++    {
++        foreach (var file in await inbox.GetPendingAsync(stoppingToken))
++        {
++            try
++            {
++                await ImportFileAsync(file, stoppingToken);
++            }
++            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
++            {
++                // Not known to be a problem with the file itself, so it stays pending.
++                logger.LogError(ex, "Could not import {File}; retrying on the next poll", file.Name);
++            }
++        }
++    }
++
++    private async Task ImportFileAsync(InboxFile file, CancellationToken stoppingToken)
++    {
++        IReadOnlyList<Product> products;
++        try
++        {
++            products = CsvProductParser.Parse(file.Content);
++        }
++        catch (FormatException ex)
++        {
++            logger.LogWarning(ex, "Rejected malformed file {File}", file.Name);
++            await inbox.MarkFailedAsync(file.Name, ex.Message, stoppingToken);
++            return;
++        }
++
++        foreach (var product in products)
++        {
++            await store.UpsertAsync(product, stoppingToken);
++        }
++        await inbox.MarkImportedAsync(file.Name, stoppingToken);
++        logger.LogInformation("Imported {Count} products from {File}", products.Count, file.Name);
++    }
+ }
