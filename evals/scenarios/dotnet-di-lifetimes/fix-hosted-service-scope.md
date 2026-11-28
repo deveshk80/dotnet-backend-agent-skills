@@ -7,7 +7,7 @@
 | Split | **Held-out** |
 | Fixture | `evals/benchmark/di-reference-service` as committed |
 | Version | **2** (2026-11-28, roadmap B4). Version 1 results are not comparable; see "Version history" |
-| Baseline status | Version 1: run on Copilot Chat (Phase 1) and Claude Code Haiku. Version 2: not run |
+| Baseline status | Version 1: run on Copilot Chat (Phase 1) and Claude Code Haiku. Version 2: Claude Code Haiku, 2026-11-28, all arms 3/3 (see the Haiku report addendum) |
 
 ## Setup
 

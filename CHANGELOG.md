@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
+- Held-out scenario version 2 results on Claude Code Haiku (9 runs, all arms 3/3 on the hidden scope-per-iteration check), as an addendum to the Haiku report, with evidence under `evals/reports/attestations/claude-code-heldout-v2-2026-11-28/`.
+
 - Held-out scenario version 2 (`heldout-fix-hosted-service-scope`): neutral prompt, shared `OrderDatabase` behind the scoped store, `OrderOutboxOptions.PollInterval`, and a hidden `WorkerScopePerIterationTests` that fails a scope kept for the whole run. Version 1 results are not comparable.
 - Second evaluation of `dotnet-di-lifetimes`: Claude Code 2.1.332 with a pinned `claude-haiku-5-5`, 45 automated runs (`evals/reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md`), with all run evidence under `evals/reports/attestations/claude-code-haiku-2026-11-28/`.
 - Activation evidence for `dotnet-di-lifetimes` committed under `evals/reports/attestations/activation-2026-11-28/`: 38 run folders (24 prompts, 2 passes, retries), the discovery precondition, the fixture-mutation incident with diffs, the environment record and the capture script.

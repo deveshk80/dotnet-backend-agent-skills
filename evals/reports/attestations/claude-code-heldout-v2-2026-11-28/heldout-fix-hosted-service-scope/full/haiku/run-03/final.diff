@@ -1,0 +1,34 @@
+diff --git a/src/DiReferenceService/Orders/OrderOutboxWorker.cs b/src/DiReferenceService/Orders/OrderOutboxWorker.cs
+index 543f147..93ba563 100644
+--- a/src/DiReferenceService/Orders/OrderOutboxWorker.cs
++++ b/src/DiReferenceService/Orders/OrderOutboxWorker.cs
+@@ -7,7 +7,7 @@ namespace DiReferenceService.Orders;
+ /// Background dispatcher for pending orders.
+ /// </summary>
+ public sealed class OrderOutboxWorker(
+-    IOrderStore store,
++    IServiceScopeFactory scopeFactory,
+     IOptions<OrderOutboxOptions> options,
+     ILogger<OrderOutboxWorker> logger) : BackgroundService
+ {
+@@ -15,10 +15,17 @@ public sealed class OrderOutboxWorker(
+     {
+         while (!stoppingToken.IsCancellationRequested)
+         {
+-            foreach (var order in store.GetPending())
++            // Hosted services are singletons, so the scoped store is resolved
++            // from a fresh scope per dispatch pass rather than injected.
++            await using (var scope = scopeFactory.CreateAsyncScope())
+             {
+-                store.MarkProcessed(order.Id);
+-                logger.LogInformation("Dispatched synthetic order {OrderId}", order.Id);
++                var store = scope.ServiceProvider.GetRequiredService<IOrderStore>();
++
++                foreach (var order in store.GetPending())
++                {
++                    store.MarkProcessed(order.Id);
++                    logger.LogInformation("Dispatched synthetic order {OrderId}", order.Id);
++                }
+             }
+ 
+             await Task.Delay(options.Value.PollInterval, stoppingToken);

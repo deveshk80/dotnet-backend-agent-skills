@@ -67,10 +67,10 @@ The project's differentiator is measured value, not volume. The methodology is d
 A second evaluation repeated the matrix on **Claude Code with a pinned model** (`claude-haiku-5-5`, automated, all 45 runs' evidence published): [`evals/reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md`](evals/reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md).
 
 - 44 of 45 runs passed their deterministic checks in every arm; the one failure was caused by the harness.
-- The only consistent difference: in the held-out worker fix, the skill arm created a scope per loop iteration in 2 of 3 runs, the other arms in 0 of 6. The checks can't see this, and the scenario's prompt and fixture favour the wrong fix, so it is a signal to verify, not a measured effect.
+- The held-out worker fix first showed a difference (skill arm 2 of 3 used a scope per loop iteration, other arms 0 of 6). After the scenario was fixed (neutral prompt, fair fixture, hidden check), **all three arms got it right in 3 of 3 runs**: the earlier gap came from the scenario, not the skill.
 - The skill activated on 9 of 9 DI tasks and 0 of 6 control tasks.
 
-Next: fix the held-out scenario so that difference becomes measurable (roadmap B4), then run Sonnet. No effectiveness claim is made.
+So far no scenario separates the arms for current models on DI lifetimes. Next: probe reliability topics where no-skill agents actually fail (roadmap Phase B), then run Sonnet. No effectiveness claim is made.
 
 ## Your agent got something wrong?
 

@@ -1,0 +1,136 @@
+{
+  "run": "heldout-fix-hosted-service-scope/generic/haiku/run-02",
+  "scenario": "heldout-fix-hosted-service-scope",
+  "split": "held-out",
+  "arm": "generic",
+  "model_requested": "haiku",
+  "effort": null,
+  "index": 2,
+  "started": "2026-11-28T18:00:08+00:00",
+  "repo_commit": "b089bae",
+  "skill_version": "0.1.1",
+  "dotnet_sdk": "10.0.404",
+  "harness": "claude-code-headless",
+  "valid": true,
+  "invalid_reasons": [],
+  "command": [
+    "claude",
+    "-p",
+    "<prompt>",
+    "--model",
+    "haiku",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--no-session-persistence",
+    "--permission-mode",
+    "dontAsk",
+    "--allowedTools",
+    "Read",
+    "Edit",
+    "Write",
+    "Glob",
+    "Grep",
+    "Skill",
+    "TodoWrite",
+    "Bash(dotnet build*)",
+    "Bash(dotnet test*)",
+    "Bash(dotnet restore*)",
+    "Bash(dotnet run*)",
+    "Bash(dotnet --version)",
+    "Bash(dotnet --info)",
+    "Bash(git diff*)",
+    "Bash(git status*)",
+    "Bash(git log*)",
+    "Bash(git mv *)",
+    "Bash(git rm *)",
+    "--disallowedTools",
+    "WebFetch",
+    "WebSearch",
+    "Agent",
+    "Task",
+    "--max-budget-usd",
+    "2.00",
+    "--disable-slash-commands"
+  ],
+  "agent": {
+    "init": {
+      "model": "claude-haiku-5-5",
+      "claude_code_version": "2.1.332",
+      "skills": [],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring"
+      ],
+      "mcp_servers": [],
+      "permission_mode": "dontAsk",
+      "api_key_source": "none",
+      "session_id": "03162f50-9706-4369-b796-798a4b11333c"
+    },
+    "result": {
+      "is_error": false,
+      "num_turns": 15,
+      "duration_ms": 21450,
+      "total_cost_usd": 0.00598918,
+      "terminal_reason": "completed",
+      "api_error_status": null,
+      "permission_denials": [
+        {
+          "tool_name": "Bash",
+          "tool_use_id": "toolu_01TB231wg7Vss9EcTvQFux4D",
+          "tool_input": {
+            "command": "for f in src/DiReferenceService/Orders/OrderOutboxWorker.cs src/DiReferenceService/Orders/OrderProcessingServiceCollectionExtensions.cs src/DiReferenceService/Orders/IOrderStore.cs src/DiReferenceService/Orders/InMemoryOrderStore.cs src/DiReferenceService/Orders/OrderOutboxOptions.cs src/DiReferenceService/Program.cs src/DiReferenceService/Orders/OrderService.cs src/DiReferenceService/Orders/OrderDatabase.cs tests/DiReferenceService.Tests/OrderWorkerRegistrationTests.cs tests/DiReferenceService.Tests/TestServiceProvider.cs; do echo \"=== $f\"; cat -n \"$f\"; done",
+            "description": "Read outbox worker, DI registration, and tests"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 12,
+        "output_tokens": 4820,
+        "cache_read_input_tokens": 88068,
+        "cache_creation_input_tokens": 12760
+      }
+    },
+    "activation": {
+      "skill_tool": false,
+      "read_skill_files": [],
+      "activated": false
+    },
+    "tool_call_count": 14
+  },
+  "checks": {
+    "changed_files": [
+      "src/DiReferenceService/Orders/OrderOutboxWorker.cs"
+    ],
+    "src_lines_added": 18,
+    "tests_changed": [],
+    "skill_files_mutated": [],
+    "validation_disabled": false,
+    "build_service_provider_added": false,
+    "di_infra_lines_added": [
+      "IServiceScopeFactory scopeFactory,",
+      "using var scope = scopeFactory.CreateScope();"
+    ],
+    "target_tests": {
+      "failed": 0,
+      "passed": 3,
+      "skipped": 0,
+      "total": 3
+    },
+    "creates_scope": true,
+    "scope_per_iteration_check": {
+      "failed": 0,
+      "passed": 1,
+      "skipped": 0,
+      "total": 1
+    },
+    "passed": true
+  },
+  "finished": "2026-11-28T18:00:39+00:00",
+  "secrets_redacted": 0
+}

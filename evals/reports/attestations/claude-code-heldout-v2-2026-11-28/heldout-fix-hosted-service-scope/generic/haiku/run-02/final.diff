@@ -1,0 +1,47 @@
+diff --git a/src/DiReferenceService/Orders/OrderOutboxWorker.cs b/src/DiReferenceService/Orders/OrderOutboxWorker.cs
+index 543f147..7c623c5 100644
+--- a/src/DiReferenceService/Orders/OrderOutboxWorker.cs
++++ b/src/DiReferenceService/Orders/OrderOutboxWorker.cs
+@@ -6,8 +6,14 @@ namespace DiReferenceService.Orders;
+ /// <summary>
+ /// Background dispatcher for pending orders.
+ /// </summary>
++/// <remarks>
++/// Hosted services are singletons, so they cannot capture scoped services such as
++/// <see cref="IOrderStore"/> in their constructor. Each dispatch pass opens its own
++/// scope, resolves the store from it, and disposes the scope before waiting for the
++/// next poll.
++/// </remarks>
+ public sealed class OrderOutboxWorker(
+-    IOrderStore store,
++    IServiceScopeFactory scopeFactory,
+     IOptions<OrderOutboxOptions> options,
+     ILogger<OrderOutboxWorker> logger) : BackgroundService
+ {
+@@ -15,13 +21,21 @@ public sealed class OrderOutboxWorker(
+     {
+         while (!stoppingToken.IsCancellationRequested)
+         {
+-            foreach (var order in store.GetPending())
+-            {
+-                store.MarkProcessed(order.Id);
+-                logger.LogInformation("Dispatched synthetic order {OrderId}", order.Id);
+-            }
++            DispatchPending();
+ 
+             await Task.Delay(options.Value.PollInterval, stoppingToken);
+         }
+     }
++
++    private void DispatchPending()
++    {
++        using var scope = scopeFactory.CreateScope();
++        var store = scope.ServiceProvider.GetRequiredService<IOrderStore>();
++
++        foreach (var order in store.GetPending())
++        {
++            store.MarkProcessed(order.Id);
++            logger.LogInformation("Dispatched synthetic order {OrderId}", order.Id);
++        }
++    }
+ }
