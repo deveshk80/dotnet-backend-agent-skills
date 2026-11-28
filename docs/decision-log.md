@@ -1,8 +1,8 @@
 # Decision Log
 
-**Project:** Engineering Agent Skills (internal working name — D1)
+**Project:** `dotnet-reliability-skills` (public name, D11; formerly the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 16 (D2 decided: MIT; Phase 1 report published)
+**Opened:** 2026-11-11 · **Revision:** 20 (D3 decided: DCO)
 **Decision owner:** Maintainer (identity not recorded — see D5)
 **Last updated:** 2026-11-22
 
@@ -36,9 +36,9 @@
 
 | ID | Item | Status | Needed by |
 |---|---|---|---|
-| D1 | Project / repository name (internal) | **DECIDED** | Phase 0 |
+| D1 | Project / repository name (internal) | SUPERSEDED by D11 | Phase 0 |
 | D2 | License model | **DECIDED** (MIT) | Phase 0 |
-| D3 | Contributor terms | **DECIDED** (draft both; selection deferred) | Phase 0 |
+| D3 | Contributor terms | **DECIDED** (DCO 1.1) | Phase 0 |
 | D4 | Agent Skills spec revision + limits | PROPOSED | Phase 0 |
 | D5 | Maintainers and reviewers | OPEN | Phase 0 (non-blocking) |
 | D6 | Technology versions (.NET) | **DECIDED** | Phase 1 |
@@ -46,8 +46,8 @@
 | D8 | Evaluation protocol + cost cap | **DECIDED** | Phase 1 |
 | D9 | Distribution approach | OPEN | Phase 3 |
 | D10 | Release model | OPEN | Phase 3 |
-| D11 | Public name + availability check | OPEN | Before public launch |
-| Q1 | Agents available for testing | **ANSWERED** (VS Code agent) | Phase 1 |
+| D11 | Public name + availability check | **DECIDED** (`dotnet-reliability-skills`) | Before public launch |
+| Q1 | Agents available for testing | **ANSWERED** (revised 2026-11-28: Claude Code paid + free tiers) | Phase 1 |
 | Q2 | Maintainer capacity | OPEN | Planning |
 | Q3 | Repository access / delivery | **DECIDED** (local files only) | Phase 0 |
 | Q4 | Model-run budget approver | **ANSWERED** (approved 2026-11-20) | Phase 1 |
@@ -61,14 +61,19 @@
 
 ## 2. Resolved Decisions
 
-### D1 — Project and repository name (internal) — DECIDED
+### D1 — Project and repository name (internal) — SUPERSEDED by D11 (2026-11-28)
 
 - **Decision (2026-11-11, maintainer):** keep `engineering-agent-skills` as the **internal working name** for now. Do not treat it as the public name.
 - **Scope:** directory names, documentation headers inside the repository, draft tags. It may appear in internal text only.
 - **Prohibited until D11:** release tags, package identifiers, badges, public announcements, trademark claims, external links using this name.
 - **Follow-up:** D11.
 
-### D3 — Contributor terms — DECIDED (draft both, select neither)
+### D3 — Contributor terms — DECIDED (DCO)
+
+- **Decision (2026-11-28, maintainer):** **Developer Certificate of Origin 1.1**, no CLA. Contributors sign off each commit (`git commit -s`); contributions are accepted under the repository's MIT license and contributors keep their copyright. Consequence: the project cannot relicense contributed code without contributors' consent, which is acceptable for an MIT skills collection.
+- **Implementation:** `CONTRIBUTING.md` section "Developer Certificate of Origin"; PR template checkbox; CI job `dco` runs `tools/ci/check_dco.sh` on pull requests. Commits made before the commit that added the script are exempt, so existing history is not rewritten. C4 is closed.
+
+**Original entry (2026-11-11):**
 
 - **Decision (2026-11-11, maintainer):** `CONTRIBUTING.md` drafts both DCO and CLA options; neither is adopted yet.
 - **What this means for implementation:** write the contributor section so both paths are described, with a clearly marked `TODO(D3)` where the final choice goes. Do not include a DCO sign-off line or CLA link as if it were required.
@@ -92,11 +97,17 @@
   - Record per-run cost and cumulative spend in every report.
   - Stop before exceeding the cap. Further spend requires a new maintainer decision recorded here.
   - No paid run starts until the account/provider and approver are confirmed (Q4).
-- **Not decided:** which agents run automated vs manual (constrained by Q1), per-run cap, and whether the cap covers only model usage or also infrastructure.
+- **Not decided:** per-run cap, and whether the cap covers only model usage or also infrastructure.
+- **Update (2026-11-28):** automated runs use Claude Code headless (Q1 revision). On a subscription they consume plan usage limits rather than dollars; the client's notional `total_cost_usd` is recorded per run, and API-key runs remain under the $50 cap.
 
-### Q1 — Agents available for testing — ANSWERED (VS Code agent)
+### Q1 — Agents available for testing — ANSWERED (revised 2026-11-28)
 
-- **Answer (2026-11-11, maintainer):** **VS Code agent** only, for now.
+- **Revision (2026-11-28, maintainer):** the maintainer has a **paid Claude plan** and **free plans only** for every other agent. Models can't be selected or pinned on free tiers.
+  - Claude Code headless (`claude -p`, pinned `--model`, stream-json logs) is the **primary** evaluation agent. Harness: `tools/eval/run_claude.py`; runbook: `evals/runbook/claude-code-headless.md`.
+  - Model variation comes from Claude models (Haiku / Sonnet / Opus), not from other vendors.
+  - Free-tier agents (VS Code Copilot Chat and others) are secondary activation spot checks, labelled "model not controlled".
+  - The implications below about "no headless runs" are superseded.
+- **Original answer (2026-11-11, maintainer):** **VS Code agent** only, for now.
 - **Implications:**
   - Phase 1 activation tests use the documented **manual protocol** and are labeled manual in every report.
   - No headless automated runs are available yet; the harness must not assume CLI automation.
@@ -183,7 +194,14 @@
 - **Recommendation:** SemVer per skill + repository tags; `experimental` label until review and eval report exist.
 - **Safe default:** SemVer in `metadata.version`; experimental labeling.
 
-### D11 — Public name and availability check — OPEN
+### D11 — Public name and availability check — DECIDED
+
+- **Decision (2026-11-28, maintainer):** public name **`dotnet-reliability-skills`**. Repository, README title and LICENSE holder use it. D1's restrictions on the working name are lifted; C6 is closed.
+- **Availability check (2026-11-28):** GitHub repository search for `dotnet-reliability-skills` returned 0 repositories. A NuGet search returned no package with that id. No trademark search was done; the name uses ".NET" descriptively as many community repositories do, and the README must not imply Microsoft endorsement.
+- **Landscape found during the check:** `dotnet/skills` (official, ~6.4k stars, 116 skills: build, MSBuild, testing, migration, performance, MAUI, EF Core query optimisation); `Aaronontheweb/dotnet-skills` (~1.3k stars, 39 skills, including `microsoft-extensions-dependency-injection`, which overlaps `dotnet-di-lifetimes`); `managedcode/dotnet-skills` (~500 stars, 321 skills, aggregating others). None covers message-consumer reliability, outbox/inbox, idempotency, retry/resilience policy or a production-readiness review. The name was chosen to occupy that gap and to avoid confusion with `dotnet/skills`.
+- **Remaining actions (maintainer):** rename the GitHub repository and local folder; GitHub redirects the old URL.
+
+**Original entry:**
 
 - **Needed by:** before public launch (Phase 3).
 - **Why:** "Engineering Agent Skills" is descriptive and likely hard to search; it may collide with existing projects or trademarks. D1 only settled the internal working name.
@@ -216,12 +234,12 @@
 
 | ID | Consequence | Effect on implementation | Status |
 |---|---|---|---|
-| C1 | Only one agent (VS Code) is available, but launch requires ≥2 | Manual test protocol for Phase 1; flag the second-agent gap until resolved (add a CLI agent or revise the criterion with the maintainer) | OPEN |
+| C1 | Only one agent (VS Code) is available, but launch requires ≥2 | Claude Code headless harness built 2026-11-28 (Q1 revision); closes when a dated Claude Code run exists alongside the Copilot results | OPEN (harness ready, no run yet) |
 | C2 | Local-only delivery | Validator must run locally with a documented command; CI configuration is authored but unverified until the maintainer pushes | OPEN |
 | C3 | .NET 10 LTS only | `tested-against` records real .NET 10 patch versions; .NET 8/9 must not appear; .NET 11 is STS and not targeted | IN FORCE |
-| C4 | DCO+CLA both drafted, neither selected | `CONTRIBUTING.md` carries a marked `TODO(D3)`; no sign-off requirement enforced in CI yet | IN FORCE |
+| C4 | DCO+CLA both drafted, neither selected | **Closed 2026-11-28:** DCO adopted (D3); sign-off enforced in CI on pull requests | CLOSED 2026-11-28 |
 | C5 | License still open | **Closed 2026-11-28:** MIT `LICENSE` added (D2) | CLOSED 2026-11-28 |
-| C6 | Public name still open | No tags, releases, badges or announcements using the working name | IN FORCE |
+| C6 | Public name still open | **Closed 2026-11-28:** D11 decided (`dotnet-reliability-skills`) | CLOSED 2026-11-28 |
 | C7 | Phase 1 benchmark exists but no agent run exists | **Closed 2026-11-28:** 45 scenario runs and 24 activation prompts recorded on VS Code Copilot Chat, report published. No effectiveness claim: three runs per arm is a variance check and activation during the scenario runs is unverified. | CLOSED 2026-11-28 |
 | C8 | The skill (1.3) was authored before the no-skill baseline (1.2), which the plan intended to run first | **Closed 2026-11-28:** the no-skill arm was run and the report states that the original ordering was not followed. The skill was written from public .NET guidance, not from baseline observations. | CLOSED 2026-11-28 |
 
@@ -334,3 +352,7 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-28 | 14 | Activation pass 2 trialled a longer `description` (skill 0.1.1); result 3/11 with no target prompt moving and four regressions, so the description was reverted; D10 records that only the 12 should-activate prompts were re-run | Agent, runs by maintainer |
 | 2026-11-28 | 15 | First Phase 1 report published (`evals/reports/dotnet-di-lifetimes-2026-11-28.md`); C7 and C8 closed; plan tasks 1.2, 1.4, 1.5 and 1.6 marked DONE; C1 remains open | Agent |
 | 2026-11-28 | 16 | D2 decided: MIT `LICENSE` added; README updated; CI gained a .NET job (examples build/run, benchmark fails exactly its seeded tests, reference fix passes); stale "not executed" status text corrected after the Phase 1 report | Agent, D2 decided by maintainer |
+| 2026-11-28 | 17 | Q1 revised (paid Claude + free tiers only); headless Claude Code runner `tools/eval/run_claude.py` with self-test and unit tests; runbook `evals/runbook/claude-code-headless.md`; scrubber now removes the "simplicity-control scenario" hint from `OrderService.cs` (it leaked into Phase 1 workspaces); no real headless run yet | Agent, Q1 revised by maintainer |
+| 2026-11-28 | 18 | Roadmap rewritten around adoption (Phases A–D in `roadmap.md`): install paths, guardrails snippets, README for users, user-reported failures driving skill choice; `IMPLEMENTATION_PLAN.md` sequencing marked superseded; stale status text fixed; D3, D9, D10, D11 and Q2 listed as the decisions needed for Phase A; usage limits added to the headless runner | Agent |
+| 2026-11-28 | 19 | D11 decided: public name `dotnet-reliability-skills` (0 GitHub repositories with that name); D1 superseded, C6 closed; README, LICENSE, validator and plan titles renamed; landscape of existing .NET skill collections recorded and roadmap repositioned on the reliability gap | Agent, D11 decided by maintainer |
+| 2026-11-28 | 20 | D3 decided: DCO 1.1 (no CLA); CONTRIBUTING section, PR checkbox and CI sign-off check (`tools/ci/check_dco.sh`, pre-adoption commits exempt); C4 closed | Agent, D3 decided by maintainer |

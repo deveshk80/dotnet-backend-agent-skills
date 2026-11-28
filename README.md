@@ -1,4 +1,6 @@
-# Engineering Agent Skills
+# dotnet-reliability-skills
+
+*Community project; not affiliated with or endorsed by Microsoft or the .NET Foundation.*
 
 > **Status: pre-release. Not ready for use.** One experimental skill exists (`dotnet-di-lifetimes`). Its first evaluation report ([`evals/reports/dotnet-di-lifetimes-2026-11-28.md`](evals/reports/dotnet-di-lifetimes-2026-11-28.md)) found **no measurable improvement in correctness** over a no-skill baseline on one agent; differences were in explanation quality and within run-to-run spread. **No effectiveness claim is made.** Other planned skills do not exist. Do not cite this project as evidence that any skill works.
 
@@ -33,6 +35,7 @@ Examples are **.NET-only** in the first release. No portability claim is made fo
 | `skills/dotnet-di-lifetimes/` | .NET DI lifetime guidance, references and examples | **Experimental** — validated, examples run; Phase 1 evaluation published (no measurable correctness lift) |
 | `evals/` | Benchmark, scenarios, activation prompts, scoring, reports | Benchmark, scenarios and first report (45 scenario runs, 24 activation prompts, one agent) |
 | `tools/validate/` | Repository validator used locally and in CI | Implemented; 23 self-tests passing |
+| `tools/eval/` | Headless Claude Code evaluation runner (pinned model, logged tool calls) | Built and self-tested; no real run yet — see `evals/runbook/claude-code-headless.md` |
 | `docs/` | Architecture, authoring, evaluation, compatibility, security, roadmap, decision log | Drafted |
 | `packs/`, `adapters/`, `examples/` | Pack manifests, per-agent install guidance, tested examples | Skill examples exist; no pack or adapter |
 | `docs/IMPLEMENTATION_PLAN.md` | Phase-wise execution plan and acceptance criteria | Active |

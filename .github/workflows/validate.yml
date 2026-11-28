@@ -32,6 +32,21 @@ jobs:
       - name: Run validator self-tests
         run: python3 -m unittest discover -s tools/validate -p "test_*.py"
 
+      - name: Run eval runner unit tests
+        run: python3 -m unittest discover -s tools/eval -p "test_*.py"
+
+  dco:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Check DCO sign-off on every commit
+        run: bash tools/ci/check_dco.sh "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+
   dotnet:
     runs-on: ubuntu-latest
     steps:
@@ -45,6 +60,9 @@ jobs:
 
       - name: Build examples and check benchmark behavior
         run: bash tools/ci/check_dotnet.sh
+
+      - name: Eval harness self-test (fake agents, no model calls)
+        run: python3 tools/eval/run_claude.py selftest
 
   # Additional CI to add before launch (tracked in IMPLEMENTATION_PLAN.md):
   # dependency update automation, static analysis, OpenSSF Scorecard.

@@ -1,4 +1,4 @@
-# Engineering Agent Skills — Phase-Wise Implementation Plan
+# dotnet-reliability-skills — Phase-Wise Implementation Plan
 
 **Document type:** Execution plan (agent-facing)
 **Derived from:** `engineering_agent_skills_project_plan_v2.md` and *Engineering Agent Skills: Implementation Brief for AI Agent* (PDF)
@@ -6,6 +6,8 @@
 **Last updated:** 2026-11-28
 **Decision source of truth:** `decision-log.md` (this plan indexes decisions; it never overrides the log)
 **Owner of decisions:** Human maintainer
+
+> **Sequencing superseded 2026-11-28:** the active plan is `roadmap.md` (Phases A–D, organised around adoption by other developers). This document remains the reference for standards (§7), security (§11) and risks (§12); its Phase 2–3 task order is replaced.
 
 > This document turns the strategy into ordered, verifiable work. It does not claim that any phase, skill, benchmark, report or tooling is complete until the acceptance criteria and exit criteria below are met and recorded in the decision log.
 
@@ -160,7 +162,7 @@ All items require maintainer input. Do not pre-fill answers. Record every outcom
 |---|---|---|---|---|
 | D1 | Project/repository name (check repo, package, trademark availability) | Phase 0 | Yes (for public naming) | Use `engineering-agent-skills` as working directory name only; do not publish or hard-code in public text |
 | D2 | License: single vs split (e.g. Apache-2.0 code + CC prose) | Phase 0 | Yes | No license headers, no `license:` frontmatter value; leave `TODO(D2)` in the file list |
-| D3 | Contributor terms: DCO or CLA | Phase 0 | Yes (for `CONTRIBUTING.md`) | Draft both options; select neither |
+| D3 | Contributor terms: DCO or CLA | Phase 0 | Yes (for `CONTRIBUTING.md`) | **Decided 2026-11-28: DCO** |
 | D4 | Agent Skills spec revision + name/description length limits | Phase 0 | Yes | Fetch spec from agentskills.io, propose a revision, ask for confirmation |
 | D5 | Maintainers and reviewers (.NET, distributed systems, security) | Phase 0 | No | Leave `CODEOWNERS` empty; never invent owners |
 | D6 | Tech versions: current .NET LTS, Kafka, RabbitMQ, DB engine/version | Phase 1 | Yes (examples/benchmark) | Propose current .NET LTS after verifying official docs; ask before fixing the rest |

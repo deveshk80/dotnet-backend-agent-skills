@@ -14,10 +14,16 @@ Tested, version-declared examples referenced by skills.
 
 ## Layout
 
+Compiled examples that a skill references live **inside the skill**, so they
+ship with it: `skills/<skill-name>/examples/`. This top-level folder is for
+material that doesn't ship with a skill, such as before/after agent transcripts
+(roadmap task A6):
+
 ```text
-examples/<skill-name>/dotnet/<example-name>/
+examples/<skill-name>/<example-name>/
 ```
 
 ## Status
 
-No example exists yet. Examples are added with the first skill in Phase 1.
+`skills/dotnet-di-lifetimes/examples/` builds and runs in CI. No top-level
+example exists yet.

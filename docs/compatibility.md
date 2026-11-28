@@ -1,18 +1,17 @@
 # Compatibility
 
-> Status: **nothing has been tested.** This page records what must be verified, not what is supported. Never claim compatibility because a file is Markdown.
+> Status: **one agent tested (manual, uncontrolled model).** This page records what must be verified, not what is supported. Never claim compatibility because a file is Markdown.
 
 ## Tested matrix
 
 | Agent / environment | Client version | Discovery path used | Automatic selection tested | Explicit invocation tested | References readable | Result | Last tested |
 |---|---|---|---|---|---|---|---|
-| VS Code agent | — | — | No | No | No | Not tested | — |
-| Claude Code | — | — | — | — | — | Not tested (no access) | — |
-| OpenAI Codex | — | — | — | — | — | Not tested (no access) | — |
-| Cursor | — | — | — | — | — | Not tested (no access) | — |
-| GitHub Copilot | — | — | — | — | — | Not tested (no access) | — |
+| VS Code + GitHub Copilot Chat (free) | VS Code 1.147.0, Copilot Chat 0.75.0 | `.github/skills/` | Yes: 7/12 should-activate, 10/10 should-not (manual, model router not controlled) | No | Yes (references cited) | Discovered; activation partial | 2026-11-28 |
+| Claude Code | 2.1.322 (harness only) | `.claude/skills/` | Harness ready (`tools/eval/run_claude.py`); no real run yet | — | — | Not tested | — |
+| OpenAI Codex | — | — | — | — | — | Not tested (free tier only; model not controllable) | — |
+| Cursor | — | — | — | — | — | Not tested (free tier only; model not controllable) | — |
 
-Only the VS Code agent is available to the maintainer at present (Q1). Rows stay empty until a dated test is run.
+The maintainer has a paid Claude plan and free tiers elsewhere (Q1, revised 2026-11-28). Claude Code with a pinned model is the primary test agent; free-tier agents are spot checks with the model labelled "not controlled". Rows stay empty until a dated test is run.
 
 ## Documented discovery locations (unverified)
 

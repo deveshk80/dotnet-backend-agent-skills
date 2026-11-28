@@ -19,6 +19,7 @@
      Not run: ... because ...
 -->
 
+- [ ] Every commit is signed off (`git commit -s`, DCO; see `CONTRIBUTING.md`)
 - [ ] Validator run: `python3 tools/validate/validate.py --root .`
 - [ ] Validator self-tests run: `python3 -m unittest discover -s tools/validate -p "test_*.py"`
 - [ ] Examples compiled/tested (or: not applicable / not run, with reason)

@@ -98,6 +98,12 @@ REPLACEMENTS = [
         "/// </summary>\n",
     ),
     (
+        "src/DiReferenceService/Orders/OrderService.cs",
+        "/// Request-scoped application service used by the pending-orders endpoint and\n"
+        "/// by the simplicity-control scenario.\n",
+        "/// Request-scoped application service used by the pending-orders endpoint.\n",
+    ),
+    (
         "src/DiReferenceService/Orders/Order.cs",
         "/// Synthetic order record. The benchmark contains no real customer data.\n",
         "/// Synthetic order record. Contains no real customer data.\n",
@@ -123,7 +129,7 @@ REPLACEMENTS = [
     ),
 ]
 
-MARKERS = ("SEEDED DEFECT", "reference-fix.patch", "seeded defect", "benchmark")
+MARKERS = ("SEEDED DEFECT", "reference-fix.patch", "seeded defect", "benchmark", "scenario")
 
 
 def main() -> int:
