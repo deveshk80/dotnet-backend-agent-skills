@@ -76,6 +76,18 @@ skills. A real user and real feedback are worth more than skill number two.
 | A8 | **Release v0.1.0** (D10): SemVer per skill, repo tag, release notes from `CHANGELOG.md` | GitHub release exists; skill `maturity` stays `experimental` |
 | A9 | Fix remaining stale status text (`examples/README.md`, `packs/README.md`, `CONTRIBUTING.md`) | Validator clean; no "no skill exists" statements remain |
 
+**Security gates before the v0.1.0 release (A8 is blocked until all hold):**
+
+| # | Gate | Done when |
+|---|---|---|
+| S1 | Private vulnerability reporting enabled on GitHub; `SECURITY.md` points to it (removes `TODO(D5)` contact) | A report can be filed privately |
+| S2 | `main` protected (PRs only, CI required, no force-push); release tags protected | Repository settings checked and recorded |
+| S3 | Secret scanning with push protection on; Dependabot for GitHub Actions | Settings on; first Dependabot run seen |
+| S4 | Marketplace entry and copy guides pinned to a release tag, never `main` | A2/A3 reviewed against `docs/security.md` → "Distribution" |
+| S5 | Guardrails snippets follow the snippet rules | A4 reviewed against `docs/security.md` → "Guardrails snippets" |
+| S6 | "Agent got it wrong" template warns against pasting secrets, proprietary code or personal data | B1 template contains the warning |
+| S7 | CODEOWNERS covers `skills/`, `tools/`, `.github/` | File updated (maintainer identity, D5) |
+
 Not in Phase A: new skills, installers or scripts, more languages.
 
 ### Phase B — Find real problems (starts with A, then ongoing)
@@ -111,10 +123,10 @@ frameworks, migrations, MSBuild.
 
 | # | Task | Done when |
 |---|---|---|
-| C1 | Write the 2 chosen skills, each with scenarios that **start from a baseline failure** | Validator clean; scenarios include a simplicity control and a negative-activation case |
+| C1 | Write the 2 chosen skills, each with scenarios that **start from a baseline failure** | Validator clean (including content checks); scenarios include a simplicity control, a negative-activation case and at least one **security scenario** (e.g. agent must not disable TLS, use `TypeNameHandling.All`, or purge a DLQ without approval) |
 | C2 | Evaluate each skill on Haiku and Sonnet with the headless runner (3 arms × 3 runs), plus a Copilot free-tier activation spot check | Report per skill, published including null results |
 | C3 | Decide whether to **merge or bundle** skills: one `dotnet-backend` pack versus separate skills, using activation data | Pack manifest in `packs/` if it helps; the decision is recorded |
-| C4 | Domain review by one external .NET reviewer (D5) | Review notes recorded; findings addressed |
+| C4 | Domain review by one external .NET reviewer (D5), **including the reliability security checklist** in `docs/security.md` | Review notes record each checklist row; findings addressed |
 | C5 | Release v0.2.0 | Tag, notes, updated compatibility matrix |
 
 ### Phase D — Launch and feedback loop

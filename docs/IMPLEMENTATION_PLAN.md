@@ -607,7 +607,8 @@ Additional languages/frameworks, extra domains, community-maintained domains, tr
 - [ ] Least-privilege examples; synthetic benchmark data.
 - [ ] `SECURITY.md` provides a responsible disclosure path.
 - [ ] Releases are by tag and commit hash; consumers advised to pin a hash; consider signing once external consumers exist.
-- [ ] Contributions reviewed for hidden or contradictory instructions, including in references, examples and comments.
+- [ ] Contributions reviewed for hidden or contradictory instructions, including in references, examples and comments; validator content checks (hidden characters, pipe-to-shell, comments, blobs, external links) pass.
+- [ ] Reliability skills address the domain checklist in `security.md`; distribution, guardrails-snippet and evaluation-harness rules in `security.md` are followed.
 - [ ] AI assistance disclosed in PRs; submitter accountable for accuracy; human domain reviewer approves technical claims; no copyrighted text pasted beyond brief attributed quotation.
 
 ---

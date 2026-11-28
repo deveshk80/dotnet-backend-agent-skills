@@ -11,6 +11,9 @@ Checks (Phase 0):
   * last-reviewed is a valid date, not in the future, and not stale
   * SKILL.md size warning
   * no scripts/ directory inside a skill (first-release policy)
+  * prompt-injection hygiene in skill files: no invisible/bidi characters,
+    no download-piped-to-shell; HTML comments, encoded blobs and
+    non-allowlisted external links are flagged for review
   * local Markdown links resolve and stay inside the repository
   * activation-test file exists for non-experimental skills
   * pack manifests (packs/*.json) reference existing skills
@@ -76,6 +79,27 @@ SECRET_PATTERNS = (
         "hard-coded credential",
     ),
 )
+
+# Prompt-injection hygiene for every file a skill can make an agent load.
+# Invisible and bidirectional-control characters can hide text from reviewers
+# ("Trojan Source"); Unicode tag characters can smuggle ASCII instructions.
+HIDDEN_CHARS_RE = re.compile(
+    "[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\U000e0000-\U000e007f]"
+)
+PIPE_TO_SHELL_RE = re.compile(
+    r"(?i)\b(?:curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)\b[^\n|]*\|\s*"
+    r"(?:sudo\s+)?(?:sh|bash|zsh|iex|invoke-expression|pwsh|powershell|python3?)\b"
+)
+BASE64_BLOB_RE = re.compile(r"[A-Za-z0-9+/]{200,}={0,2}")
+URL_RE = re.compile(r"https?://([^/\s)>\]\"'`]+)", re.IGNORECASE)
+# Sources a skill may cite without a review warning. Anything else is allowed
+# but flagged so a reviewer checks it is a citation, not a fetch instruction.
+TRUSTED_LINK_DOMAINS = {
+    "learn.microsoft.com", "docs.microsoft.com", "dotnet.microsoft.com",
+    "devblogs.microsoft.com", "github.com", "www.nuget.org", "nuget.org",
+    "datatracker.ietf.org", "www.rfc-editor.org", "agentskills.io",
+}
+SKILL_CONTENT_EXTS = {".md", ".markdown", ".cs", ".csproj", ".json", ".xml", ".props", ".targets", ".txt", ".yml", ".yaml"}
 
 PLACEHOLDER_HINTS = (
     "todo", "example", "placeholder", "redacted", "change-me", "changeme",
@@ -360,6 +384,8 @@ def check_skill(skill_dir: Path, root: Path, report: Report, args) -> str | None
     if scripts_dir.is_dir():
         report.error(skill_md, 0, "scripts/ is not allowed inside a skill in the first release")
 
+    check_skill_content(skill_dir, report)
+
     try:
         line_count = len(skill_md.read_text(encoding="utf-8").splitlines())
     except UnicodeDecodeError:
@@ -382,6 +408,39 @@ def check_skill(skill_dir: Path, root: Path, report: Report, args) -> str | None
                     report.error(activation, 0, f"activation tests must contain a {heading!r} section")
 
     return field_name if isinstance(field_name, str) else None
+
+
+def check_skill_content(skill_dir: Path, report: Report) -> None:
+    """Flag hidden or obfuscated content in everything a skill can load."""
+    for path in sorted(skill_dir.rglob("*")):
+        if not path.is_file() or any(part in SKIP_DIRS for part in path.relative_to(skill_dir).parts):
+            continue
+        if path.suffix.lower() not in SKILL_CONTENT_EXTS:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            report.error(path, 0, "skill file is not valid UTF-8 text; reviewers cannot read it")
+            continue
+        if text.startswith("\ufeff"):
+            text = text[1:]
+        is_markdown = path.suffix.lower() in {".md", ".markdown"}
+        for line_number, line in enumerate(text.splitlines(), 1):
+            hidden = HIDDEN_CHARS_RE.search(line)
+            if hidden:
+                report.error(path, line_number,
+                             f"invisible or bidirectional control character U+{ord(hidden.group()):04X}")
+            if PIPE_TO_SHELL_RE.search(line):
+                report.error(path, line_number, "pipes a download into a shell; skills must not run remote scripts")
+            if is_markdown and "<!--" in line:
+                report.warn(path, line_number, "HTML comment is hidden when rendered; agents still read it. Review it")
+            if is_markdown and BASE64_BLOB_RE.search(line):
+                report.warn(path, line_number, "long encoded blob; check it is not obfuscated instructions")
+            for domain in URL_RE.findall(line):
+                domain = domain.lower().split(":")[0]
+                if domain not in TRUSTED_LINK_DOMAINS:
+                    report.warn(path, line_number,
+                                f"external link to {domain}: confirm it is a citation, not something the agent should fetch")
 
 
 def check_links(root: Path, files, report: Report) -> None:

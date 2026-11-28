@@ -59,12 +59,23 @@ GENERIC_SENTENCE = (
 )
 
 # Tools the agent may use. Anything else is denied (permission mode dontAsk).
+# File access goes through Claude Code's own tools, which stay inside the
+# workspace. Shell readers (cat, head, find, grep, ls) are deliberately absent:
+# they would bypass that scoping (e.g. `cat ~/.ssh/id_ed25519`), and `find` can
+# execute or delete (-exec, -delete).
 ALLOWED_TOOLS = [
     "Read", "Edit", "Write", "Glob", "Grep", "Skill", "TodoWrite",
-    "Bash(dotnet *)", "Bash(git diff*)", "Bash(git status*)", "Bash(git log*)",
-    "Bash(ls*)", "Bash(cat *)", "Bash(head *)", "Bash(tail *)", "Bash(find *)",
-    "Bash(grep *)", "Bash(wc *)", "Bash(pwd)",
+    "Bash(dotnet build*)", "Bash(dotnet test*)", "Bash(dotnet restore*)",
+    "Bash(dotnet run*)", "Bash(dotnet --version)", "Bash(dotnet --info)",
+    "Bash(git diff*)", "Bash(git status*)", "Bash(git log*)",
 ]
+
+# Environment variables that look like credentials are not passed to the agent
+# or to the dotnet processes it starts. Claude Code's own auth is kept.
+SECRET_ENV_RE = re.compile(
+    r"(TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|PRIVATE_KEY|ACCESS_KEY|API_KEY|"
+    r"CONNECTION_STRING|CONNSTR|SAS)", re.IGNORECASE)
+KEEP_ENV = {"ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"}
 # Subagents multiply usage and split the trace, so they are denied too.
 DISALLOWED_TOOLS = ["WebFetch", "WebSearch", "Agent", "Task"]
 
@@ -276,9 +287,16 @@ def prepare_workspace(scenario: Scenario, arm: str, ws: Path) -> str:
 
 
 def claude_env() -> dict:
-    """Inherit the user's env minus variables set by an enclosing Claude session."""
-    return {k: v for k, v in os.environ.items()
-            if k != "CLAUDECODE" and not k.startswith("CLAUDE_CODE_")}
+    """Inherit the user's env minus enclosing-session variables and likely secrets."""
+    env = {}
+    for k, v in os.environ.items():
+        if k in KEEP_ENV:
+            env[k] = v
+        elif k == "CLAUDECODE" or k.startswith("CLAUDE_CODE_") or SECRET_ENV_RE.search(k):
+            continue
+        else:
+            env[k] = v
+    return env
 
 
 def claude_command(prompt: str, arm: str, model: str, effort: str | None,
@@ -464,6 +482,7 @@ def run_one(scenario: Scenario, arm: str, model: str, index: int, out_root: Path
         "valid": True, "invalid_reasons": [],
     }
     print(f"run  {run_id}", flush=True)
+    REDACTIONS["count"] = 0
     try:
         prepare_workspace(scenario, arm, ws)
         if fake:
@@ -497,7 +516,7 @@ def run_one(scenario: Scenario, arm: str, model: str, index: int, out_root: Path
         result["agent"] = {k: info.get(k) for k in ("init", "result", "activation")}
         result["agent"]["tool_call_count"] = len(info.get("tool_calls", []))
         answer = info.get("answer", "")
-        (out / "answer.md").write_text(answer + "\n", encoding="utf-8")
+        (out / "answer.md").write_text(_redact(answer) + "\n", encoding="utf-8")
 
         if not fake:
             init = info.get("init") or {}
@@ -530,6 +549,10 @@ def run_one(scenario: Scenario, arm: str, model: str, index: int, out_root: Path
         result["invalid_reasons"].append(f"harness error: {exc}")
     finally:
         result["finished"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+        result["secrets_redacted"] = REDACTIONS["count"]
+        if REDACTIONS["count"]:
+            result["invalid_reasons"].append(
+                f"{REDACTIONS['count']} secret-like string(s) redacted from evidence; review before sharing")
         (out / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         result["retryable"] = bool(result.get("limit_hit")) or any(
             r.startswith(("agent error", "model mismatch", "harness error")) for r in result["invalid_reasons"])
@@ -598,9 +621,34 @@ def _fake_agent(kind: str, ws: Path) -> dict:
     return {"answer": f"(fake agent: {kind})", "activation": {"activated": False}}
 
 
+def _secret_patterns():
+    """Reuse the repository validator's secret patterns (single source of truth)."""
+    sys.path.insert(0, str(REPO / "tools" / "validate"))
+    try:
+        import validate  # noqa: WPS433
+        return validate.SECRET_PATTERNS, validate._is_placeholder
+    finally:
+        sys.path.pop(0)
+
+
+SECRET_PATTERNS, _IS_PLACEHOLDER = _secret_patterns()
+REDACTIONS = {"count": 0}
+
+
 def _redact(text: str) -> str:
+    """Replace the home directory with ~ and mask anything that looks like a secret."""
     home = str(Path.home())
-    return text.replace(home, "~") if home and home != "/" else text
+    if home and home != "/":
+        text = text.replace(home, "~")
+    for pattern, label in SECRET_PATTERNS:
+        def mask(m, label=label):
+            captured = m.group(1) if m.groups() else ""
+            if captured and _IS_PLACEHOLDER(captured):
+                return m.group(0)
+            REDACTIONS["count"] += 1
+            return f"[REDACTED:{label}]"
+        text = pattern.sub(mask, text)
+    return text
 
 
 def _repo_commit() -> str:
