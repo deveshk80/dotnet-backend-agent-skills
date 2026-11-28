@@ -29,7 +29,9 @@ while read -r sha; do
   fi
   checked=$((checked + 1))
   email="$(git log -1 --format=%ae "$sha")"
-  if ! git log -1 --format=%B "$sha" | grep -qiE "^Signed-off-by: .+ <${email//./\\.}>\s*$"; then
+  # Fixed-string match on the email: addresses contain regex metacharacters
+  # (GitHub noreply addresses use '+'), so never build a regex from them.
+  if ! git log -1 --format=%B "$sha" | grep -iE '^Signed-off-by: .+ <.+>[[:space:]]*$' | grep -qiF "<${email}>"; then
     echo "::error::commit $(git log -1 --format='%h %s' "$sha") has no 'Signed-off-by: ... <$email>' line"
     failed=1
   fi

@@ -4,9 +4,15 @@
 
 ## Reporting a vulnerability
 
-**Do not open a public issue for a security problem.**
+**Do not open a public issue describing a security problem.**
 
-A private reporting channel is **not yet configured** (TODO(D5): maintainer identity and contact). Until it exists, report privately to the maintainer through the channel they provide outside this repository, and include:
+- **Once the repository is public:** use GitHub's private vulnerability
+  reporting (Security tab → "Report a vulnerability"). It will be turned on when
+  the repository goes public at the v0.1.0 release.
+- **Until then:** open a blank issue titled "Security contact request" with no
+  details, and the maintainer will reply with a private channel.
+
+Include in your report:
 
 - What is affected (file, skill, validator, workflow or documentation).
 - The impact you believe it has.
@@ -15,7 +21,7 @@ A private reporting channel is **not yet configured** (TODO(D5): maintainer iden
 
 Do not test against systems you do not own or have permission to test.
 
-Response targets (acknowledgement, triage, fix) **have not been set** and will not be promised here until the maintainer records them. A formal safe-harbor statement is likewise pending maintainer and legal review.
+Response targets (acknowledgement, triage, fix) **have not been set** and will not be promised here until the maintainer records them. A formal safe-harbor statement is likewise pending.
 
 ## What counts as a security issue here
 
