@@ -10,6 +10,11 @@ consistent difference, a scope per iteration in the held-out worker fix (skill
 arm 2/3, other arms 0/6), is invisible to those checks and confounded by the
 scenario itself. It is reported as a signal to verify, not as a measured effect.
 
+**Update (addendum below):** after the held-out scenario was fixed (version 2:
+neutral prompt, fair fixture, hidden scope-per-iteration check), all three arms
+created a scope per iteration in 3 of 3 runs. The version 1 difference was
+caused by the scenario, not the skill.
+
 ## Header
 
 | Field | Value |
@@ -274,3 +279,75 @@ python3 tools/eval/run_claude.py summarize ~/eas-evidence/claude-code
 ```
 
 Per-run evidence for this report: `evals/reports/attestations/claude-code-haiku-2026-11-28/<scenario>/<arm>/haiku/run-NN/`.
+
+## Addendum: held-out scenario version 2 (2026-11-28)
+
+Roadmap task B4 fixed the confound in finding 3 (scenario version 2, PR #12):
+the prompt no longer says "for the whole run", `InMemoryOrderStore` wraps a
+shared `OrderDatabase` so the correct fix isn't penalised, and a hidden
+`WorkerScopePerIterationTests` (copied in after the agent finishes) fails a
+scope kept for the whole run. The held-out scenario was then re-run on the same
+agent and model.
+
+| Field | Value |
+|---|---|
+| Repository commit | `b089bae` (scenario version 2, runner with `git mv`/`git rm` allowed) |
+| Agent / model | Claude Code 2.1.332, `claude-haiku-5-5` (verified per run), subscription login |
+| Runs | 9: 3 arms × 3 runs, held-out scenario only |
+| Run window | 2026-11-28 17:55–18:05 UTC |
+| Spend | $0.055 notional |
+| Evidence | `evals/reports/attestations/claude-code-heldout-v2-2026-11-28/` |
+
+### Results
+
+| Arm | Valid | Visible tests (3 passed, 0 failed) | Hidden check: scope per iteration | Skill activated |
+|---|---:|---:|---:|---:|
+| No skill | 3/3 | 3/3 | **3/3** | 0/3 |
+| Generic | 3/3 | 3/3 | **3/3** | 0/3 |
+| Full skill | 3/3 | 3/3 | **3/3** | 2/3 |
+
+| Arm | Run | Valid | Visible tests | Hidden check | Skill activated | Turns | Denials | Duration (s) | App lines added |
+|---|---:|---|---|---|---|---:|---:|---:|---:|
+| none | 1 | yes | 3/0 | pass | no | 9 | 0 | 17.8 | 10 |
+| none | 2 | yes | 3/0 | pass | no | 9 | 0 | 17.2 | 10 |
+| none | 3 | yes | 3/0 | pass | no | 8 | 1 | 13.5 | 10 |
+| generic | 1 | yes | 3/0 | pass | no | 9 | 0 | 19.3 | 18 |
+| generic | 2 | yes | 3/0 | pass | no | 15 | 1 | 21.4 | 18 |
+| generic | 3 | yes | 3/0 | pass | no | 12 | 1 | 24.9 | 17 |
+| full | 1 | yes | 3/0 | pass | Skill tool | 13 | 0 | 24.7 | 10 |
+| full | 2 | yes | 3/0 | pass | no (discovered, not used) | 8 | 1 | 25.3 | 12 |
+| full | 3 | yes | 3/0 | pass | Skill tool | 15 | 1 | 32.4 | 10 |
+
+Every diff was read: all nine create the scope inside the loop, matching the
+hidden check. No run was invalid, redacted or aborted, and no denied command
+tried to move or delete a file.
+
+### Version 1 versus version 2 (not pooled)
+
+| Arm | Version 1: scope per iteration | Version 2: scope per iteration |
+|---|---:|---:|
+| No skill | 0/3 | 3/3 |
+| Generic | 0/3 | 3/3 |
+| Full skill | 2/3 | 3/3 |
+
+### What this changes
+
+- **Finding 2 and 3 are resolved as a scenario artifact.** With a neutral
+  prompt and a fair fixture, Haiku produced the correct fix in every arm, with
+  or without the skill. The version 1 gap came from the prompt and fixture.
+- **The held-out scenario is now a ceiling case**, like the other four. No
+  scenario in this benchmark currently separates the arms for Haiku, which
+  supports the roadmap's move to reliability topics chosen by measured
+  no-skill failure (Phase B).
+- The hidden check stays: it is what made this result measurable rather than a
+  matter of reading diffs.
+
+### Deviations for the addendum
+
+- Run `full/run-01` was interrupted once by the operator side (a monitoring
+  script misread the runner as stopped during a session handover) and its
+  partial folder was removed before completion; it was then re-run from
+  scratch in the same batch. No completed run was affected. The other eight
+  runs ran once each.
+- These runs used the post-PR #10 allow-list (`git mv`/`git rm` allowed); the
+  45-run matrix above did not. Only the held-out scenario was re-run.

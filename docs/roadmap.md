@@ -17,7 +17,8 @@ sequencing, this page wins.
   well. Activation was 58%. The Claude Code Haiku matrix
   (`evals/reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md`) repeats
   that on a second agent with a pinned model; its one difference (held-out
-  scope per iteration, skill 2/3 vs 0/6) is confounded by the scenario (B4).
+  scope per iteration, skill 2/3 vs 0/6) disappeared once the scenario was
+  fixed (B4, version 2): all arms 3/3. No scenario currently separates the arms.
 - **Strong evaluation machinery**: benchmark, scenarios, scoring, a validator,
   and a headless Claude Code runner with usage limits (`tools/eval/run_claude.py`).
 - **Nobody outside can use it yet**: there is no install path, no public name, no
@@ -103,7 +104,7 @@ seem important.
 | B1 | **"Agent got it wrong" issue template**: agent, model, prompt, what it did, what was right, .NET version | ✅ Done 2026-11-28: `.github/ISSUE_TEMPLATE/agent_failure.yml`, linked from the README |
 | B2 | **Baseline probes**: for each candidate topic, 2–3 small no-skill scenarios run once on Haiku and once on Sonnet with the runner | Probe results table in `evals/reports/probes-<date>.md` listing failure rate per topic |
 | B3 | **Pick the next 2 skills** from B1 reports and B2 failures | Decision recorded with the evidence; topics with no baseline failure are dropped or deferred |
-| B4 | Harden `dotnet-di-lifetimes` scenarios so the baseline can fail. Held-out worker (version 2, 2026-11-28): neutral prompt (no "for the whole run"); shared `OrderDatabase` behind the scoped store so the correct fix isn't penalised; hidden `WorkerScopePerIterationTests` fails a process-long scope; runner, selftest and CI updated | Held-out part ✅ **done** (not yet re-run). Remaining: re-run the held-out scenario on Haiku (3 arms × 3), then at least one scenario where no-skill Haiku fails at least 1 run in 3 |
+| B4 | Harden `dotnet-di-lifetimes` scenarios so the baseline can fail. Held-out worker version 2 (neutral prompt, shared `OrderDatabase`, hidden `WorkerScopePerIterationTests`) | Held-out ✅ done and re-run 2026-11-28 on Haiku: all arms 3/3 scope per iteration, so the v1 gap was a scenario artifact. Remaining: at least one scenario where no-skill Haiku fails at least 1 run in 3. Likely needs a new topic (Phase B) rather than more DI-lifetime variants |
 
 Candidate topics to probe, all inside the reliability focus (unranked until B2 runs):
 

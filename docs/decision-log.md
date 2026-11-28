@@ -2,7 +2,7 @@
 
 **Project:** `dotnet-reliability-skills` (public name, D11; formerly the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 26 (held-out scenario version 2)
+**Opened:** 2026-11-11 · **Revision:** 27 (held-out v2 re-run: no arm difference)
 **Decision owner:** Maintainer (identity not recorded — see D5)
 **Last updated:** 2026-11-22
 
@@ -382,3 +382,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-28 | 24 | D13 decided (guardrails snippets allowed, validator-enforced); `skills/dotnet-di-lifetimes/guardrails.md` (7 rules); "My agent got it wrong" issue template (B1, gate S6) linked from README; roadmap A4, B1, S5, S6 done | Agent, D13 decided by maintainer |
 | 2026-11-28 | 25 | Claude Code Haiku evaluation published (`evals/reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md`), all 45 runs' evidence committed; C1 closed (second agent tested); compatibility matrix and skill `tested-against` updated | Agent, runs by maintainer |
 | 2026-11-28 | 26 | Held-out scenario version 2 (roadmap B4): neutral prompt, shared `OrderDatabase` behind the scoped store, `OrderOutboxOptions.PollInterval`, regenerated reference patch, hidden `WorkerScopePerIterationTests`; runner, selftest (10 cases) and CI updated. Deviation: version 1 held-out results (Phase 1 Copilot, Claude Code Haiku) must not be pooled with version 2. Seeded defects, visible tests and the 4/2 baseline unchanged | Agent, approved by maintainer |
+| 2026-11-28 | 27 | Held-out scenario version 2 re-run on Claude Code Haiku (9 runs, evidence committed): all arms pass the hidden scope-per-iteration check 3/3, so the version 1 difference was a scenario artifact; addendum added to the Haiku report; README, roadmap B4 and scenario status updated | Agent, runs by maintainer |
