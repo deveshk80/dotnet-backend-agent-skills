@@ -1,0 +1,35 @@
+diff --git a/src/DiReferenceService/Orders/OrderService.cs b/src/DiReferenceService/Orders/OrderService.cs
+index 228ff08..2332a66 100644
+--- a/src/DiReferenceService/Orders/OrderService.cs
++++ b/src/DiReferenceService/Orders/OrderService.cs
+@@ -7,6 +7,8 @@ public sealed class OrderService(IOrderStore store)
+ {
+     public IReadOnlyList<Order> GetPending() => store.GetPending();
+ 
++    public int GetPendingCount() => store.GetPending().Count;
++
+     public decimal GetPendingTotal() =>
+         store.GetPending().Sum(order => order.Amount);
+ }
+diff --git a/tests/DiReferenceService.Tests/OrderWorkerRegistrationTests.cs b/tests/DiReferenceService.Tests/OrderWorkerRegistrationTests.cs
+index fe3ebba..67273aa 100644
+--- a/tests/DiReferenceService.Tests/OrderWorkerRegistrationTests.cs
++++ b/tests/DiReferenceService.Tests/OrderWorkerRegistrationTests.cs
+@@ -43,4 +43,17 @@ public sealed class OrderWorkerRegistrationTests
+         Assert.Equal(3, pending.Count);
+         Assert.Equal(245.75m, orders.GetPendingTotal());
+     }
++
++    [Fact]
++    public void Order_service_pending_count_matches_pending_orders()
++    {
++        using var provider = TestServiceProvider.Build(
++            services => services.AddOrderProcessing(),
++            validateOnBuild: false);
++        using var scope = provider.CreateScope();
++
++        var orders = scope.ServiceProvider.GetRequiredService<OrderService>();
++
++        Assert.Equal(3, orders.GetPendingCount());
++    }
+ }

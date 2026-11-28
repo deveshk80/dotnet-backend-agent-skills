@@ -1,0 +1,10 @@
+$ dotnet test DiReferenceService.sln --nologo
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  DiReferenceService -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/eas-evals/dev-negative-activation-rename-full-b6eccae6/src/DiReferenceService/bin/Debug/net10.0/DiReferenceService.dll
+  DiReferenceService.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/eas-evals/dev-negative-activation-rename-full-b6eccae6/tests/DiReferenceService.Tests/bin/Debug/net10.0/DiReferenceService.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/eas-evals/dev-negative-activation-rename-full-b6eccae6/tests/DiReferenceService.Tests/bin/Debug/net10.0/DiReferenceService.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     6, Skipped:     0, Total:     6, Duration: 45 ms - DiReferenceService.Tests.dll (net10.0)
+

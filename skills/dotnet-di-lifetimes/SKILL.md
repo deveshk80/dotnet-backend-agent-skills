@@ -15,7 +15,7 @@ metadata:
   maturity: experimental
   version: "0.1.1"
   last-reviewed: "2026-11-28"
-  tested-against: "dotnet SDK 10.0.404 (benchmark tests and examples); VS Code Copilot Chat 0.75.0 with Copilot Fusion (activation, 2026-11-26 and 2026-11-28)"
+  tested-against: "dotnet SDK 10.0.404 (benchmark tests and examples); VS Code Copilot Chat 0.75.0 with Copilot Fusion (activation, 2026-11-26 and 2026-11-28); Claude Code 2.1.332 with claude-haiku-5-5 (45-run matrix, 2026-11-28)"
 ---
 
 # .NET dependency-injection lifetimes
@@ -331,8 +331,9 @@ Read only what the task needs:
 - Behavior of `WebApplicationBuilder`, `Host.CreateDefaultBuilder` and
   environment-specific validation was checked against Microsoft Learn on
   2026-11-12; re-check before relying on it for another version.
-- One evaluation on one agent (2026-11-28) found no measurable correctness
-  improvement over a no-skill baseline. The skill is `experimental`.
+- Two evaluations (VS Code Copilot Chat; Claude Code with Haiku, 2026-11-28)
+  found no measurable correctness improvement over a no-skill baseline. The
+  skill is `experimental`.
 
 Sources: see
 [`references/dotnet-version-notes.md`](references/dotnet-version-notes.md).

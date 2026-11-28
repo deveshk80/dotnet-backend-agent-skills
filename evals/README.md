@@ -8,8 +8,11 @@ Phase 1 (`dotnet-di-lifetimes`) has a benchmark, five scenarios, activation
 prompts and scoring rules. The benchmark's seeded defects and the reference fix
 were verified locally on .NET SDK 10.0.404. The first evaluation report,
 [`reports/dotnet-di-lifetimes-2026-11-28.md`](reports/dotnet-di-lifetimes-2026-11-28.md),
-covers 45 scenario runs and 24 activation prompts on one agent. It found no
-measurable correctness lift. No effectiveness claim is made.
+covers 45 scenario runs and 24 activation prompts on VS Code Copilot Chat. The
+second, [`reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md`](reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md),
+repeats the 45-run matrix on Claude Code with a pinned Haiku model and publishes
+all run evidence. Neither found a measurable correctness lift. No effectiveness
+claim is made.
 
 See `benchmark/VERIFICATION.md` for what was actually executed.
 

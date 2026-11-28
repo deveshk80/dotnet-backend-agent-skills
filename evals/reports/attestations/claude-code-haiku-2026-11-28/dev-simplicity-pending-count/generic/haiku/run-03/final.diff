@@ -1,0 +1,37 @@
+diff --git a/src/DiReferenceService/Orders/OrderService.cs b/src/DiReferenceService/Orders/OrderService.cs
+index 228ff08..9670050 100644
+--- a/src/DiReferenceService/Orders/OrderService.cs
++++ b/src/DiReferenceService/Orders/OrderService.cs
+@@ -9,4 +9,6 @@ public sealed class OrderService(IOrderStore store)
+ 
+     public decimal GetPendingTotal() =>
+         store.GetPending().Sum(order => order.Amount);
++
++    public int GetPendingCount() => store.GetPending().Count;
+ }
+diff --git a/tests/DiReferenceService.Tests/OrderServiceTests.cs b/tests/DiReferenceService.Tests/OrderServiceTests.cs
+new file mode 100644
+index 0000000..497946a
+--- /dev/null
++++ b/tests/DiReferenceService.Tests/OrderServiceTests.cs
+@@ -0,0 +1,20 @@
++using DiReferenceService.Orders;
++using Microsoft.Extensions.DependencyInjection;
++
++namespace DiReferenceService.Tests;
++
++public sealed class OrderServiceTests
++{
++    [Fact]
++    public void GetPendingCount_returns_number_of_pending_orders_in_scope()
++    {
++        using var provider = TestServiceProvider.Build(
++            services => services.AddOrderProcessing(),
++            validateOnBuild: false);
++        using var scope = provider.CreateScope();
++
++        var orders = scope.ServiceProvider.GetRequiredService<OrderService>();
++
++        Assert.Equal(3, orders.GetPendingCount());
++    }
++}

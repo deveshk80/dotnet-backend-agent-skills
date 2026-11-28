@@ -1,13 +1,13 @@
 # Compatibility
 
-> Status: **one agent tested (manual, uncontrolled model).** This page records what must be verified, not what is supported. Never claim compatibility because a file is Markdown.
+> Status: **two agents tested**: Claude Code (automated, pinned model) and VS Code Copilot Chat (manual, uncontrolled model). This page records what must be verified, not what is supported. Never claim compatibility because a file is Markdown.
 
 ## Tested matrix
 
 | Agent / environment | Client version | Discovery path used | Automatic selection tested | Explicit invocation tested | References readable | Result | Last tested |
 |---|---|---|---|---|---|---|---|
 | VS Code + GitHub Copilot Chat (free) | VS Code 1.147.0, Copilot Chat 0.75.0 | `.github/skills/` | Yes: 7/12 should-activate, 10/10 should-not (manual, model router not controlled) | No | Yes (references cited) | Discovered; activation partial | 2026-11-28 |
-| Claude Code | 2.1.322 (harness only) | `.claude/skills/` | Harness ready (`tools/eval/run_claude.py`); no real run yet | — | — | Not tested | — |
+| Claude Code (headless, `claude -p`) | 2.1.332, model `claude-haiku-5-5` (pinned) | `.claude/skills/` | Yes: 9/9 DI scenario tasks, 0/6 control tasks (automated, direct evidence) | No | Yes (`references/` read on demand) | Discovered and activated reliably on task-shaped prompts | 2026-11-28 |
 | OpenAI Codex | — | — | — | — | — | Not tested (free tier only; model not controllable) | — |
 | Cursor | — | — | — | — | — | Not tested (free tier only; model not controllable) | — |
 

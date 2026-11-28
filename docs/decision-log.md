@@ -2,7 +2,7 @@
 
 **Project:** `dotnet-reliability-skills` (public name, D11; formerly the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 24 (D13 guardrails; issue template)
+**Opened:** 2026-11-11 · **Revision:** 25 (Claude Code Haiku report; C1 closed)
 **Decision owner:** Maintainer (identity not recorded — see D5)
 **Last updated:** 2026-11-22
 
@@ -254,7 +254,7 @@
 
 | ID | Consequence | Effect on implementation | Status |
 |---|---|---|---|
-| C1 | Only one agent (VS Code) is available, but launch requires ≥2 | Claude Code headless harness built 2026-11-28 (Q1 revision); closes when a dated Claude Code run exists alongside the Copilot results | OPEN (harness ready, no run yet) |
+| C1 | Only one agent (VS Code) is available, but launch requires ≥2 | **Closed 2026-11-28:** Claude Code (headless, pinned `claude-haiku-5-5`) 45-run matrix recorded and reported alongside the Copilot results | CLOSED 2026-11-28 |
 | C2 | Local-only delivery | Validator must run locally with a documented command; CI configuration is authored but unverified until the maintainer pushes | OPEN |
 | C3 | .NET 10 LTS only | `tested-against` records real .NET 10 patch versions; .NET 8/9 must not appear; .NET 11 is STS and not targeted | IN FORCE |
 | C4 | DCO+CLA both drafted, neither selected | **Closed 2026-11-28:** DCO adopted (D3); sign-off enforced in CI on pull requests | CLOSED 2026-11-28 |
@@ -380,3 +380,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-28 | 22 | D12 decided (private until v0.1.0, then public with S1–S3; noreply commit email, history not rewritten); D5 partial (maintainer `@deveshk80` in CODEOWNERS); Dependabot automated security fixes enabled and `dependabot.yml` added for Actions; SECURITY.md interim contact process; history scan clean | Agent, D12 decided by maintainer |
 | 2026-11-28 | 23 | GitHub repository renamed to `deveshk80/dotnet-reliability-skills` (D11 completed); local remote updated | Agent, rename requested by maintainer |
 | 2026-11-28 | 24 | D13 decided (guardrails snippets allowed, validator-enforced); `skills/dotnet-di-lifetimes/guardrails.md` (7 rules); "My agent got it wrong" issue template (B1, gate S6) linked from README; roadmap A4, B1, S5, S6 done | Agent, D13 decided by maintainer |
+| 2026-11-28 | 25 | Claude Code Haiku evaluation published (`evals/reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md`), all 45 runs' evidence committed; C1 closed (second agent tested); compatibility matrix and skill `tested-against` updated | Agent, runs by maintainer |

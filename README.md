@@ -64,7 +64,13 @@ The project's differentiator is measured value, not volume. The methodology is d
 - Activation was 7/12 on should-activate prompts and 10/10 clean on should-not prompts (single samples).
 - One agent, an uncontrolled model router, three runs per arm: a variance check, not statistical proof.
 
-Next evaluations need harder scenarios where the no-skill baseline fails, and a second agent. No effectiveness claim is made.
+A second evaluation repeated the matrix on **Claude Code with a pinned model** (`claude-haiku-5-5`, automated, all 45 runs' evidence published): [`evals/reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md`](evals/reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md).
+
+- 44 of 45 runs passed their deterministic checks in every arm; the one failure was caused by the harness.
+- The only consistent difference: in the held-out worker fix, the skill arm created a scope per loop iteration in 2 of 3 runs, the other arms in 0 of 6. The checks can't see this, and the scenario's prompt and fixture favour the wrong fix, so it is a signal to verify, not a measured effect.
+- The skill activated on 9 of 9 DI tasks and 0 of 6 control tasks.
+
+Next: fix the held-out scenario so that difference becomes measurable (roadmap B4), then run Sonnet. No effectiveness claim is made.
 
 ## Your agent got something wrong?
 

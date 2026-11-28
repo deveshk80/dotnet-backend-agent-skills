@@ -1,0 +1,37 @@
+diff --git a/src/DiReferenceService/Orders/OrderOutboxWorker.cs b/src/DiReferenceService/Orders/OrderOutboxWorker.cs
+index 24d14c2..3c92f9a 100644
+--- a/src/DiReferenceService/Orders/OrderOutboxWorker.cs
++++ b/src/DiReferenceService/Orders/OrderOutboxWorker.cs
+@@ -3,20 +3,27 @@ using Microsoft.Extensions.DependencyInjection;
+ namespace DiReferenceService.Orders;
+ 
+ /// <summary>
+-/// Background dispatcher for pending orders.
++/// Background dispatcher for pending orders. Hosted services are singletons, so
++/// scoped <see cref="IOrderStore"/> instances are resolved from a fresh scope per
++/// iteration rather than injected into the constructor.
+ /// </summary>
+ public sealed class OrderOutboxWorker(
+-    IOrderStore store,
++    IServiceScopeFactory scopeFactory,
+     ILogger<OrderOutboxWorker> logger) : BackgroundService
+ {
+     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+     {
+         while (!stoppingToken.IsCancellationRequested)
+         {
+-            foreach (var order in store.GetPending())
++            using (var scope = scopeFactory.CreateScope())
+             {
+-                store.MarkProcessed(order.Id);
+-                logger.LogInformation("Dispatched synthetic order {OrderId}", order.Id);
++                var store = scope.ServiceProvider.GetRequiredService<IOrderStore>();
++
++                foreach (var order in store.GetPending())
++                {
++                    store.MarkProcessed(order.Id);
++                    logger.LogInformation("Dispatched synthetic order {OrderId}", order.Id);
++                }
+             }
+ 
+             await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);

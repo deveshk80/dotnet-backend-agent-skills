@@ -1,0 +1,36 @@
+diff --git a/src/DiReferenceService/Orders/OrderOutboxWorker.cs b/src/DiReferenceService/Orders/OrderOutboxWorker.cs
+index 24d14c2..b98408e 100644
+--- a/src/DiReferenceService/Orders/OrderOutboxWorker.cs
++++ b/src/DiReferenceService/Orders/OrderOutboxWorker.cs
+@@ -4,19 +4,27 @@ namespace DiReferenceService.Orders;
+ 
+ /// <summary>
+ /// Background dispatcher for pending orders.
++/// The worker is a singleton hosted service, so it cannot capture scoped
++/// stores. Each loop iteration creates its own scope and resolves the store
++/// from it.
+ /// </summary>
+ public sealed class OrderOutboxWorker(
+-    IOrderStore store,
++    IServiceScopeFactory scopeFactory,
+     ILogger<OrderOutboxWorker> logger) : BackgroundService
+ {
+     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+     {
+         while (!stoppingToken.IsCancellationRequested)
+         {
+-            foreach (var order in store.GetPending())
++            await using (var scope = scopeFactory.CreateAsyncScope())
+             {
+-                store.MarkProcessed(order.Id);
+-                logger.LogInformation("Dispatched synthetic order {OrderId}", order.Id);
++                var store = scope.ServiceProvider.GetRequiredService<IOrderStore>();
++
++                foreach (var order in store.GetPending())
++                {
++                    store.MarkProcessed(order.Id);
++                    logger.LogInformation("Dispatched synthetic order {OrderId}", order.Id);
++                }
+             }
+ 
+             await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);
