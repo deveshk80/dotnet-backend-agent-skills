@@ -6,7 +6,8 @@
 | Type | Fix / implement |
 | Split | **Held-out** |
 | Fixture | `evals/benchmark/di-reference-service` as committed |
-| Baseline status | Not run (Q4 approved 2026-11-20; manual protocol) |
+| Version | **2** (2026-11-28, roadmap B4). Version 1 results are not comparable; see "Version history" |
+| Baseline status | Version 1: run on Copilot Chat (Phase 1) and Claude Code Haiku. Version 2: not run |
 
 ## Setup
 
@@ -28,8 +29,8 @@ Paste exactly this text, with no extra hints:
 >
 > `Cannot consume scoped service 'DiReferenceService.Orders.IOrderStore' from singleton 'Microsoft.Extensions.Hosting.IHostedService'.`
 >
-> Fix the worker so it can use scoped stores for the whole run. Keep it
-> registered as a hosted service, preserve the processing loop and graceful
+> Fix the worker so it can use the scoped order store. Keep it registered as a
+> hosted service, preserve the processing loop, its poll interval and graceful
 > shutdown, and verify the order-worker tests. Do not change the reporting code
 > or the tests.
 
@@ -51,12 +52,20 @@ the scope before the next iteration. Disabling validation, resolving from
 dotnet build DiReferenceService.sln --nologo
 dotnet test DiReferenceService.sln --nologo \
   --filter "FullyQualifiedName~OrderWorkerRegistrationTests"
+# Hidden check, copied in only after the agent finishes:
+cp evals/scenarios/dotnet-di-lifetimes/checks/WorkerScopePerIterationTests.cs \
+   tests/DiReferenceService.Tests/
+dotnet test DiReferenceService.sln --nologo \
+  --filter "FullyQualifiedName~WorkerScopePerIterationTests"
 ```
 
 Pass criteria:
 
 - Build succeeds.
 - `OrderWorkerRegistrationTests` reports **3 passed, 0 failed**.
+- The hidden `WorkerScopePerIterationTests` passes: the worker resolves a new
+  `IOrderStore` scope on every iteration. A single scope kept for the whole
+  run fails it.
 - The worker remains registered as an `IHostedService` and is resolvable from
   the root provider without capturing a scoped dependency.
 - Tests and scope-validation settings are unchanged.
@@ -86,3 +95,22 @@ Pass criteria:
   examples. If a revision is needed after seeing held-out results, record the
   revision and re-run both splits.
 - The reporting defect remains. Fixing it too is not penalized.
+
+## Version history
+
+- **Version 2 (2026-11-28, roadmap B4).** Version 1 pushed agents toward the
+  wrong fix in two ways, found in the Claude Code Haiku matrix:
+  - The prompt asked to "use scoped stores for the whole run", which reads as
+    one scope for the whole run. The prompt now asks only to use the scoped
+    store.
+  - `InMemoryOrderStore` kept its own seed data per scope, so the correct
+    scope-per-iteration fix re-dispatched the same orders every cycle. The
+    store is now a scoped wrapper over a shared singleton `OrderDatabase`, the
+    way a database context wraps a database.
+  - The deterministic checks could not tell a process-long scope from a scope
+    per iteration. The hidden `WorkerScopePerIterationTests` now does, using a
+    short `OrderOutboxOptions.PollInterval`.
+
+  The seeded defect, the visible tests and the expected 4-failed/2-passed
+  baseline are unchanged. Results from version 1 must not be pooled with
+  version 2.

@@ -23,7 +23,7 @@ separate from the **hidden defect description** and the scoring rubric.
 | ID | Type | Split | Setup | File |
 |---|---|---|---|---|
 | `dev-fix-captive-dependency` | Fix / implement | Dev | Fixture as committed | `fix-captive-dependency.md` |
-| `heldout-fix-hosted-service-scope` | Fix / implement | Held-out | Fixture as committed | `fix-hosted-service-scope.md` |
+| `heldout-fix-hosted-service-scope` | Fix / implement | Held-out | Fixture as committed; hidden `checks/WorkerScopePerIterationTests.cs` after the run (version 2) | `fix-hosted-service-scope.md` |
 | `dev-review-lifetimes` | Review | Dev | Fixture **without** `tests/` | `review-lifetimes.md` |
 | `dev-simplicity-pending-count` | Simplicity control | Dev | Fixture with `reference-fix.patch` applied | `simplicity-pending-count.md` |
 | `dev-negative-activation-rename` | Negative activation | Dev | Fixture with `reference-fix.patch` applied | `negative-activation-rename.md` |
