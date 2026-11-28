@@ -100,7 +100,7 @@ seem important.
 | B1 | **"Agent got it wrong" issue template**: agent, model, prompt, what it did, what was right, .NET version | ✅ Done 2026-11-28: `.github/ISSUE_TEMPLATE/agent_failure.yml`, linked from the README |
 | B2 | **Baseline probes**: for each candidate topic, 2–3 small no-skill scenarios run once on Haiku and once on Sonnet with the runner | Probe results table in `evals/reports/probes-<date>.md` listing failure rate per topic |
 | B3 | **Pick the next 2 skills** from B1 reports and B2 failures | Decision recorded with the evidence; topics with no baseline failure are dropped or deferred |
-| B4 | Harden `dotnet-di-lifetimes` scenarios so the baseline can fail (larger repo, distractors, the single-process-scope trap as a test) | At least one scenario where no-skill Haiku fails at least 1 run in 3 |
+| B4 | Harden `dotnet-di-lifetimes` scenarios so the baseline can fail (larger repo, distractors, the single-process-scope trap as a test). **Found in the Claude Code Haiku matrix (2026-11-28):** the held-out prompt asks for scoped stores "for the whole run", which invites one process-long scope; and `InMemoryOrderStore` re-seeds its data per scope, so the correct scope-per-iteration fix re-dispatches the same orders every cycle. A skill-arm agent read the skill, saw this and chose one scope on purpose. Fix both, and add a test that each iteration gets its own scope | Prompt and fixture fixed; a deterministic check fails the process-long scope; at least one scenario where no-skill Haiku fails at least 1 run in 3. Held-out results are not reported as a skill effect until then |
 
 Candidate topics to probe, all inside the reliability focus (unranked until B2 runs):
 

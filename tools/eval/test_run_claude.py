@@ -130,6 +130,17 @@ class MiscTests(unittest.TestCase):
 
 
 class SecurityTests(unittest.TestCase):
+    def test_git_mv_and_rm_allowed_but_not_plain_rm(self):
+        self.assertIn("Bash(git mv *)", rc.ALLOWED_TOOLS)
+        self.assertIn("Bash(git rm *)", rc.ALLOWED_TOOLS)
+        self.assertFalse(any(t.startswith(("Bash(rm", "Bash(mv")) for t in rc.ALLOWED_TOOLS))
+
+    def test_file_op_detection(self):
+        for cmd in ("git mv a b && sed x", "rm -f Order.cs", "cd x; mv a b", "(git rm a)"):
+            self.assertTrue(rc.FILE_OP_RE.search(cmd), cmd)
+        for cmd in ("dotnet test", "git diff", "grep Order src", "dotnet format"):
+            self.assertFalse(rc.FILE_OP_RE.search(cmd), cmd)
+
     def test_no_shell_readers_or_find_allowed(self):
         joined = " ".join(rc.ALLOWED_TOOLS)
         for risky in ("Bash(cat", "Bash(head", "Bash(tail", "Bash(find", "Bash(grep", "Bash(ls", "Bash(dotnet *)"):

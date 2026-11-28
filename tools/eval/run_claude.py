@@ -68,7 +68,15 @@ ALLOWED_TOOLS = [
     "Bash(dotnet build*)", "Bash(dotnet test*)", "Bash(dotnet restore*)",
     "Bash(dotnet run*)", "Bash(dotnet --version)", "Bash(dotnet --info)",
     "Bash(git diff*)", "Bash(git status*)", "Bash(git log*)",
+    # File moves and deletes go through git, which refuses paths outside the
+    # workspace's repository. Without these the agent cannot rename or remove a
+    # file at all (Write/Edit can't delete), which failed a rename run.
+    "Bash(git mv *)", "Bash(git rm *)",
 ]
+
+# Denied commands that try to move or delete files. A run with one of these may
+# have failed because of the harness, not the model; it is flagged for review.
+FILE_OP_RE = re.compile(r"(^|[;&|(]\s*)(git\s+(mv|rm)|mv|rm|unlink)\b")
 
 # Environment variables that look like credentials are not passed to the agent
 # or to the dotnet processes it starts. Claude Code's own auth is kept.
@@ -542,6 +550,9 @@ def run_one(scenario: Scenario, arm: str, model: str, index: int, out_root: Path
         # Record what the agent reported before any early exit, so parked runs keep evidence.
         result["agent"] = {k: info.get(k) for k in ("init", "result", "activation")}
         result["agent"]["tool_call_count"] = len(info.get("tool_calls", []))
+        ops = denied_file_ops(result)
+        if ops:
+            result["harness_denied_file_ops"] = ops
         answer = info.get("answer", "")
         (out / "answer.md").write_text(_redact(answer) + "\n", encoding="utf-8")
 
@@ -734,6 +745,16 @@ def summarize(root: Path) -> str:
     if invalid:
         lines += ["", "Invalid runs:", ""]
         lines += [f"- `{r['run']}`: {'; '.join(r['invalid_reasons'])}" for r in invalid]
+    harness = []
+    for r in (r for rs in rows.values() for r in rs):
+        if (r.get("checks") or {}).get("passed"):
+            continue
+        ops = r.get("harness_denied_file_ops") or denied_file_ops(r)  # older runs lack the field
+        if ops:
+            harness.append((r["run"], ops[0]))
+    if harness:
+        lines += ["", "Failed runs where a file move/delete was denied (check before scoring as a model failure):", ""]
+        lines += [f"- `{run}`: {op[:100]}" for run, op in harness]
     lines += ["", "Rubric scores are human-assigned per `evals/scoring/dotnet-di-lifetimes.md`; "
               "this table covers deterministic checks only. `Activated` means the stream log shows "
               "the Skill tool or a read of the skill's files."]
@@ -741,6 +762,13 @@ def summarize(root: Path) -> str:
 
 
 # --------------------------------------------------------------------------- cli
+
+def denied_file_ops(result: dict) -> list[str]:
+    """Denied commands in a run's result that tried to move or delete files."""
+    denied = (((result.get("agent") or {}).get("result") or {}).get("permission_denials") or [])
+    cmds = [str((d.get("tool_input") or {}).get("command", "")) for d in denied]
+    return [c[:200] for c in cmds if FILE_OP_RE.search(c)]
+
 
 def _select(value: str, options) -> list[str]:
     if value == "all":
