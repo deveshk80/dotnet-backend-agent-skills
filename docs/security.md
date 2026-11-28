@@ -79,8 +79,12 @@ resist a bad update:
   `tools/` and `.github/`.
 - GitHub secret scanning with push protection and private vulnerability
   reporting are enabled. Dependabot keeps the pinned action SHAs current.
-- Workflows use `pull_request` with a read-only token. Never switch to
-  `pull_request_target`, which runs untrusted fork code with secrets.
+- Workflows use `pull_request` with a read-only token, and `actions/checkout`
+  runs with `persist-credentials: false` so the token isn't left on the runner.
+  Never switch to `pull_request_target`, which runs untrusted fork code with secrets.
+- Dependabot action updates are reviewed before merge: check the new SHA
+  matches the upstream release tag and read the release notes for breaking
+  changes.
 - Release notes list every changed skill file, so users can see what changed.
 
 ## Evaluation harness
