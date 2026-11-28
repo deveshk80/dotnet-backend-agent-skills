@@ -203,10 +203,35 @@ class UsageGuardTests(unittest.TestCase):
     def test_limit_detection(self):
         self.assertTrue(rc.is_limit_error({"api_error_status": 429}))
         self.assertTrue(rc.is_limit_error({"api_error_status": 529}))
-        self.assertTrue(rc.is_limit_error({"terminal_reason": "max_budget_exceeded"}))
+        self.assertFalse(rc.is_limit_error({"terminal_reason": "max_budget_exceeded"}))  # per-run only
         self.assertTrue(rc.is_limit_error({"is_error": True}, "Claude usage limit reached. Resets 5pm"))
         self.assertFalse(rc.is_limit_error({"is_error": True, "api_error_status": 401}, "Not logged in"))
         self.assertFalse(rc.is_limit_error({"is_error": False}, "rate limiter class added"))
+
+    def test_billing_error_is_classified_separately(self):
+        res = {"is_error": True, "terminal_reason": "api_error", "api_error_status": 400}
+        self.assertEqual(rc.classify_stop(res, "Credit balance is too low"), "billing")
+        self.assertTrue(rc.is_limit_error(res, "Credit balance is too low"))
+
+    def test_rate_limit_and_budget_classification(self):
+        self.assertEqual(rc.classify_stop({"api_error_status": 429}), "rate_limit")
+        self.assertEqual(rc.classify_stop({"is_error": True}, "Claude usage limit reached"), "rate_limit")
+        budget = {"is_error": True, "terminal_reason": "max_budget_exceeded"}
+        self.assertEqual(rc.classify_stop(budget), "budget")
+        self.assertFalse(rc.is_limit_error(budget))  # budget stops the run, not the matrix
+        self.assertIsNone(rc.classify_stop({"is_error": True, "api_error_status": 401}, "Not logged in"))
+
+    def test_guard_message_names_the_billing_fix(self):
+        g = rc.UsageGuard(max_runs=99, max_total_usd=None, max_consecutive_errors=5, pause_s=0)
+        g.before_run()
+        g.after_run({"agent": {"result": {"is_error": True}}, "limit_hit": True, "stop_kind": "billing"})
+        self.assertFalse(g.before_run())
+        self.assertIn("/login", g.stop_reason)
+        self.assertIn("subscription", g.stop_reason)
+
+    def test_init_records_api_key_source(self):
+        info = rc.parse_stream([_event(type="system", subtype="init", model="m", apiKeySource="none")])
+        self.assertEqual(info["init"]["api_key_source"], "none")
 
     def test_command_has_budget_and_no_subagents(self):
         cmd = rc.claude_command("p", "full", "haiku", None, 1.5)

@@ -122,6 +122,41 @@ Suggested pacing:
 Check your remaining allowance with `/usage` in an interactive `claude`
 session before starting a batch.
 
+## Troubleshooting
+
+**"Credit balance is too low" / `STOPPED: Claude Code's Anthropic login has no API credits`**
+
+The runner passes `--setting-sources project`, so your user settings
+(`~/.claude/settings.json`) are ignored. That includes any `env` block that sets
+`ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` or model remaps such as
+`ANTHROPIC_DEFAULT_HAIKU_MODEL`. This is deliberate: a proxy that maps `haiku`
+to another vendor's model would make the results meaningless. Claude Code then
+uses its own Anthropic login, and the error means that login is an API
+(Console) account without credits.
+
+Fix one of these ways, then rerun the same command:
+
+1. Log Claude Code in with your subscription: run `claude`, type `/login`, and
+   choose the Claude account with a Pro/Max subscription.
+2. Or add credits to the Console account it's logged in with.
+
+Check which login a run used: `result.json` → `agent.init.api_key_source`
+(`none` means Claude Code's own login, not an API key).
+
+**`model mismatch: requested haiku, got …`**
+
+Something remapped the model, for example `ANTHROPIC_MODEL` or a proxy in your
+shell environment. The run is invalid and is retried on the next invocation.
+Unset the variable for the runner's shell.
+
+**Billing and rate limits versus the per-run budget**
+
+| Stop | Effect |
+|---|---|
+| Billing error | Whole matrix stops; run parked in `_aborted/` and retried later |
+| Rate or usage limit | Whole matrix stops; run parked and retried after the limit resets |
+| `--max-run-usd` hit | Only that run is invalid (kept, not retried); the matrix continues |
+
 ## Known limitations
 
 - **The agent's code runs on your machine.** MSBuild can execute commands, so
