@@ -168,8 +168,8 @@ Stars and download counts are tracked but are not success criteria.
 
 | ID | Decision | Needed for |
 |---|---|---|
-| D9 | Distribution: Claude plugin marketplace + copy guides (proposed) | A2, A3 |
-| D10 | Release model: SemVer per skill + repo tags (proposed) | A8 |
+| — | ~~D9 distribution~~ **decided 2026-11-28: Claude Code plugin marketplace + copy guides, pinned to release tags** | A2, A3 |
+| — | ~~D10 release model~~ **decided 2026-11-28: SemVer per skill + repository tags** | A8 |
 | Q2 | Weekly capacity | Phase dates |
 | — | ~~Allow `guardrails.md` snippets~~ **approved 2026-11-28 (D13)** | A4 |
 
