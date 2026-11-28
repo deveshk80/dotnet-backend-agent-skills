@@ -117,8 +117,8 @@ What the activation result shows:
    runs").
 
 Full detail, per-prompt transcripts and evidence:
-`evals/activation/dotnet-di-lifetimes.md`, with raw captures under
-`~/di-evidence/phase1/`.
+`evals/activation/dotnet-di-lifetimes.md`, with raw captures committed under
+`evals/reports/attestations/activation-2026-11-28/`.
 
 ## Spread
 
@@ -207,7 +207,8 @@ themselves.
 No run was deleted. The scratch workspace's skill package was restored from the
 repository and hash-verified after every turn that touched it; one unattributed
 mutation of `examples/Program.cs` and `examples/README.md` was found and recorded
-in the incident file under `~/di-evidence/phase1/activation/incidents/`.
+in the incident file under
+`evals/reports/attestations/activation-2026-11-28/pass1/incidents/`.
 
 ## Deviations
 
@@ -237,7 +238,10 @@ in the incident file under `~/di-evidence/phase1/activation/incidents/`.
 Coordinates for reproduction: repository commit `ffa4153`, branch
 `feature/phase1`; `python3 tools/validate/validate.py --root .` reports 0 errors
 and 0 warnings and `python3 -m unittest discover -s tools/validate -p "test_*.py"`
-passes 22 tests at the time of writing. Activation prompts and expected values are
+passes 22 tests at commit `ffa4153` and 23 on the current tree. Activation prompts and expected values are
 in `evals/activation/dotnet-di-lifetimes.md`; the scenario prompts and checks are
-under `evals/scenarios/dotnet-di-lifetimes/`. Raw transcripts are operator-held
-under `~/di-evidence/phase1/` and are not committed.
+under `evals/scenarios/dotnet-di-lifetimes/`. Activation transcripts, session IDs
+and per-run verdicts are committed under
+`evals/reports/attestations/activation-2026-11-28/`. Scenario-run transcripts
+remain operator-held under `~/di-evidence/phase1/` and are not committed, so a
+full independent reproduction of the 45 runs is still outstanding.

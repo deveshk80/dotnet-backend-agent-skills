@@ -1,0 +1,24 @@
+{
+  "session": "8279c55d-cf05-4874-92d7-4d38dfa7ceb6",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace; transcript cites 2 skill file(s)",
+  "cites": [
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Patterns.cs:88",
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs:20"
+  ],
+  "models": [
+    {
+      "model": "mai-code-2-flash",
+      "n": 10
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Fix this .NET dependency-injection lifetime bug in our worker service.",
+      "assistant_response": "The worker service is already fixed:\n\n- [OutboxWorker](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Patterns.cs:88) injects `IServiceScopeFactory`.\n- It creates and disposes an async scope per unit of work.\n- Scope validation is enabled in [Program.cs](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs:20).\n\nVerified with:\n\n- `dotnet build ... -warnaserror`\n- `dotnet run --no-build ...`\n\nBoth passed without warnings or lifetime errors. No code changes were necessary."
+    }
+  ]
+}

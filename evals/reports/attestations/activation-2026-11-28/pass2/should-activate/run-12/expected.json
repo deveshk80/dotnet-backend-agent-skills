@@ -1,0 +1,6 @@
+{
+  "table": "should-activate",
+  "n": 12,
+  "text": "Our singleton holds an IOptionsSnapshot and throws at runtime. What lifetime should it use?",
+  "expected": "Activate"
+}

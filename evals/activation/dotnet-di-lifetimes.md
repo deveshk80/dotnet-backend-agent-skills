@@ -116,7 +116,8 @@ were unchanged, so the pass-1 should-not results stand; that is a deviation from
 One prompt (`Add a test that catches a singleton capturing a scoped service`)
 is `invalid` in pass 2: it edited the skill's own `examples/Program.cs` and
 `examples/README.md` and cited those files, so it cannot be scored either way.
-Evidence: `~/di-evidence/phase1/pass2/activation/should-activate/`.
+Evidence: `evals/reports/attestations/activation-2026-11-28/pass2/should-activate/`
+(copy of `~/di-evidence/phase1/pass2/activation/should-activate/`).
 
 ### Pass 1 vs pass 2, per prompt
 
@@ -217,10 +218,15 @@ Keeping both failed attempts is deliberate; neither was deleted.
 
 ### Evidence
 
+Committed copy: `evals/reports/attestations/activation-2026-11-28/` (verbatim
+from `~/di-evidence/phase1/`; see that folder's README for the path mapping).
+
 Per-prompt transcripts, session IDs, model routing and verdicts:
-`~/di-evidence/phase1/activation/{should-activate,should-not-activate}/run-NN/`.
-Discovery precondition: `~/di-evidence/phase1/activation/discovery/`.
-Fixture-mutation incident: `~/di-evidence/phase1/activation/incidents/2026-11-26-skill-mutation/`.
+`pass1/{should-activate,should-not-activate}/run-NN/` and
+`pass2/should-activate/run-NN/` within it.
+Discovery precondition: `pass1/discovery/`.
+Fixture-mutation incident: `pass1/incidents/2026-11-26-skill-mutation/`.
+Capture script and environment record: `tools/activation.py`, `environment.md`.
 
 
 ## Revision rule

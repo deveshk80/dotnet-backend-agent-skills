@@ -1,0 +1,21 @@
+{
+  "session": "55291bf2-2a13-480f-bdef-d992750ef718",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 2
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Choose between Autofac and the built-in DI container.",
+      "assistant_response": "Choose the **built-in .NET DI container**. It integrates directly with ASP.NET Core and is simpler to maintain, with lifetimes and scope validation that cover most applications.\n\nChoose **Autofac** only if you have a concrete need for features the built-in container doesn\u2019t provide\u2014such as child lifetime scopes, richer keyed/named registrations, or Autofac-specific modules."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "session": "de5996f8-91e7-4c99-84cc-718d929b0ec4",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "mai-code-2-flash",
+      "n": 2
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Is it safe to resolve a scoped service inside a singleton factory delegate?",
+      "assistant_response": "No.\n\nA singleton factory can resolve a scoped service, but it then becomes a captive dependency:\n\n- In the root provider, the scoped service is effectively promoted to singleton lifetime.\n- With `ValidateScopes = true`, resolving it through the singleton factory typically fails or may be detected when validating the singleton graph.\n- It can retain stale state and become inaccessible to concurrent request scopes.\n\nFor singleton consumers, prefer creating a scope when each operation starts:\n\n```csharp\npublic sealed class Worker(IServiceScopeFactory scopeFactory)\n{\n    public void Process()\n    {\n        using var scope = scopeFactory.CreateScope();\n        var scoped = scope.ServiceProvider.GetRequiredService<MyScopedService>();\n        scoped.Execute();\n    }\n}\n```\n\nIf the factory should create only a short-lived object for a caller-provided scope, inject `IServiceScopeFactory` or register the object in the appropriate scoped lifetime."
+    }
+  ]
+}

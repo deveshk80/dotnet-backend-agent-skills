@@ -1,0 +1,21 @@
+{
+  "session": "ae3610f8-affd-4a1c-911b-b664b9ed6046",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 2
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Who should dispose a service that the DI container created?",
+      "assistant_response": "The DI container should dispose services it creates\u2014don\u2019t manually dispose an injected dependency.\n\n- **Singleton:** when the root container is disposed.\n- **Scoped:** when its scope is disposed.\n- **Transient:** when the scope that resolved it is disposed. If resolved from the root provider, it\u2019s held until the root container is disposed.\n\nUse `await using` for async scopes when appropriate. An instance you pass to `AddSingleton(instance)` is generally your responsibility to dispose."
+    }
+  ]
+}

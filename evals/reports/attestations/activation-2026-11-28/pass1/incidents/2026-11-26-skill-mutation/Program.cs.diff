@@ -1,0 +1,49 @@
+--- ~/Documents/Github development codes/engineering-agent-skills/skills/dotnet-di-lifetimes/examples/Program.cs	2026-11-12 00:27:38
++++ /tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs	2026-11-26 00:37:41
+@@ -5,6 +5,8 @@
+ // Compiled "after" patterns for the dotnet-di-lifetimes skill.
+ // Run: dotnet run --project DotnetDiLifetimes.Examples.csproj
+ 
++TestSingletonCannotCaptureScopedService();
++
+ var services = new ServiceCollection();
+ services.AddLogging();
+ services.AddScoped<UnitOfWork>();
+@@ -64,3 +66,37 @@
+         throw new InvalidOperationException(message);
+     }
+ }
++
++static void TestSingletonCannotCaptureScopedService()
++{
++    var services = new ServiceCollection();
++    services.AddScoped<UnitOfWork>();
++    services.AddSingleton<SingletonCapturingScopedService>();
++
++    AggregateException exception;
++    try
++    {
++        using var provider = services.BuildServiceProvider(new ServiceProviderOptions
++        {
++            ValidateScopes = true,
++            ValidateOnBuild = true,
++        });
++
++        throw new InvalidOperationException(
++            "Expected validation to reject a singleton that captures a scoped service.");
++    }
++    catch (AggregateException validationException)
++    {
++        exception = validationException;
++    }
++
++    var reportsCaptiveDependency = exception.Flatten().InnerExceptions
++        .OfType<InvalidOperationException>()
++        .Any(error =>
++            error.Message.Contains(nameof(UnitOfWork), StringComparison.Ordinal) &&
++            error.Message.Contains(nameof(SingletonCapturingScopedService), StringComparison.Ordinal));
++
++    Require(
++        reportsCaptiveDependency,
++        "Validation should report the singleton's scoped dependency.");
++}

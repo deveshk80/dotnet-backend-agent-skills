@@ -1,0 +1,6 @@
+{
+  "table": "should-not-activate",
+  "n": 11,
+  "text": "Add cancellation tokens to these controller actions.",
+  "expected": "Do not activate"
+}

@@ -1,0 +1,6 @@
+{
+  "table": "should-activate",
+  "n": 4,
+  "text": "How do I use a scoped DbContext inside a hosted service?",
+  "expected": "Activate"
+}

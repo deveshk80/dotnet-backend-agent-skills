@@ -76,7 +76,7 @@ Legend: ✅ implemented and verified locally · 🟡 drafted / partially verifie
 | Security doc | `docs/security.md` | ✅ | Reporting contact pending D5 |
 | Roadmap | `docs/roadmap.md` | ✅ | Points to this plan |
 | Validator | `tools/validate/validate.py` | ✅ | 13 check groups; stdlib only; passes with 1 skill |
-| Validator self-tests | `tools/validate/test_validate.py` | ✅ | 22 tests pass on Python 3.9.6 |
+| Validator self-tests | `tools/validate/test_validate.py` | ✅ | 23 tests pass on Python 3.9.6 |
 | CI workflow | `.github/workflows/validate.yml` | 🟡 | Authored and SHA-pinned; **not executed on a remote runner** (Q3) |
 | Issue/PR templates | `.github/ISSUE_TEMPLATE/*.yml`, `PULL_REQUEST_TEMPLATE.md` | ✅ | Bug, skill request, compatibility report, PR gate |
 | CODEOWNERS | `.github/CODEOWNERS` | ✅ | Comment-only by design (D5) |
@@ -130,7 +130,7 @@ Update this table as work progresses. Keep the status column consistent with §1
 | 0.3 | Repository skeleton | 0 | DONE | License file intentionally absent (D2); CONTRIBUTING drafts both terms (D3) |
 | 0.4 | Skill authoring guide | 0 | DONE | Limits provisional until D4 confirmation |
 | 0.5 | Evaluation methodology | 0 | DONE | Records D8: 3 runs/arm, $50 cap |
-| 0.6 | CI validator + workflow | 0 | IN REVIEW | Local validator + 22 self-tests pass; workflow authored, not executed on a remote runner |
+| 0.6 | CI validator + workflow | 0 | IN REVIEW | Local validator + 23 self-tests pass; workflow authored, not executed on a remote runner |
 | 1.1 | Benchmark scaffold + DI scenarios | 1 | DONE | D7 decided (container-free .NET 10 + xUnit); fixture fails 4/6 and reference fix passes 6/6 |
 | 1.2 | Baseline run (no skill) | 1 | DONE | 15 valid runs + 1 preserved invalid attempt, 2026-11-22/23; `evals/reports/runs/2026-11-23-baseline.md` |
 | 1.3 | Write `dotnet-di-lifetimes` | 1 | DONE | Validator passes; examples run on SDK 10.0.404; **experimental** |
@@ -221,7 +221,7 @@ engineering-agent-skills/        # working name (D1)
 │   └── reports/                 # ✅ Phase 1 report published 2026-11-28
 ├── examples/                    # ✅ conventions documented; skill examples live in the skill
 ├── adapters/                    # ✅ rules documented; ⬜ no tested adapter
-├── tools/validate/              # ✅ validator.py + 22 self-tests
+├── tools/validate/              # ✅ validator.py + 23 self-tests
 ├── docs/
 │   ├── IMPLEMENTATION_PLAN.md   # ✅ this file
 │   ├── architecture.md          # ✅
@@ -245,7 +245,7 @@ engineering-agent-skills/        # working name (D1)
 - [ ] A contributor can create a skill, run validation locally, and open a PR using documented steps.
   - Guide and validator exist; one skill was authored locally, but no contributor/PR flow has been exercised (local-only delivery, Q3).
 - [ ] CI rejects malformed frontmatter, invalid names, broken links and secret-looking content.
-  - Proven locally by 22 self-tests; the workflow has not run on a remote runner.
+  - Proven locally by 23 self-tests; the workflow has not run on a remote runner.
 - [x] The pinned spec revision and its limits are documented with a source.
   - Documented in `architecture.md`; pinning method still needs D4 confirmation.
 - [ ] The decision log exists and records D1–D5 outcomes plus Q1–Q6 answers or deferrals.
@@ -259,7 +259,7 @@ engineering-agent-skills/        # working name (D1)
 
 Implement under `tools/validate/`; run in CI; never distribute inside a skill directory.
 
-**Implementation status (2026-11-12):** ✅ all 13 checks below are implemented in `tools/validate/validate.py` and proven by 22 self-tests on Python 3.9.6; a run with the new skill reports 1 skill, 0 errors, 0 warnings. 🟡 The CI workflow (`.github/workflows/validate.yml`) is authored and SHA-pinned but has never run on a remote runner. The validator is stdlib-only; `skills-ref` reuse is deferred (assumption A6 in the decision log).
+**Implementation status (2026-11-12):** ✅ all 13 checks below are implemented in `tools/validate/validate.py` and proven by 23 self-tests on Python 3.9.6; a run with the new skill reports 1 skill, 0 errors, 0 warnings. 🟡 The CI workflow (`.github/workflows/validate.yml`) is authored and SHA-pinned but has never run on a remote runner. The validator is stdlib-only; `skills-ref` reuse is deferred (assumption A6 in the decision log).
 
 | # | Check | Failure behavior |
 |---:|---|---|
@@ -369,7 +369,7 @@ No `scripts/`.
 **Status 2026-11-28:** 4 of 5 met. All runs are recorded and the report is published; reproducibility by a second person and a second agent remain open.
 
 - [ ] Another person can reproduce the report from documented steps.
-  - The commands, prompts, checks and deviations are documented and the validator passes; raw transcripts are operator-held and not committed, so an independent reproduction has not been attempted.
+  - The commands, prompts, checks and deviations are documented, the validator passes, and activation transcripts are committed under `evals/reports/attestations/activation-2026-11-28/`; scenario-run transcripts are operator-held, and an independent reproduction has not been attempted.
 - [x] Skill tested on at least one agent; activation results recorded.
   - VS Code Copilot Chat 0.75.0, manual protocol: 24/24 activation prompts and 45 scenario runs recorded.
 - [x] Skill passes the quality checklist and structural validation.

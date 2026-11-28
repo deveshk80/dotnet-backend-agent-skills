@@ -1,0 +1,6 @@
+{
+  "table": "should-not-activate",
+  "n": 12,
+  "text": "Migrate the solution from .NET 8 to .NET 10.",
+  "expected": "Do not activate"
+}

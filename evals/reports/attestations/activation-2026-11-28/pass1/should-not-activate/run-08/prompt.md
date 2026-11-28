@@ -1,0 +1,1 @@
+Optimize this SQL query.

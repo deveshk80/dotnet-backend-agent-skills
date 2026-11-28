@@ -1,0 +1,28 @@
+{
+  "session": "a9715669-c819-4deb-877d-228b2d289050",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace; transcript cites 6 skill file(s)",
+  "cites": [
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs",
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs:11",
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs:12",
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs:14",
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs:7",
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs:9"
+  ],
+  "models": [
+    {
+      "model": "mai-code-2-flash",
+      "n": 4
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Review Program.cs service registrations for captive dependencies.",
+      "assistant_response": "No captive dependencies found in [Program.cs](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs).\n\nCorrect registrations:\n\n- [Scoped services](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs:7): `UnitOfWork` and `ReportCache` have matching lifetimes.\n- [Singleton refresher](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs:9): depends on `IServiceScopeFactory`, not scoped `UnitOfWork`.\n- [Singleton hosted service](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs:12): `OutboxWorker` uses `IServiceScopeFactory` and resolves the scoped store within a scope.\n- [Scoped outbox store](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs:11) has no longer-lived captive dependency.\n- Scope validation is enabled through `ValidateScopes` and `ValidateOnBuild` [here](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Program.cs:14)."
+    }
+  ]
+}

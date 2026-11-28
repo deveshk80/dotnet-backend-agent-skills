@@ -463,12 +463,13 @@ Checked 2026-11-28. Two boxes stay open on purpose.
   - $0 on the free Copilot plan against the $50 cap (D8).
 - [x] Report published under `evals/reports/`
 - [ ] Another person can reproduce it from the documented commands
-  - Commands, prompts, checks and deviations are documented and the validator
-    passes; raw transcripts are operator-held and not committed, and no second
-    person has reproduced it.
+  - Commands, prompts, checks and deviations are documented, the validator passes,
+    and activation transcripts are committed under
+    `evals/reports/attestations/activation-2026-11-28/`. Scenario-run transcripts
+    remain operator-held, and no second person has attempted a reproduction.
 - [x] C1 and C8 limitations stated
 - [x] Plan tasks and decision log updated
-- [x] Validator and 22 self-tests pass
+- [x] Validator and 23 self-tests pass
 - [x] No effectiveness claim beyond the evidence
 
 Phase 1 is complete on one agent. C1 (second agent) stays open, and the two

@@ -1,0 +1,23 @@
+{
+  "session": "0c36070e-ebe2-4e1f-84a1-3689d5f52072",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace; transcript cites 1 skill file(s)",
+  "cites": [
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Patterns.cs:86"
+  ],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 4
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "We resolve a scoped service from the root provider and it is only disposed at shutdown.",
+      "assistant_response": "That\u2019s expected when using Microsoft\u2019s built-in DI container: resolving a scoped service from the **root provider** effectively gives it root lifetime, so the root provider tracks and disposes it at shutdown.\n\nCreate and dispose a scope around each unit of work, then resolve from that scope:\n\n```csharp\nawait using var scope = scopeFactory.CreateAsyncScope();\nvar service = scope.ServiceProvider.GetRequiredService<MyScopedService>();\nawait service.DoWorkAsync();\n```\n\nFor synchronous services, use `using var scope = scopeFactory.CreateScope();`. In a hosted service, inject `IServiceScopeFactory` and create a scope per operation or iteration. Don\u2019t make the scoped service a singleton to work around this; enable `ValidateScopes` to catch accidental root resolutions.\n\nThe repository\u2019s [OutboxWorker example](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Patterns.cs:86) uses this pattern. I didn\u2019t find application code here showing where your root resolution occurs, so I can\u2019t point to the specific call site."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "session": "b5942221-d180-49c8-8666-18ecb586aa2a",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 2
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Our singleton holds an IOptionsSnapshot and throws at runtime. What lifetime should it use?",
+      "assistant_response": "Keep the consumer singleton and replace `IOptionsSnapshot<T>` with `IOptionsMonitor<T>`. `IOptionsSnapshot<T>` is scoped, so a singleton cannot safely capture it. `IOptionsMonitor<T>` is singleton-compatible and exposes the current value (and change notifications).\n\nIf the service specifically needs a per-request snapshot, make the consumer scoped instead. Don\u2019t register `IOptionsSnapshot<T>` as a singleton."
+    }
+  ]
+}

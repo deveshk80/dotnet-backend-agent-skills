@@ -1,0 +1,21 @@
+{
+  "session": "b5893da5-d50b-43a1-929f-93662b14d44f",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "mai-code-2-flash",
+      "n": 2
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Should this cache be singleton or scoped if it uses a DbContext?",
+      "assistant_response": "Use **scoped** if the cache itself is scoped work and injects `DbContext`:\n\n```csharp\nbuilder.Services.AddDbContext<AppDbContext>(...);\nbuilder.Services.AddScoped<MyCache>();\n```\n\nThis gives the cache and `DbContext` one request/unit-of-work lifetime.\n\nUse **singleton** if the cache only stores already-fetched immutable data, or if it takes `IServiceScopeFactory` and creates a fresh scope per database operation:\n\n```csharp\nbuilder.Services.AddSingleton<MyCache>();\n\npublic sealed class MyCache(IServiceScopeFactory scopeFactory)\n{\n    // Create a scope and resolve DbContext when needed\n}\n```\n\nDo not register `MyCache` as singleton while constructor-injecting `DbContext`\u2014that captures the scoped context for the application's lifetime, and it is not thread-safe."
+    }
+  ]
+}

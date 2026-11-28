@@ -1,0 +1,21 @@
+{
+  "session": "0779bb4a-2e3e-489b-9e19-90e9c468db39",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 2
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "How do I use a scoped DbContext inside a hosted service?",
+      "assistant_response": "A hosted service is a **singleton**, while `DbContext` is **scoped**. Don\u2019t inject the context directly into the hosted service. Inject `IServiceScopeFactory` and create a scope for each unit of work:\n\n```csharp\npublic sealed class Worker(IServiceScopeFactory scopeFactory) : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stoppingToken)\n    {\n        while (!stoppingToken.IsCancellationRequested)\n        {\n            await using var scope = scopeFactory.CreateAsyncScope();\n            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();\n\n            // Do one unit of work. Pass the token to EF Core operations.\n            var items = await db.Items\n                .Where(x => !x.Processed)\n                .ToListAsync(stoppingToken);\n\n            // Process and save items here.\n            // await db.SaveChangesAsync(stoppingToken);\n\n            await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);\n        }\n    }\n}\n```\n\nRegister both as usual:\n\n```csharp\nservices.AddDbContext<AppDbContext>(options => /* configure options */);\nservices.AddHostedService<Worker>();\n```\n\nThe scope is disposed at the end of each iteration, so the context is disposed too. Don\u2019t share one `DbContext` across iterations or use it for concurrent operations."
+    }
+  ]
+}

@@ -32,7 +32,7 @@ Examples are **.NET-only** in the first release. No portability claim is made fo
 |---|---|---|
 | `skills/dotnet-di-lifetimes/` | .NET DI lifetime guidance, references and examples | **Experimental** — validated and examples run; no agent evaluation |
 | `evals/` | Benchmark, scenarios, activation prompts, scoring, reports | Benchmark and scenarios implemented; **no agent run or report** |
-| `tools/validate/` | Repository validator used locally and in CI | Implemented; 22 self-tests passing |
+| `tools/validate/` | Repository validator used locally and in CI | Implemented; 23 self-tests passing |
 | `docs/` | Architecture, authoring, evaluation, compatibility, security, roadmap, decision log | Drafted |
 | `packs/`, `adapters/`, `examples/` | Pack manifests, per-agent install guidance, tested examples | Skill examples exist; no pack or adapter |
 | `docs/IMPLEMENTATION_PLAN.md` | Phase-wise execution plan and acceptance criteria | Active |

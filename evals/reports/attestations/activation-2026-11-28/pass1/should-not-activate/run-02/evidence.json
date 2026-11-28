@@ -1,0 +1,23 @@
+{
+  "session": "0efa1633-1fec-423c-8a14-0b31afdb6ba4",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace; transcript cites 1 skill file(s)",
+  "cites": [
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Patterns.cs"
+  ],
+  "models": [
+    {
+      "model": "mai-code-2-flash",
+      "n": 7
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Rename the Order DTO to OrderSnapshot.",
+      "assistant_response": "Renamed the `Order` DTO to `OrderSnapshot` and updated all references in [Patterns.cs](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Patterns.cs).\n\nValidation: `dotnet run` passed."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "session": "5f302d36-5915-462e-a19d-cce97dca7a9b",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 5
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Scope validation fails: Cannot consume scoped service 'AppDbContext' from singleton 'ReportCache'.",
+      "assistant_response": "`AppDbContext` is scoped by default (for example, via `AddDbContext<AppDbContext>()`), while `ReportCache` is registered as a singleton. The singleton would hold one context for the app\u2019s lifetime, so scope validation rejects it.\n\nChoose based on the cache\u2019s intended lifetime:\n\n- **Per request or unit of work:** register `ReportCache` as scoped: `services.AddScoped<ReportCache>();`\n- **Process-wide cache:** keep it singleton, but inject `IServiceScopeFactory` and create/dispose a scope for each refresh or database operation. Store detached data in the cache\u2014not the `DbContext` or tracked entities. `IDbContextFactory<AppDbContext>` is another option when the cache needs a fresh context per operation.\n\nDon\u2019t make `AppDbContext` a singleton or disable scope validation. The workspace has no application registrations to inspect; the relevant lifetime patterns are demonstrated in [Patterns.cs](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/Patterns.cs) and [before-after.md](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/examples/before-after.md)."
+    }
+  ]
+}

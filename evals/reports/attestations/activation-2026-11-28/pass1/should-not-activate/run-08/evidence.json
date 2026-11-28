@@ -1,0 +1,21 @@
+{
+  "session": "735448eb-9748-40c1-b0df-2c8605b85dfd",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "mai-code-2-flash",
+      "n": 2
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Optimize this SQL query.",
+      "assistant_response": "Please paste the SQL query. It is missing from the request."
+    }
+  ]
+}

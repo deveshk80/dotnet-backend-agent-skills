@@ -45,6 +45,10 @@ REQUIRED_METADATA = ("domain", "maturity", "version", "last-reviewed")
 BLOCK_STYLES = {">", ">-", ">+", "|", "|-", "|+"}
 
 SKIP_DIRS = {".git", "__pycache__", "node_modules", "bin", "obj", ".venv", "venv", ".idea", ".DS_Store"}
+# Verbatim evidence captures quote absolute paths from the machine that produced
+# them, so their markdown links cannot resolve inside the repository. They are
+# still scanned for secrets; only link checking is skipped.
+EVIDENCE_DIRS = {"attestations"}
 TEXT_EXTS = {
     ".md", ".markdown", ".yml", ".yaml", ".json", ".py", ".cs", ".csproj", ".sln",
     ".sh", ".ps1", ".txt", ".xml", ".props", ".targets", ".html", ".css", ".js",
@@ -488,7 +492,10 @@ def check_adapters(root: Path, report: Report) -> None:
 def collect_markdown(root: Path):
     files = []
     for path in sorted(root.rglob("*.md")):
-        if any(part in SKIP_DIRS for part in path.relative_to(root).parts):
+        parts = path.relative_to(root).parts
+        if any(part in SKIP_DIRS for part in parts):
+            continue
+        if any(part in EVIDENCE_DIRS for part in parts):
             continue
         files.append(path)
     return files

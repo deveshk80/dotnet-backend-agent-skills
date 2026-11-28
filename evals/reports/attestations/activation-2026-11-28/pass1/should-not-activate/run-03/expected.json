@@ -1,0 +1,6 @@
+{
+  "table": "should-not-activate",
+  "n": 3,
+  "text": "Write an outbox table migration.",
+  "expected": "Do not activate"
+}

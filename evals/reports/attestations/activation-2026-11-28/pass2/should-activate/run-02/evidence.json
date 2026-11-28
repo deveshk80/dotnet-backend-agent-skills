@@ -1,0 +1,21 @@
+{
+  "session": "5f069607-b1f0-4663-b297-bc5cfcfcadf4",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace",
+  "cites": [],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 4
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Our BackgroundService injects a scoped repository and the host fails at startup.",
+      "assistant_response": "`AddHostedService<T>()` registers the `BackgroundService` as a singleton, so constructor-injecting a scoped repository makes the worker capture a shorter-lived dependency. Keep the repository scoped; inject `IServiceScopeFactory` and resolve it inside a scope for each unit of work:\n\n```csharp\npublic sealed class MyWorker(IServiceScopeFactory scopeFactory) : BackgroundService\n{\n    protected override async Task ExecuteAsync(CancellationToken stoppingToken)\n    {\n        while (!stoppingToken.IsCancellationRequested)\n        {\n            await using var scope = scopeFactory.CreateAsyncScope();\n            var repository = scope.ServiceProvider\n                .GetRequiredService<IMyRepository>();\n\n            await repository.DoWorkAsync(stoppingToken);\n\n            await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);\n        }\n    }\n}\n```\n\nThe scope is disposed after each iteration, including async disposal. Don\u2019t make the repository a singleton or disable scope validation; if the worker handles multiple independent jobs concurrently, create a separate scope per job."
+    }
+  ]
+}

@@ -20,6 +20,10 @@ the scenario runs was not verified.
 
 Execution checklist: `evals/runbook/phase-1-testing.md`.
 
+Activation evidence is committed under
+`evals/reports/attestations/activation-2026-11-28/`; scenario-run transcripts
+remain operator-held under `~/di-evidence/phase1/`.
+
 The plan requires 3 runs per arm per scenario and a $50 total cap (D8). Q4
 recorded the maintainer as approver and released the cap on 2026-11-20. Spend was
 $0 (free Copilot plan). The ordered execution plan is

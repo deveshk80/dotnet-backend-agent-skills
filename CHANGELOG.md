@@ -6,6 +6,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
+- Activation evidence for `dotnet-di-lifetimes` committed under `evals/reports/attestations/activation-2026-11-28/`: 38 run folders (24 prompts, 2 passes, retries), the discovery precondition, the fixture-mutation incident with diffs, the environment record and the capture script.
 - Phase-wise implementation plan (`docs/IMPLEMENTATION_PLAN.md`).
 - Decision log with open decisions, adopted assumptions, consequences and research notes (`docs/decision-log.md`).
 - Repository skeleton: `skills/`, `packs/`, `evals/`, `examples/`, `adapters/`, `tools/validate/`, `docs/`, `.github/`.

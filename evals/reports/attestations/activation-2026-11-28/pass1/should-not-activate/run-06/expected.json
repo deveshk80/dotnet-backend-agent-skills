@@ -1,0 +1,6 @@
+{
+  "table": "should-not-activate",
+  "n": 6,
+  "text": "Choose between Autofac and the built-in DI container.",
+  "expected": "Do not activate"
+}

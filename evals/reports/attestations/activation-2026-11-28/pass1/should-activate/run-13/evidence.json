@@ -1,0 +1,23 @@
+{
+  "session": "23a783fe-cd64-45d7-814b-1839e5a565f0",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace; transcript cites 1 skill file(s)",
+  "cites": [
+    ".github/skills/dotnet-di-lifetimes/examples/DotnetDiLifetimes.Examples.csproj`"
+  ],
+  "models": [
+    {
+      "model": "mai-code-2-flash",
+      "n": 12
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Fix this .NET dependency-injection lifetime bug in our worker service.",
+      "assistant_response": "No worker-service source is present in the workspace. The only .NET project is the DI lifetime example, and it already passes:\n\n- `dotnet run --project .github/skills/dotnet-di-lifetimes/examples/DotnetDiLifetimes.Examples.csproj`\n- Result: `All dependency-injection lifetime examples passed.`\n\nNo files were changed. Please provide the worker-service project or source path."
+    }
+  ]
+}

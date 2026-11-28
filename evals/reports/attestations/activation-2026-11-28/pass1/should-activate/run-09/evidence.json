@@ -1,0 +1,23 @@
+{
+  "session": "9fe9fd21-1943-4e28-bd46-b7ab173dbb9f",
+  "observed": "unknown",
+  "evidence": "no dynamic_context_items row for the skill; store has no tool-call trace; transcript cites 1 skill file(s)",
+  "cites": [
+    "/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/references/testing-lifetimes.md"
+  ],
+  "models": [
+    {
+      "model": "gpt-6-luna",
+      "n": 5
+    }
+  ],
+  "dyn_before": [],
+  "dyn_after": [],
+  "turns": [
+    {
+      "turn_index": 0,
+      "user_message": "Add a test that catches a singleton capturing a scoped service.",
+      "assistant_response": "I can\u2019t modify files in this read-only agent. Also, this workspace contains only the DI skill examples\u2014no application or test project to add a regression test to.\n\nThe test should build the **production registrations** with `ValidateScopes` and `ValidateOnBuild` enabled. Then it fails if a singleton captures a scoped service:\n\n```csharp\n[Fact]\npublic void Registrations_have_no_captive_dependencies()\n{\n    var services = new ServiceCollection();\n    services.AddApplicationServices(); // Use the real registration extension.\n\n    using var provider = services.BuildServiceProvider(new ServiceProviderOptions\n    {\n        ValidateScopes = true,\n        ValidateOnBuild = true,\n    });\n}\n```\n\nThe [testing-lifetimes guidance](/private/tmp/p1-activation/.github/skills/dotnet-di-lifetimes/references/testing-lifetimes.md) covers this pattern. Switch to a coding agent with the application/test project available to have the test added."
+    }
+  ]
+}

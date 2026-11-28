@@ -1,0 +1,6 @@
+{
+  "table": "should-not-activate",
+  "n": 4,
+  "text": "Configure OpenTelemetry tracing for our API.",
+  "expected": "Do not activate"
+}

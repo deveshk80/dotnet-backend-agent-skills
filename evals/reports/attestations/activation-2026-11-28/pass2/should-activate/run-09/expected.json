@@ -1,0 +1,6 @@
+{
+  "table": "should-activate",
+  "n": 9,
+  "text": "Who should dispose a service that the DI container created?",
+  "expected": "Activate"
+}

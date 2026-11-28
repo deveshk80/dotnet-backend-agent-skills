@@ -1,0 +1,6 @@
+{
+  "table": "should-activate",
+  "n": 11,
+  "text": "Fix this .NET dependency-injection lifetime bug in our worker service.",
+  "expected": "Activate"
+}
