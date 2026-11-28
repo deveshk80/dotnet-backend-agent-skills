@@ -24,8 +24,11 @@ secondary spot checks with the model labelled "not controlled".
    - `--output-format stream-json --verbose`: every tool call is logged
    - `--setting-sources project --strict-mcp-config`: no user settings or MCP servers
    - `--no-session-persistence`: runs don't clutter your resume list
-   - `--permission-mode dontAsk` with an allow-list (read/edit tools, `dotnet`,
-     read-only shell); web tools denied
+   - `--permission-mode dontAsk` with an allow-list: workspace-scoped file tools,
+     `dotnet` build/test/run/restore and read-only git. Shell readers (`cat`,
+     `find`, `grep`, `ls`), web tools and subagents are denied
+   - credential-like environment variables removed; evidence scrubbed of
+     secrets (see `docs/security.md` → "Evaluation harness")
    - `--disable-slash-commands` for the `none` and `generic` arms, so no skill
      of any kind is available
 5. Re-runs the scenario's deterministic checks itself, against the **original**
@@ -121,6 +124,9 @@ session before starting a batch.
 
 ## Known limitations
 
+- **The agent's code runs on your machine.** MSBuild can execute commands, so
+  prefer a VM, container or separate macOS user with no access to your keys or
+  other repositories (`docs/security.md` → "Evaluation harness").
 - Built-in Claude Code skills (for example `code-review`, `simplify`) are present
   in the `full` arm because `--disable-slash-commands` would also remove the
   skill under test. `result.json` records the full list.

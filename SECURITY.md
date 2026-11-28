@@ -1,6 +1,6 @@
 # Security Policy
 
-> This repository contains Markdown guidance and repository tooling. No skill has been published yet, and no supported release exists. This policy applies to the repository contents and will be revised before the first public release.
+> This repository contains Markdown guidance and repository tooling. One experimental skill exists; no supported release exists yet. This policy applies to the repository contents and will be revised before the first public release.
 
 ## Reporting a vulnerability
 

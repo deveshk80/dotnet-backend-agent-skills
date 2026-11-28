@@ -34,6 +34,8 @@
 - [ ] Security and compatibility impact documented.
 - [ ] No secrets, credentials or real production data.
 - [ ] No executable scripts inside a skill.
+- [ ] Skills: the reliability domain checklist in `docs/security.md` is addressed; destructive operations require approval.
+- [ ] Validator content warnings (HTML comments, encoded blobs, external links) were reviewed and are justified.
 - [ ] `CHANGELOG.md` updated for user-visible changes.
 - [ ] No open decision (license, ownership, distribution) was resolved implicitly.
 

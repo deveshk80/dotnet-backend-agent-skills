@@ -2,7 +2,7 @@
 
 **Project:** `dotnet-reliability-skills` (public name, D11; formerly the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 20 (D3 decided: DCO)
+**Opened:** 2026-11-11 · **Revision:** 21 (security review of the plan)
 **Decision owner:** Maintainer (identity not recorded — see D5)
 **Last updated:** 2026-11-22
 
@@ -356,3 +356,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-28 | 18 | Roadmap rewritten around adoption (Phases A–D in `roadmap.md`): install paths, guardrails snippets, README for users, user-reported failures driving skill choice; `IMPLEMENTATION_PLAN.md` sequencing marked superseded; stale status text fixed; D3, D9, D10, D11 and Q2 listed as the decisions needed for Phase A; usage limits added to the headless runner | Agent |
 | 2026-11-28 | 19 | D11 decided: public name `dotnet-reliability-skills` (0 GitHub repositories with that name); D1 superseded, C6 closed; README, LICENSE, validator and plan titles renamed; landscape of existing .NET skill collections recorded and roadmap repositioned on the reliability gap | Agent, D11 decided by maintainer |
 | 2026-11-28 | 20 | D3 decided: DCO 1.1 (no CLA); CONTRIBUTING section, PR checkbox and CI sign-off check (`tools/ci/check_dco.sh`, pre-adoption commits exempt); C4 closed | Agent, D3 decided by maintainer |
+| 2026-11-28 | 21 | Security review of the plan: validator gains skill-content checks (hidden/bidi/tag characters and pipe-to-shell are errors; HTML comments, encoded blobs and non-allowlisted links warn); runner allow-list drops shell readers and `find`, strips credential-like env vars and redacts secrets from evidence; `security.md` adds the reliability domain checklist and rules for guardrails snippets, distribution and the evaluation harness; roadmap adds security gates S1–S7 before v0.1.0 and a security scenario per new skill | Agent |

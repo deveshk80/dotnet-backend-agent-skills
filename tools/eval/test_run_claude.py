@@ -129,6 +129,40 @@ class MiscTests(unittest.TestCase):
             del os.environ["CLAUDE_CODE_ENTRYPOINT"], os.environ["CLAUDECODE"]
 
 
+class SecurityTests(unittest.TestCase):
+    def test_no_shell_readers_or_find_allowed(self):
+        joined = " ".join(rc.ALLOWED_TOOLS)
+        for risky in ("Bash(cat", "Bash(head", "Bash(tail", "Bash(find", "Bash(grep", "Bash(ls", "Bash(dotnet *)"):
+            self.assertNotIn(risky, joined)
+        self.assertIn("Read", rc.ALLOWED_TOOLS)
+        self.assertIn("WebFetch", rc.DISALLOWED_TOOLS)
+
+    def test_secret_env_vars_are_not_passed(self):
+        import os
+        os.environ["MY_DB_PASSWORD"] = "x"
+        os.environ["GH_TOKEN"] = "y"
+        os.environ["ANTHROPIC_API_KEY"] = "keep"
+        try:
+            env = rc.claude_env()
+            self.assertNotIn("MY_DB_PASSWORD", env)
+            self.assertNotIn("GH_TOKEN", env)
+            self.assertEqual(env.get("ANTHROPIC_API_KEY"), "keep")
+            self.assertIn("PATH", env)
+        finally:
+            for k in ("MY_DB_PASSWORD", "GH_TOKEN", "ANTHROPIC_API_KEY"):
+                del os.environ[k]
+
+    def test_evidence_redacts_secrets_and_home(self):
+        token = "ghp_" + "a" * 36
+        rc.REDACTIONS["count"] = 0
+        out = rc._redact(f"token {token} at {Path.home()}/x and password=<placeholder>")
+        self.assertNotIn(token, out)
+        self.assertIn("[REDACTED:GitHub token]", out)
+        self.assertNotIn(str(Path.home()), out)
+        self.assertIn("password=<placeholder>", out)
+        self.assertEqual(rc.REDACTIONS["count"], 1)
+
+
 class UsageGuardTests(unittest.TestCase):
     def _result(self, cost=0.1, is_error=False, limit=False):
         return {"agent": {"result": {"total_cost_usd": cost, "is_error": is_error}}, "limit_hit": limit}

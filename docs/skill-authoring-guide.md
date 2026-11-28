@@ -105,7 +105,8 @@ Every skill instructs the agent to:
 - Prefer decision criteria over absolutes. If you write "always" or "never", justify it.
 - Name the alternatives you rejected and why. Include "do nothing" and "simplest option" where relevant.
 - State failure modes: what breaks at 3 a.m., and what the operator sees.
-- Cover security and operations when relevant: sensitive payloads, log redaction, least privilege, timeouts, cancellation, shutdown.
+- Cover security and operations when relevant: sensitive payloads, log redaction, least privilege, timeouts, cancellation, shutdown. Reliability skills must address every row of the domain checklist in `docs/security.md`.
+- Never instruct the agent to run destructive or production-affecting operations (DLQ purge, replay, migrations, backfills) without explaining the effect and asking for approval.
 - Keep examples honest: they must compile or run if you claim they do, and `tested-against` must match reality.
 - Cite authoritative sources; do not copy long documentation passages.
 - Separate what the agent must verify from what it may recommend.
@@ -153,7 +154,8 @@ Each scenario includes a problem statement, reproducible setup, defect descripti
 - [ ] Alternatives and trade-offs included.
 - [ ] Examples consistent and tested where practical.
 - [ ] Validation guidance actionable.
-- [ ] Security and operational concerns covered where relevant.
+- [ ] Security and operational concerns covered where relevant; the reliability domain checklist in `docs/security.md` is addressed.
+- [ ] No hidden content: validator content checks pass, and every flagged comment, blob or external link is justified.
 - [ ] References authoritative.
 - [ ] Benchmark scenarios and activation tests exist.
 - [ ] No enforcement promised that the skill cannot provide.
