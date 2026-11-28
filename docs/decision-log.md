@@ -2,7 +2,7 @@
 
 **Project:** Engineering Agent Skills (internal working name — D1)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 10 (partial baseline attestation recorded; full testing deferred)
+**Opened:** 2026-11-11 · **Revision:** 16 (D2 decided: MIT; Phase 1 report published)
 **Decision owner:** Maintainer (identity not recorded — see D5)
 **Last updated:** 2026-11-22
 
@@ -37,7 +37,7 @@
 | ID | Item | Status | Needed by |
 |---|---|---|---|
 | D1 | Project / repository name (internal) | **DECIDED** | Phase 0 |
-| D2 | License model | OPEN (maintainer deferred) | Phase 0 |
+| D2 | License model | **DECIDED** (MIT) | Phase 0 |
 | D3 | Contributor terms | **DECIDED** (draft both; selection deferred) | Phase 0 |
 | D4 | Agent Skills spec revision + limits | PROPOSED | Phase 0 |
 | D5 | Maintainers and reviewers | OPEN | Phase 0 (non-blocking) |
@@ -142,9 +142,10 @@
 
 ## 3. Open Decisions
 
-### D2 — License model — OPEN (explicitly deferred by maintainer)
+### D2 — License model — DECIDED (MIT)
 
-- **Status:** OPEN. The maintainer chose to keep this open at kickoff (2026-11-11).
+- **Decision (2026-11-28, maintainer):** single MIT license for the whole repository — skill text, examples, benchmark and tooling. `LICENSE` added at the root with the holder "Engineering Agent Skills contributors" (no individual named, consistent with D5). Supersedes the safe default below; C5 is closed.
+- **Status history:** OPEN from kickoff (2026-11-11) until 2026-11-28.
 - **Needed by:** Phase 0 for `LICENSE`; before any public release regardless.
 - **Why it matters:** governs use of skill text, examples and tooling; determines whether `license:` appears in frontmatter; affects contribution terms.
 - **Options:** (a) single license (e.g. Apache-2.0); (b) split: permissive for code/tooling + Creative Commons for prose/skills; (c) another combination.
@@ -219,7 +220,7 @@
 | C2 | Local-only delivery | Validator must run locally with a documented command; CI configuration is authored but unverified until the maintainer pushes | OPEN |
 | C3 | .NET 10 LTS only | `tested-against` records real .NET 10 patch versions; .NET 8/9 must not appear; .NET 11 is STS and not targeted | IN FORCE |
 | C4 | DCO+CLA both drafted, neither selected | `CONTRIBUTING.md` carries a marked `TODO(D3)`; no sign-off requirement enforced in CI yet | IN FORCE |
-| C5 | License still open | No `LICENSE`, no license headers/frontmatter, no badge; avoid language that invites reuse | IN FORCE |
+| C5 | License still open | **Closed 2026-11-28:** MIT `LICENSE` added (D2) | CLOSED 2026-11-28 |
 | C6 | Public name still open | No tags, releases, badges or announcements using the working name | IN FORCE |
 | C7 | Phase 1 benchmark exists but no agent run exists | **Closed 2026-11-28:** 45 scenario runs and 24 activation prompts recorded on VS Code Copilot Chat, report published. No effectiveness claim: three runs per arm is a variance check and activation during the scenario runs is unverified. | CLOSED 2026-11-28 |
 | C8 | The skill (1.3) was authored before the no-skill baseline (1.2), which the plan intended to run first | **Closed 2026-11-28:** the no-skill arm was run and the report states that the original ordering was not followed. The skill was written from public .NET guidance, not from baseline observations. | CLOSED 2026-11-28 |
@@ -332,3 +333,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-26 | 13 | Activation set executed (24 prompts, manual, pass 1): should-activate 7/12, should-not 10/10 scorable with 2 invalid; no activation telemetry exists in the client, so citation-based grading is used and labelled proxy | Agent, runs by maintainer |
 | 2026-11-28 | 14 | Activation pass 2 trialled a longer `description` (skill 0.1.1); result 3/11 with no target prompt moving and four regressions, so the description was reverted; D10 records that only the 12 should-activate prompts were re-run | Agent, runs by maintainer |
 | 2026-11-28 | 15 | First Phase 1 report published (`evals/reports/dotnet-di-lifetimes-2026-11-28.md`); C7 and C8 closed; plan tasks 1.2, 1.4, 1.5 and 1.6 marked DONE; C1 remains open | Agent |
+| 2026-11-28 | 16 | D2 decided: MIT `LICENSE` added; README updated; CI gained a .NET job (examples build/run, benchmark fails exactly its seeded tests, reference fix passes); stale "not executed" status text corrected after the Phase 1 report | Agent, D2 decided by maintainer |

@@ -32,5 +32,19 @@ jobs:
       - name: Run validator self-tests
         run: python3 -m unittest discover -s tools/validate -p "test_*.py"
 
+  dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build examples and check benchmark behavior
+        run: bash tools/ci/check_dotnet.sh
+
   # Additional CI to add before launch (tracked in IMPLEMENTATION_PLAN.md):
   # dependency update automation, static analysis, OpenSSF Scorecard.

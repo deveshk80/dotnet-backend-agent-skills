@@ -89,7 +89,7 @@ Legend: ✅ implemented and verified locally · 🟡 drafted / partially verifie
 | Skill examples | `skills/dotnet-di-lifetimes/examples/` | ✅ | `dotnet run` on SDK 10.0.404 prints the pass line |
 | Packs | `packs/` | ⬜ | Schema documented; no pack exists |
 | Adapters | `adapters/` | ⬜ | Rules only; no tested agent path |
-| LICENSE | `LICENSE` | ⬜ | Blocked by D2 |
+| LICENSE | `LICENSE` | ✅ | MIT (D2 decided 2026-11-28) |
 
 **Verification commands actually run (last run 2026-11-12):**
 
@@ -204,7 +204,7 @@ Create only what is needed. Target shape:
 ```text
 engineering-agent-skills/        # working name (D1)
 ├── README.md                    # ✅ implemented (pre-release, honest status)
-├── LICENSE                      # ⬜ pending D2
+├── LICENSE                      # ✅ MIT (D2)
 ├── CONTRIBUTING.md              # ✅ drafted; DCO + CLA both documented (D3)
 ├── CODE_OF_CONDUCT.md           # ✅ original text; enforcement contact pending D5
 ├── SECURITY.md                  # ✅ reporting process; contact pending D5

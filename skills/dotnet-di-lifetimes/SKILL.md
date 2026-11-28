@@ -322,14 +322,17 @@ Read only what the task needs:
   `Microsoft.Extensions.DependencyInjection` container. The examples and
   benchmark were built with SDK **10.0.404** on 2026-11-12.
 - .NET 8 and .NET 9 are out of support according to Microsoft's support policy
-  and are not covered by examples.
+  and are not covered by examples. The lifetime, scope and disposal rules in
+  this skill are unchanged in those versions, so the guidance still applies to
+  codebases that have not upgraded; version-specific claims do not.
 - Third-party containers may have different validation, child-container and
   disposal behavior. Do not apply this guidance to them without checking their
   documentation.
 - Behavior of `WebApplicationBuilder`, `Host.CreateDefaultBuilder` and
   environment-specific validation was checked against Microsoft Learn on
   2026-11-12; re-check before relying on it for another version.
-- No agent evaluation has been completed for this skill. It is `experimental`.
+- One evaluation on one agent (2026-11-28) found no measurable correctness
+  improvement over a no-skill baseline. The skill is `experimental`.
 
 Sources: see
 [`references/dotnet-version-notes.md`](references/dotnet-version-notes.md).

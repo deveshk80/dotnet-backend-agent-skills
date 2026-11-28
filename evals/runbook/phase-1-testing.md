@@ -1,6 +1,6 @@
 # Phase 1 testing — exact steps to pass
 
-**Status:** prepared 2026-11-22. **Not executed.** The baseline is deferred to
+**Status:** prepared 2026-11-22. **Executed 2026-11-22 to 2026-11-28**; results in `../reports/dotnet-di-lifetimes-2026-11-28.md`. Original preparation note: The baseline is deferred to
 later maintainer testing (R5). This document is the checklist for closing Phase 1.
 
 **Scope:** tasks 1.2 (baseline), 1.4 (activation), 1.5 (three-arm runs) and 1.6

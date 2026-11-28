@@ -1,6 +1,6 @@
 # Manual runbook: `dotnet-di-lifetimes`
 
-**Status:** prepared 2026-11-20. **Not executed.** Q4 recorded the maintainer as
+**Status:** prepared 2026-11-20. **Executed 2026-11-22 to 2026-11-28** under `phase-1-testing.md`; results in `../reports/dotnet-di-lifetimes-2026-11-28.md`. Original preparation note: Q4 recorded the maintainer as
 approver and released the `$50` cap on 2026-11-20, so runs are authorized. Manual
 only (Q1); no headless harness.
 

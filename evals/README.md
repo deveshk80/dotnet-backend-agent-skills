@@ -6,8 +6,10 @@ This directory holds the evidence for every effectiveness claim the project make
 
 Phase 1 (`dotnet-di-lifetimes`) has a benchmark, five scenarios, activation
 prompts and scoring rules. The benchmark's seeded defects and the reference fix
-were verified locally on .NET SDK 10.0.404. **No baseline, three-arm run,
-activation result or evaluation report exists.** No effectiveness claim is made.
+were verified locally on .NET SDK 10.0.404. The first evaluation report,
+[`reports/dotnet-di-lifetimes-2026-11-28.md`](reports/dotnet-di-lifetimes-2026-11-28.md),
+covers 45 scenario runs and 24 activation prompts on one agent. It found no
+measurable correctness lift. No effectiveness claim is made.
 
 See `benchmark/VERIFICATION.md` for what was actually executed.
 
@@ -41,7 +43,7 @@ See `benchmark/VERIFICATION.md` for what was actually executed.
 
 ## What exists today
 
-No evaluation report exists. The benchmark, scenarios, activation prompts and
-scoring rules do; see the status section above and `benchmark/VERIFICATION.md`.
+One report exists (see the status section above). The benchmark, scenarios,
+activation prompts and scoring rules are described in `benchmark/VERIFICATION.md`.
 The methodology is documented in `docs/evaluation-methodology.md`; reports must
 follow `TEMPLATE.md`.
