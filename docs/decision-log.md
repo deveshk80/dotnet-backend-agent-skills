@@ -2,7 +2,7 @@
 
 **Project:** `dotnet-reliability-skills` (public name, D11; formerly the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 22 (D12 visibility; maintainer recorded)
+**Opened:** 2026-11-11 · **Revision:** 23 (repository renamed)
 **Decision owner:** Maintainer (identity not recorded — see D5)
 **Last updated:** 2026-11-22
 
@@ -212,7 +212,7 @@
 - **Decision (2026-11-28, maintainer):** public name **`dotnet-reliability-skills`**. Repository, README title and LICENSE holder use it. D1's restrictions on the working name are lifted; C6 is closed.
 - **Availability check (2026-11-28):** GitHub repository search for `dotnet-reliability-skills` returned 0 repositories. A NuGet search returned no package with that id. No trademark search was done; the name uses ".NET" descriptively as many community repositories do, and the README must not imply Microsoft endorsement.
 - **Landscape found during the check:** `dotnet/skills` (official, ~6.4k stars, 116 skills: build, MSBuild, testing, migration, performance, MAUI, EF Core query optimisation); `Aaronontheweb/dotnet-skills` (~1.3k stars, 39 skills, including `microsoft-extensions-dependency-injection`, which overlaps `dotnet-di-lifetimes`); `managedcode/dotnet-skills` (~500 stars, 321 skills, aggregating others). None covers message-consumer reliability, outbox/inbox, idempotency, retry/resilience policy or a production-readiness review. The name was chosen to occupy that gap and to avoid confusion with `dotnet/skills`.
-- **Remaining actions (maintainer):** rename the GitHub repository and local folder; GitHub redirects the old URL.
+- **Done (2026-11-28):** GitHub repository renamed `engineering-agent-skills` → `dotnet-reliability-skills` (previously `SkillsAI`); GitHub redirects both old URLs. Local folder rename is optional and left to the maintainer.
 
 **Original entry:**
 
@@ -371,3 +371,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-28 | 20 | D3 decided: DCO 1.1 (no CLA); CONTRIBUTING section, PR checkbox and CI sign-off check (`tools/ci/check_dco.sh`, pre-adoption commits exempt); C4 closed | Agent, D3 decided by maintainer |
 | 2026-11-28 | 21 | Security review of the plan: validator gains skill-content checks (hidden/bidi/tag characters and pipe-to-shell are errors; HTML comments, encoded blobs and non-allowlisted links warn); runner allow-list drops shell readers and `find`, strips credential-like env vars and redacts secrets from evidence; `security.md` adds the reliability domain checklist and rules for guardrails snippets, distribution and the evaluation harness; roadmap adds security gates S1–S7 before v0.1.0 and a security scenario per new skill | Agent |
 | 2026-11-28 | 22 | D12 decided (private until v0.1.0, then public with S1–S3; noreply commit email, history not rewritten); D5 partial (maintainer `@deveshk80` in CODEOWNERS); Dependabot automated security fixes enabled and `dependabot.yml` added for Actions; SECURITY.md interim contact process; history scan clean | Agent, D12 decided by maintainer |
+| 2026-11-28 | 23 | GitHub repository renamed to `deveshk80/dotnet-reliability-skills` (D11 completed); local remote updated | Agent, rename requested by maintainer |

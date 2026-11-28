@@ -66,7 +66,7 @@ skills. A real user and real feedback are worth more than skill number two.
 
 | # | Task | Done when |
 |---|---|---|
-| A1 | **Public name** (D11): ~~pick a searchable name~~ **decided: `dotnet-reliability-skills`**. Remaining: rename the GitHub repository and local folder | Repository renamed (maintainer action) |
+| A1 | **Public name** (D11): `dotnet-reliability-skills` | ✅ GitHub repository renamed 2026-11-28 (`deveshk80/dotnet-reliability-skills`; old URLs redirect). Local folder rename optional |
 | A2 | **Claude Code plugin marketplace**: `.claude-plugin/marketplace.json` + plugin manifest pointing at `skills/` | `/plugin marketplace add <owner>/<repo>` then `/plugin install` works in a clean Claude Code; tested and dated |
 | A3 | **Copy-install guides** in `adapters/` for Copilot (`.github/skills/`), Codex (`.agents/skills/`) and Cursor | Each guide gives the exact target path, how to remove it, and its test status (tested / free-tier spot check / untested) |
 | A4 | **Guardrails snippet** per skill: `skills/<name>/guardrails.md`, 5–10 always-on rules for `AGENTS.md`, `CLAUDE.md` or `copilot-instructions.md` | Covers the rules that matter most when the skill doesn't activate (e.g. "never disable `ValidateScopes` to fix a lifetime error"); README explains when to use it |
