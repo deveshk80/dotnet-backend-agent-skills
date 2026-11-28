@@ -14,7 +14,10 @@ sequencing, this page wins.
 - **One experimental skill**, `dotnet-di-lifetimes`. The guidance is solid, but
   the Phase 1 report (`evals/reports/dotnet-di-lifetimes-2026-11-28.md`) found
   no measurable correctness gain: current models already handle DI lifetimes
-  well. Activation was 58%.
+  well. Activation was 58%. The Claude Code Haiku matrix
+  (`evals/reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md`) repeats
+  that on a second agent with a pinned model; its one difference (held-out
+  scope per iteration, skill 2/3 vs 0/6) is confounded by the scenario (B4).
 - **Strong evaluation machinery**: benchmark, scenarios, scoring, a validator,
   and a headless Claude Code runner with usage limits (`tools/eval/run_claude.py`).
 - **Nobody outside can use it yet**: there is no install path, no public name, no

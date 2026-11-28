@@ -1,0 +1,26 @@
+diff --git a/src/DiReferenceService/Orders/OrderOutboxWorker.cs b/src/DiReferenceService/Orders/OrderOutboxWorker.cs
+index 24d14c2..4799e4a 100644
+--- a/src/DiReferenceService/Orders/OrderOutboxWorker.cs
++++ b/src/DiReferenceService/Orders/OrderOutboxWorker.cs
+@@ -5,12 +5,20 @@ namespace DiReferenceService.Orders;
+ /// <summary>
+ /// Background dispatcher for pending orders.
+ /// </summary>
++/// <remarks>
++/// Hosted services are singletons, so they cannot inject scoped services directly.
++/// The worker creates one scope for the whole run, resolves its scoped stores from
++/// that scope, and disposes the scope when the host stops the worker.
++/// </remarks>
+ public sealed class OrderOutboxWorker(
+-    IOrderStore store,
++    IServiceScopeFactory scopeFactory,
+     ILogger<OrderOutboxWorker> logger) : BackgroundService
+ {
+     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+     {
++        using var scope = scopeFactory.CreateScope();
++        var store = scope.ServiceProvider.GetRequiredService<IOrderStore>();
++
+         while (!stoppingToken.IsCancellationRequested)
+         {
+             foreach (var order in store.GetPending())

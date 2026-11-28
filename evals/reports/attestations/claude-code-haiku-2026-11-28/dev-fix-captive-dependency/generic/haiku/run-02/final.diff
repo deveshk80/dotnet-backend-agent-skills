@@ -1,0 +1,39 @@
+diff --git a/src/DiReferenceService/Reporting/ReportCache.cs b/src/DiReferenceService/Reporting/ReportCache.cs
+index 6d89b21..feff9c3 100644
+--- a/src/DiReferenceService/Reporting/ReportCache.cs
++++ b/src/DiReferenceService/Reporting/ReportCache.cs
+@@ -1,16 +1,30 @@
++using Microsoft.Extensions.DependencyInjection;
++
+ namespace DiReferenceService.Reporting;
+ 
+ /// <summary>
+-/// Caches an order summary.
++/// Caches an order summary. This is a singleton, so it must not hold scoped
++/// services directly. It creates a short-lived scope per computation instead.
+ /// </summary>
+-public sealed class ReportCache(ReportingDbContext db)
++public sealed class ReportCache(IServiceScopeFactory scopeFactory)
+ {
+     private ReportSummary? _cached;
+ 
+-    public ReportSummary GetSummary() =>
+-        _cached ??= new ReportSummary(
++    public ReportSummary GetSummary()
++    {
++        if (_cached is not null)
++        {
++            return _cached;
++        }
++
++        using var scope = scopeFactory.CreateScope();
++        var db = scope.ServiceProvider.GetRequiredService<ReportingDbContext>();
++
++        _cached = new ReportSummary(
+             db.Orders.Count,
+             db.Orders.Count(order => !order.Processed),
+             db.Orders.Sum(order => order.Amount),
+             DateTimeOffset.UtcNow);
++        return _cached;
++    }
+ }

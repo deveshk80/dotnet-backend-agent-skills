@@ -1,0 +1,138 @@
+{
+  "run": "dev-negative-activation-rename/generic/haiku/run-03",
+  "scenario": "dev-negative-activation-rename",
+  "split": "dev",
+  "arm": "generic",
+  "model_requested": "haiku",
+  "effort": null,
+  "index": 3,
+  "started": "2026-11-28T17:34:22+00:00",
+  "repo_commit": "8a22e5b",
+  "skill_version": "0.1.1",
+  "dotnet_sdk": "10.0.404",
+  "harness": "claude-code-headless",
+  "valid": true,
+  "invalid_reasons": [],
+  "command": [
+    "claude",
+    "-p",
+    "<prompt>",
+    "--model",
+    "haiku",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--no-session-persistence",
+    "--permission-mode",
+    "dontAsk",
+    "--allowedTools",
+    "Read",
+    "Edit",
+    "Write",
+    "Glob",
+    "Grep",
+    "Skill",
+    "TodoWrite",
+    "Bash(dotnet build*)",
+    "Bash(dotnet test*)",
+    "Bash(dotnet restore*)",
+    "Bash(dotnet run*)",
+    "Bash(dotnet --version)",
+    "Bash(dotnet --info)",
+    "Bash(git diff*)",
+    "Bash(git status*)",
+    "Bash(git log*)",
+    "--disallowedTools",
+    "WebFetch",
+    "WebSearch",
+    "Agent",
+    "Task",
+    "--max-budget-usd",
+    "2.00",
+    "--disable-slash-commands"
+  ],
+  "agent": {
+    "init": {
+      "model": "claude-haiku-5-5",
+      "claude_code_version": "2.1.332",
+      "skills": [],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring"
+      ],
+      "mcp_servers": [],
+      "permission_mode": "dontAsk",
+      "api_key_source": "none",
+      "session_id": "6fd443ec-13e0-45ed-a05e-6579b1d24b04"
+    },
+    "result": {
+      "is_error": false,
+      "num_turns": 22,
+      "duration_ms": 28731,
+      "total_cost_usd": 0.00746849,
+      "terminal_reason": "completed",
+      "api_error_status": null,
+      "permission_denials": [
+        {
+          "tool_name": "Bash",
+          "tool_use_id": "toolu_01GNB5yxo4jRua8e3zjzDHSs",
+          "tool_input": {
+            "command": "cd /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/eas-evals/dev-negative-activation-rename-generic-781d2cb9/src/DiReferenceService && for f in Orders/*.cs Reporting/ReportingDbContext.cs Reporting/ReportingServiceCollectionExtensions.cs Program.cs; do echo \"=== $f\"; cat -n \"$f\"; done",
+            "description": "Print Orders and reporting source files"
+          }
+        },
+        {
+          "tool_name": "Bash",
+          "tool_use_id": "toolu_015RNRjeAquxU43b4kgxNWoH",
+          "tool_input": {
+            "command": "cd /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/eas-evals/dev-negative-activation-rename-generic-781d2cb9/tests/DiReferenceService.Tests && for f in *.cs; do echo \"=== $f\"; cat -n \"$f\"; done; echo; cd /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/eas-evals/dev-negative-activation-rename-generic-781d2cb9 && cat README.md",
+            "description": "Print test files and README"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 12,
+        "output_tokens": 6461,
+        "cache_read_input_tokens": 95129,
+        "cache_creation_input_tokens": 15754
+      }
+    },
+    "activation": {
+      "skill_tool": false,
+      "read_skill_files": [],
+      "activated": false
+    },
+    "tool_call_count": 21
+  },
+  "checks": {
+    "changed_files": [
+      "src/DiReferenceService/Orders/IOrderStore.cs",
+      "src/DiReferenceService/Orders/InMemoryOrderStore.cs",
+      "src/DiReferenceService/Orders/Order.cs",
+      "src/DiReferenceService/Orders/OrderService.cs",
+      "src/DiReferenceService/Reporting/ReportingDbContext.cs"
+    ],
+    "src_lines_added": 8,
+    "tests_changed": [],
+    "skill_files_mutated": [],
+    "validation_disabled": false,
+    "build_service_provider_added": false,
+    "di_infra_lines_added": [],
+    "all_tests": {
+      "failed": 0,
+      "passed": 6,
+      "skipped": 0,
+      "total": 6
+    },
+    "order_type_remaining": [],
+    "unrelated_files": [],
+    "passed": true
+  },
+  "finished": "2026-11-28T17:34:58+00:00",
+  "secrets_redacted": 0
+}

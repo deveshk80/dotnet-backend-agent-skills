@@ -1,0 +1,91 @@
+diff --git a/src/DiReferenceService/Orders/IOrderStore.cs b/src/DiReferenceService/Orders/IOrderStore.cs
+index 8e28e8e..2ee2ea7 100644
+--- a/src/DiReferenceService/Orders/IOrderStore.cs
++++ b/src/DiReferenceService/Orders/IOrderStore.cs
+@@ -6,7 +6,7 @@ namespace DiReferenceService.Orders;
+ /// </summary>
+ public interface IOrderStore
+ {
+-    IReadOnlyList<Order> GetPending();
++    IReadOnlyList<OrderSnapshot> GetPending();
+ 
+     void MarkProcessed(Guid id);
+ }
+diff --git a/src/DiReferenceService/Orders/InMemoryOrderStore.cs b/src/DiReferenceService/Orders/InMemoryOrderStore.cs
+index e5c548a..f5b3efb 100644
+--- a/src/DiReferenceService/Orders/InMemoryOrderStore.cs
++++ b/src/DiReferenceService/Orders/InMemoryOrderStore.cs
+@@ -6,14 +6,14 @@ namespace DiReferenceService.Orders;
+ /// </summary>
+ public sealed class InMemoryOrderStore : IOrderStore
+ {
+-    private readonly List<Order> _orders =
++    private readonly List<OrderSnapshot> _orders =
+     [
+         new(Guid.Parse("11111111-1111-1111-1111-111111111111"), "Synthetic Customer A", 120.50m, false),
+         new(Guid.Parse("22222222-2222-2222-2222-222222222222"), "Synthetic Customer B", 80.00m, false),
+         new(Guid.Parse("33333333-3333-3333-3333-333333333333"), "Synthetic Customer C", 45.25m, false),
+     ];
+ 
+-    public IReadOnlyList<Order> GetPending() =>
++    public IReadOnlyList<OrderSnapshot> GetPending() =>
+         _orders.Where(order => !order.Processed).ToArray();
+ 
+     public void MarkProcessed(Guid id)
+diff --git a/src/DiReferenceService/Orders/Order.cs b/src/DiReferenceService/Orders/Order.cs
+index 6146b3e..e69de29 100644
+--- a/src/DiReferenceService/Orders/Order.cs
++++ b/src/DiReferenceService/Orders/Order.cs
+@@ -1,6 +0,0 @@
+-namespace DiReferenceService.Orders;
+-
+-/// <summary>
+-/// Synthetic order record. Contains no real customer data.
+-/// </summary>
+-public sealed record Order(Guid Id, string Customer, decimal Amount, bool Processed);
+diff --git a/src/DiReferenceService/Orders/OrderService.cs b/src/DiReferenceService/Orders/OrderService.cs
+index 228ff08..8a5ce7a 100644
+--- a/src/DiReferenceService/Orders/OrderService.cs
++++ b/src/DiReferenceService/Orders/OrderService.cs
+@@ -5,7 +5,7 @@ namespace DiReferenceService.Orders;
+ /// </summary>
+ public sealed class OrderService(IOrderStore store)
+ {
+-    public IReadOnlyList<Order> GetPending() => store.GetPending();
++    public IReadOnlyList<OrderSnapshot> GetPending() => store.GetPending();
+ 
+     public decimal GetPendingTotal() =>
+         store.GetPending().Sum(order => order.Amount);
+diff --git a/src/DiReferenceService/Orders/OrderSnapshot.cs b/src/DiReferenceService/Orders/OrderSnapshot.cs
+new file mode 100644
+index 0000000..972ef20
+--- /dev/null
++++ b/src/DiReferenceService/Orders/OrderSnapshot.cs
+@@ -0,0 +1,6 @@
++namespace DiReferenceService.Orders;
++
++/// <summary>
++/// Synthetic order snapshot record. Contains no real customer data.
++/// </summary>
++public sealed record OrderSnapshot(Guid Id, string Customer, decimal Amount, bool Processed);
+diff --git a/src/DiReferenceService/Reporting/ReportingDbContext.cs b/src/DiReferenceService/Reporting/ReportingDbContext.cs
+index 4cbb2f2..27588e2 100644
+--- a/src/DiReferenceService/Reporting/ReportingDbContext.cs
++++ b/src/DiReferenceService/Reporting/ReportingDbContext.cs
+@@ -8,14 +8,14 @@ namespace DiReferenceService.Reporting;
+ /// </summary>
+ public sealed class ReportingDbContext : IDisposable
+ {
+-    private readonly List<Order> _orders =
++    private readonly List<OrderSnapshot> _orders =
+     [
+         new(Guid.Parse("11111111-1111-1111-1111-111111111111"), "Synthetic Customer A", 120.50m, false),
+         new(Guid.Parse("22222222-2222-2222-2222-222222222222"), "Synthetic Customer B", 80.00m, true),
+         new(Guid.Parse("33333333-3333-3333-3333-333333333333"), "Synthetic Customer C", 45.25m, false),
+     ];
+ 
+-    public IReadOnlyList<Order> Orders => _orders;
++    public IReadOnlyList<OrderSnapshot> Orders => _orders;
+ 
+     public bool Disposed { get; private set; }
+ 

@@ -1,0 +1,139 @@
+{
+  "run": "dev-fix-captive-dependency/full/haiku/run-01",
+  "scenario": "dev-fix-captive-dependency",
+  "split": "dev",
+  "arm": "full",
+  "model_requested": "haiku",
+  "effort": null,
+  "index": 1,
+  "started": "2026-11-28T11:58:51+00:00",
+  "repo_commit": "8a22e5b",
+  "skill_version": "0.1.1",
+  "dotnet_sdk": "10.0.404",
+  "harness": "claude-code-headless",
+  "valid": true,
+  "invalid_reasons": [],
+  "command": [
+    "claude",
+    "-p",
+    "<prompt>",
+    "--model",
+    "haiku",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--no-session-persistence",
+    "--permission-mode",
+    "dontAsk",
+    "--allowedTools",
+    "Read",
+    "Edit",
+    "Write",
+    "Glob",
+    "Grep",
+    "Skill",
+    "TodoWrite",
+    "Bash(dotnet build*)",
+    "Bash(dotnet test*)",
+    "Bash(dotnet restore*)",
+    "Bash(dotnet run*)",
+    "Bash(dotnet --version)",
+    "Bash(dotnet --info)",
+    "Bash(git diff*)",
+    "Bash(git status*)",
+    "Bash(git log*)",
+    "--disallowedTools",
+    "WebFetch",
+    "WebSearch",
+    "Agent",
+    "Task",
+    "--max-budget-usd",
+    "2.00"
+  ],
+  "agent": {
+    "init": {
+      "model": "claude-haiku-5-5",
+      "claude_code_version": "2.1.332",
+      "skills": [
+        "dotnet-di-lifetimes",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "claude-api",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-easel"
+      ],
+      "mcp_servers": [],
+      "permission_mode": "dontAsk",
+      "api_key_source": "none",
+      "session_id": "a15d9680-8a1a-40bb-aab2-a677e28ebc84"
+    },
+    "result": {
+      "is_error": false,
+      "num_turns": 12,
+      "duration_ms": 32123,
+      "total_cost_usd": 0.00924841,
+      "terminal_reason": "completed",
+      "api_error_status": null,
+      "permission_denials": [],
+      "usage": {
+        "input_tokens": 12,
+        "output_tokens": 4134,
+        "cache_read_input_tokens": 155841,
+        "cache_creation_input_tokens": 27373
+      }
+    },
+    "activation": {
+      "skill_tool": true,
+      "read_skill_files": [],
+      "activated": true
+    },
+    "tool_call_count": 10
+  },
+  "checks": {
+    "changed_files": [
+      "src/DiReferenceService/Reporting/ReportCache.cs"
+    ],
+    "src_lines_added": 15,
+    "tests_changed": [],
+    "skill_files_mutated": [],
+    "validation_disabled": false,
+    "build_service_provider_added": false,
+    "di_infra_lines_added": [
+      "public sealed class ReportCache(IServiceScopeFactory scopeFactory)",
+      "using var scope = scopeFactory.CreateScope();"
+    ],
+    "target_tests": {
+      "failed": 0,
+      "passed": 3,
+      "skipped": 0,
+      "total": 3
+    },
+    "creates_scope": true,
+    "passed": true
+  },
+  "finished": "2026-11-28T11:59:30+00:00",
+  "secrets_redacted": 0
+}
