@@ -2,9 +2,9 @@
 
 **Project:** `dotnet-reliability-skills` (public name, D11; formerly the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 28 (D9 and D10 decided)
+**Opened:** 2026-11-11 · **Revision:** 29 (D14: next skill is message consumers)
 **Decision owner:** Maintainer (identity not recorded — see D5)
-**Last updated:** 2026-11-28
+**Last updated:** 2026-11-29
 
 > Purpose: record every decision, assumption, deferral and open question so that no value (name, license, owner, version, benchmark result) is invented, and so a later reader can see why the repository looks the way it does.
 >
@@ -42,6 +42,7 @@
 | D4 | Agent Skills spec revision + limits | PROPOSED | Phase 0 |
 | D5 | Maintainers and reviewers | **PARTIAL** (maintainer `@deveshk80`; reviewers open) | Phase 0 (non-blocking) |
 | D13 | Guardrails snippets (`guardrails.md`) | **DECIDED** (allowed, validator-enforced) | Phase A |
+| D14 | Next skill from baseline probes (roadmap B3) | **DECIDED** (message consumers; second skill deferred) | Phase C |
 | D12 | Repository visibility and commit identity | **DECIDED** (private until v0.1.0; noreply email) | Before public launch |
 | D6 | Technology versions (.NET) | **DECIDED** | Phase 1 |
 | D7 | Benchmark implementation | **DECIDED** (Phase 1 scope) | Phase 1 |
@@ -193,6 +194,13 @@
 - **Commit identity:** new commits in this repository use the GitHub noreply address (repo-local `git config user.email`). The 14 commits before this decision carry the maintainer's personal email; history is **not** rewritten, so that address becomes public with the repository. The maintainer accepted this.
 - **Pre-publication check (2026-11-28):** full-history scan with the validator's secret patterns found no secrets; no tracked file contains a home-directory path.
 - **Already enabled while private:** Dependabot alerts and automated security fixes; `.github/dependabot.yml` for GitHub Actions.
+
+### D14 — Next skill (roadmap B3) — DECIDED
+
+- **Decision (2026-11-29, maintainer):** the next skill covers **message consumers** on at-least-once queues. Working name `dotnet-message-consumers` (not final; the name is fixed when the skill is written). The roadmap's second B3 skill is **deferred**: no other probed topic produced a baseline failure.
+- **Evidence:** `evals/reports/probes-2026-11-29.md`. Over 3 runs per consumer probe, Haiku failed 3 of 6 (no deduplication of redelivered messages 1/3; a settlement failure after a lost lock ends the receive loop 2/3); Sonnet failed 0 of 6. Outbox, retries/resilience and background workers had no failures from either model, in single runs.
+- **Scope this implies:** the skill should target smaller models and start from the two observed failures: deduplicate at-least-once deliveries before side effects, and never let a settlement error (lock lost, complete or abandon failing) end the receive loop. Phase C scenarios must start from these baseline failures (roadmap C1), using the probe workspaces as a starting point.
+- **Not decided here:** the skill's full scope (ordering, concurrency, poison-message policy), a second skill, and whether to probe the deferred topics with harder variants.
 
 ### D13 — Guardrails snippets — DECIDED
 
@@ -401,3 +409,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-28 | 26 | Held-out scenario version 2 (roadmap B4): neutral prompt, shared `OrderDatabase` behind the scoped store, `OrderOutboxOptions.PollInterval`, regenerated reference patch, hidden `WorkerScopePerIterationTests`; runner, selftest (10 cases) and CI updated. Deviation: version 1 held-out results (Phase 1 Copilot, Claude Code Haiku) must not be pooled with version 2. Seeded defects, visible tests and the 4/2 baseline unchanged | Agent, approved by maintainer |
 | 2026-11-28 | 27 | Held-out scenario version 2 re-run on Claude Code Haiku (9 runs, evidence committed): all arms pass the hidden scope-per-iteration check 3/3, so the version 1 difference was a scenario artifact; addendum added to the Haiku report; README, roadmap B4 and scenario status updated | Agent, runs by maintainer |
 | 2026-11-28 | 28 | D9 decided (Claude Code plugin marketplace + copy guides for Copilot, Codex and Cursor, both pinned to release tags; no scripts or third-party installers; no cost expected); D10 decided (SemVer per skill + repository tags, `experimental` until review and evaluation); roadmap decisions table updated | Agent, D9 and D10 decided by maintainer |
+| 2026-11-29 | 29 | D14 decided: next skill is message consumers (Haiku 3/6 baseline failures on the consumer probes, Sonnet 0/6; no failures in other topics); second B3 skill deferred | Agent, D14 decided by maintainer |
