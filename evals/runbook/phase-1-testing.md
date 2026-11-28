@@ -36,7 +36,7 @@ Open Terminal and run:
 
 ```bash
 # Replace with the path to your clone, then press Enter.
-cd /path/to/engineering-agent-skills
+cd /path/to/dotnet-reliability-skills
 export REPO="$PWD"
 export PATH="$HOME/.dotnet:$PATH"
 dotnet --version
