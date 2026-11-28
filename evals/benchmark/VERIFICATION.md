@@ -121,7 +121,25 @@ The review failure was a defect in the documented command, not in the
 benchmark. The scenario and runbook now build the application project when
 `tests/` is removed.
 
-## 7. Not run
+## 7. Scenario version 2 for the held-out worker (2026-11-28, roadmap B4)
+
+Changes: shared singleton `OrderDatabase` behind the scoped `InMemoryOrderStore`;
+`OrderOutboxOptions.PollInterval` (default 30 s) used by the worker; neutral
+prompt; regenerated `reference-fix.patch`; hidden
+`checks/WorkerScopePerIterationTests.cs`. Verified on .NET SDK 10.0.404:
+
+| Fixture state | Command | Observed |
+|---|---|---|
+| Committed (unfixed) | `dotnet test DiReferenceService.sln` | Failed: 4, Passed: 2, Total: 6 (unchanged) |
+| Reference fix + scrub | `dotnet test DiReferenceService.sln` | Passed: 6, Total: 6 |
+| Reference fix + hidden check | `dotnet test --filter WorkerScopePerIterationTests` | Passed 10 of 10 repeated runs |
+| One scope for the whole run + hidden check | `dotnet test DiReferenceService.sln` | Visible tests 6/6 pass; hidden check fails (1 store created), 3 of 3 runs |
+
+`tools/ci/check_dotnet.sh` now requires 7 of 7 for the reference fix with the
+hidden check, and `run_claude.py selftest` includes a fake agent that makes the
+one-scope fix and must be scored as failed.
+
+## 8. Not run
 
 - Baseline (no-skill) and three-arm agent runs: a **partial** maintainer
   attestation exists (R5, 2026-11-22), but the full 15-run baseline is deferred

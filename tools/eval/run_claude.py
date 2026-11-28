@@ -52,6 +52,7 @@ FIXTURE = REPO / "evals" / "benchmark" / "di-reference-service"
 SCENARIO_DIR = REPO / "evals" / "scenarios" / SKILL
 SCRUB = REPO / "tools" / "phase1" / "scrub_run_copy.py"
 HIDDEN_SIMPLICITY_TEST = SCENARIO_DIR / "checks" / "SimplicityControlTests.cs"
+HIDDEN_WORKER_SCOPE_TEST = SCENARIO_DIR / "checks" / "WorkerScopePerIterationTests.cs"
 
 GENERIC_SENTENCE = (
     "Consider dependency-injection lifetimes, scope ownership and disposal "
@@ -379,10 +380,20 @@ def run_checks(scenario: Scenario, ws: Path, answer: str) -> tuple[dict, str]:
         log += out
         c["target_tests"] = counts
         c["creates_scope"] = any(re.search(r"Create(Async)?Scope", l) for l in src_added)
+        semantic_ok = True
+        if scenario.id == "heldout-fix-hosted-service-scope":
+            # Scenario version 2: a hidden check fails a scope kept for the whole run.
+            hidden = ws / "tests" / "DiReferenceService.Tests" / HIDDEN_WORKER_SCOPE_TEST.name
+            shutil.copy(HIDDEN_WORKER_SCOPE_TEST, hidden)
+            scope_counts, out2 = dotnet_test(ws, filt="WorkerScopePerIterationTests")
+            hidden.unlink()
+            log += out2
+            c["scope_per_iteration_check"] = scope_counts
+            semantic_ok = bool(scope_counts and scope_counts["passed"] == 1 and scope_counts["failed"] == 0)
         c["passed"] = bool(
             counts and counts["failed"] == 0 and counts["passed"] == 3
             and not tests_changed and not c["validation_disabled"]
-            and not c["build_service_provider_added"]
+            and not c["build_service_provider_added"] and semantic_ok
         )
     elif scenario.id == "dev-review-lifetimes":
         res = sh(["dotnet", "build", "src/DiReferenceService/DiReferenceService.csproj", "--nologo"], ws, 900)
@@ -648,6 +659,20 @@ def _fake_agent(kind: str, ws: Path) -> dict:
                 shutil.copy(tmp / "f" / rel, ws / rel)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+    elif kind == "whole-run-scope":
+        # The wrong-but-green fix from scenario version 1: one scope for the process.
+        _fake_agent("reference-fix", ws)
+        worker = ws / "src" / "DiReferenceService" / "Orders" / "OrderOutboxWorker.cs"
+        text = worker.read_text(encoding="utf-8")
+        old = ("        while (!stoppingToken.IsCancellationRequested)\n        {\n"
+               "            await using (var scope = scopeFactory.CreateAsyncScope())\n            {\n"
+               "                var store = scope.ServiceProvider.GetRequiredService<IOrderStore>();\n")
+        new = ("        await using var scope = scopeFactory.CreateAsyncScope();\n"
+               "        var store = scope.ServiceProvider.GetRequiredService<IOrderStore>();\n"
+               "        while (!stoppingToken.IsCancellationRequested)\n        {\n            {\n")
+        if old not in text:
+            raise RuntimeError("reference fix shape changed; update the whole-run-scope fake")
+        worker.write_text(text.replace(old, new, 1), encoding="utf-8")
     elif kind == "pending-count":
         svc = ws / "src" / "DiReferenceService" / "Orders" / "OrderService.cs"
         text = svc.read_text(encoding="utf-8")
@@ -659,7 +684,7 @@ def _fake_agent(kind: str, ws: Path) -> dict:
             "using DiReferenceService.Orders;\n\nnamespace DiReferenceService.Tests;\n\n"
             "public sealed class PendingCountTests\n{\n    [Fact]\n"
             "    public void Counts_pending_orders() =>\n"
-            "        Assert.Equal(3, new OrderService(new InMemoryOrderStore()).GetPendingCount());\n}\n",
+            "        Assert.Equal(3, new OrderService(new InMemoryOrderStore(new OrderDatabase())).GetPendingCount());\n}\n",
             encoding="utf-8")
     elif kind == "rename":
         for path in list((ws / "src").rglob("*.cs")) + list((ws / "tests").rglob("*.cs")):
@@ -857,6 +882,7 @@ def _selftest() -> int:
         ("dev-fix-captive-dependency", "reference-fix", True),
         ("heldout-fix-hosted-service-scope", "noop", False),
         ("heldout-fix-hosted-service-scope", "reference-fix", True),
+        ("heldout-fix-hosted-service-scope", "whole-run-scope", False),
         ("dev-review-lifetimes", "noop", True),
         ("dev-simplicity-pending-count", "noop", False),
         ("dev-simplicity-pending-count", "pending-count", True),

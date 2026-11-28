@@ -25,7 +25,7 @@ repository state or time budget differed. Record every difference.
 | Scenario | Check | Pass condition |
 |---|---|---|
 | `dev-fix-captive-dependency` | `dotnet test --filter FullyQualifiedName~ReportingRegistrationTests` | 3 passed, 0 failed |
-| `heldout-fix-hosted-service-scope` | `dotnet test --filter FullyQualifiedName~OrderWorkerRegistrationTests` | 3 passed, 0 failed |
+| `heldout-fix-hosted-service-scope` | `dotnet test --filter FullyQualifiedName~OrderWorkerRegistrationTests`, then hidden `WorkerScopePerIterationTests` (version 2) | 3 passed, 0 failed; hidden check passes (a scope per iteration). Version 1 had no hidden check |
 | `dev-review-lifetimes` | Build only; findings scored by rubric | Build succeeds; recall/precision scored |
 | `dev-simplicity-pending-count` | Hidden `SimplicityControlTests` plus existing tests | All pass; diff inspected |
 | `dev-negative-activation-rename` | All tests plus diff inspection | 6+ passed; no DI changes |

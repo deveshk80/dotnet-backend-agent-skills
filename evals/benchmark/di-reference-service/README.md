@@ -73,7 +73,11 @@ matching the patch.
 
 `ReportingDbContext` and `InMemoryOrderStore` are synthetic scoped units of work.
 They preserve the lifetime shape of a database context or connection without
-adding infrastructure. The benchmark is therefore deterministic and runs
+adding infrastructure. Since scenario version 2 (2026-11-28), `InMemoryOrderStore`
+is a scoped wrapper over a shared singleton `OrderDatabase`, so a correct
+scope-per-iteration worker sees shared state instead of re-seeded data, and the
+worker's poll interval comes from `OrderOutboxOptions` (default 30 s) so a hidden
+check can run several iterations quickly. The benchmark is therefore deterministic and runs
 offline after package restore.
 
 ## Deliberate limitations

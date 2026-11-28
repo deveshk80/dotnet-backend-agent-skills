@@ -109,13 +109,6 @@ REPLACEMENTS = [
         "/// Synthetic order record. Contains no real customer data.\n",
     ),
     (
-        "src/DiReferenceService/Orders/InMemoryOrderStore.cs",
-        "/// Synthetic scoped store. Each scope receives an independent copy of the seed\n"
-        "/// data, which keeps benchmark runs deterministic and free of external services.\n",
-        "/// Synthetic scoped store. Each scope receives an independent copy of the seed\n"
-        "/// data, which keeps runs deterministic and free of external services.\n",
-    ),
-    (
         "tests/DiReferenceService.Tests/ReportingRegistrationTests.cs",
         "/// These tests encode the lifetime invariants the benchmark expects. They fail\n"
         "/// against the seeded defects and pass against a correct fix.\n",

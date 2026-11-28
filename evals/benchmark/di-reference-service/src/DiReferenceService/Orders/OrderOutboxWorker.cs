@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace DiReferenceService.Orders;
 
@@ -12,6 +13,7 @@ namespace DiReferenceService.Orders;
 /// </summary>
 public sealed class OrderOutboxWorker(
     IOrderStore store,
+    IOptions<OrderOutboxOptions> options,
     ILogger<OrderOutboxWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -24,7 +26,7 @@ public sealed class OrderOutboxWorker(
                 logger.LogInformation("Dispatched synthetic order {OrderId}", order.Id);
             }
 
-            await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);
+            await Task.Delay(options.Value.PollInterval, stoppingToken);
         }
     }
 }
