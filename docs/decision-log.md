@@ -2,7 +2,7 @@
 
 **Project:** `dotnet-reliability-skills` (public name, D11; formerly the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 23 (repository renamed)
+**Opened:** 2026-11-11 · **Revision:** 24 (D13 guardrails; issue template)
 **Decision owner:** Maintainer (identity not recorded — see D5)
 **Last updated:** 2026-11-22
 
@@ -41,6 +41,7 @@
 | D3 | Contributor terms | **DECIDED** (DCO 1.1) | Phase 0 |
 | D4 | Agent Skills spec revision + limits | PROPOSED | Phase 0 |
 | D5 | Maintainers and reviewers | **PARTIAL** (maintainer `@deveshk80`; reviewers open) | Phase 0 (non-blocking) |
+| D13 | Guardrails snippets (`guardrails.md`) | **DECIDED** (allowed, validator-enforced) | Phase A |
 | D12 | Repository visibility and commit identity | **DECIDED** (private until v0.1.0; noreply email) | Before public launch |
 | D6 | Technology versions (.NET) | **DECIDED** | Phase 1 |
 | D7 | Benchmark implementation | **DECIDED** (Phase 1 scope) | Phase 1 |
@@ -192,6 +193,12 @@
 - **Commit identity:** new commits in this repository use the GitHub noreply address (repo-local `git config user.email`). The 14 commits before this decision carry the maintainer's personal email; history is **not** rewritten, so that address becomes public with the repository. The maintainer accepted this.
 - **Pre-publication check (2026-11-28):** full-history scan with the validator's secret patterns found no secrets; no tracked file contains a home-directory path.
 - **Already enabled while private:** Dependabot alerts and automated security fixes; `.github/dependabot.yml` for GitHub Actions.
+
+### D13 — Guardrails snippets — DECIDED
+
+- **Decision (2026-11-28, maintainer):** skills may ship an optional `guardrails.md` with up to 10 always-on rules for `CLAUDE.md`, `AGENTS.md` or `.github/copilot-instructions.md`. This is a deliberate exception to "no vendor rule files that duplicate skill content".
+- **Why:** activation is unreliable for conceptual questions (Phase 1: 7/12 should-activate), so the most important rules need a path that doesn't depend on the skill loading.
+- **Controls:** the snippet only restates `SKILL.md`; the validator enforces a `## Snippet` section, the 10-rule limit, and no URLs, code blocks, approval-skipping or permission changes (gate S5). It is reviewed like `SKILL.md`.
 
 ### D9 — Distribution approach — OPEN
 
@@ -372,3 +379,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-28 | 21 | Security review of the plan: validator gains skill-content checks (hidden/bidi/tag characters and pipe-to-shell are errors; HTML comments, encoded blobs and non-allowlisted links warn); runner allow-list drops shell readers and `find`, strips credential-like env vars and redacts secrets from evidence; `security.md` adds the reliability domain checklist and rules for guardrails snippets, distribution and the evaluation harness; roadmap adds security gates S1–S7 before v0.1.0 and a security scenario per new skill | Agent |
 | 2026-11-28 | 22 | D12 decided (private until v0.1.0, then public with S1–S3; noreply commit email, history not rewritten); D5 partial (maintainer `@deveshk80` in CODEOWNERS); Dependabot automated security fixes enabled and `dependabot.yml` added for Actions; SECURITY.md interim contact process; history scan clean | Agent, D12 decided by maintainer |
 | 2026-11-28 | 23 | GitHub repository renamed to `deveshk80/dotnet-reliability-skills` (D11 completed); local remote updated | Agent, rename requested by maintainer |
+| 2026-11-28 | 24 | D13 decided (guardrails snippets allowed, validator-enforced); `skills/dotnet-di-lifetimes/guardrails.md` (7 rules); "My agent got it wrong" issue template (B1, gate S6) linked from README; roadmap A4, B1, S5, S6 done | Agent, D13 decided by maintainer |

@@ -1,0 +1,90 @@
+name: My agent got it wrong
+description: Your coding agent made a .NET reliability mistake, with or without a skill from this repo installed
+title: "[agent] "
+labels: ["agent-failure"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks: reports like this decide which skills we write and fix next. Each one becomes a test scenario, a skill fix, or a documented "out of scope" answer.
+
+        **This issue is public. Before you paste anything:**
+        - Remove secrets, tokens, connection strings, keys and internal hostnames.
+        - Don't paste your company's proprietary code. Rewrite the problem as a small synthetic example (rename types, strip business logic).
+        - Remove personal data: names, emails, customer records.
+
+        The maintainer edits or deletes anything sensitive that slips through. For security vulnerabilities in this repository, follow SECURITY.md instead.
+  - type: textarea
+    id: task
+    attributes:
+      label: What you asked the agent to do
+      description: The prompt or task, rewritten so it contains nothing sensitive.
+      placeholder: "Fix the startup error: Cannot consume scoped service 'OrderDbContext' from singleton 'ReportCache'."
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What the agent did wrong
+      description: The change or advice it gave, and why it's wrong. A short synthetic diff or snippet helps most.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What a correct answer looks like
+      description: The fix or advice you expected. Say if you're not sure; that's useful too.
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and version
+      description: For example "Claude Code 2.1.332", "GitHub Copilot Chat 0.75.0", "Cursor 2.4".
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: The model name if you know it, or "not selectable" (free tiers often route automatically).
+    validations:
+      required: true
+  - type: dropdown
+    id: skill-installed
+    attributes:
+      label: Was a skill from this repository installed?
+      options:
+        - "No"
+        - "Yes, and the agent used it"
+        - "Yes, but I don't think the agent used it"
+        - "Yes, not sure whether it was used"
+    validations:
+      required: true
+  - type: input
+    id: skill-version
+    attributes:
+      label: Skill name and version (if installed)
+      description: From the skill's SKILL.md metadata, or the release tag you installed.
+      placeholder: "dotnet-di-lifetimes 0.1.1 (v0.1.0)"
+  - type: input
+    id: dotnet
+    attributes:
+      label: .NET version and app type
+      placeholder: ".NET 10, ASP.NET Core minimal API with a BackgroundService"
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal synthetic reproduction (optional)
+      description: A few files or a public repo link that shows the problem without your real code.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I removed secrets, connection strings, internal hostnames and tokens.
+          required: true
+        - label: I didn't paste proprietary code or personal data; examples are synthetic.
+          required: true
+        - label: This is not a security vulnerability in this repository (those go through SECURITY.md).
+          required: true

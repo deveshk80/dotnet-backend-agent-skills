@@ -69,7 +69,7 @@ skills. A real user and real feedback are worth more than skill number two.
 | A1 | **Public name** (D11): `dotnet-reliability-skills` | ✅ GitHub repository renamed 2026-11-28 (`deveshk80/dotnet-reliability-skills`; old URLs redirect). Local folder rename optional |
 | A2 | **Claude Code plugin marketplace**: `.claude-plugin/marketplace.json` + plugin manifest pointing at `skills/` | `/plugin marketplace add <owner>/<repo>` then `/plugin install` works in a clean Claude Code; tested and dated |
 | A3 | **Copy-install guides** in `adapters/` for Copilot (`.github/skills/`), Codex (`.agents/skills/`) and Cursor | Each guide gives the exact target path, how to remove it, and its test status (tested / free-tier spot check / untested) |
-| A4 | **Guardrails snippet** per skill: `skills/<name>/guardrails.md`, 5–10 always-on rules for `AGENTS.md`, `CLAUDE.md` or `copilot-instructions.md` | Covers the rules that matter most when the skill doesn't activate (e.g. "never disable `ValidateScopes` to fix a lifetime error"); README explains when to use it |
+| A4 | **Guardrails snippet** per skill: `skills/<name>/guardrails.md`, up to 10 always-on rules for `AGENTS.md`, `CLAUDE.md` or `copilot-instructions.md` | ✅ Done 2026-11-28 for `dotnet-di-lifetimes` (7 rules); validator enforces the snippet rules |
 | A5 | **README rewrite** for users: problem → 60-second install → before/after example → what was measured → limits | Decision codes and governance moved below the fold or into `docs/`; the first screen has no internal jargon |
 | A6 | **Before/after demo**: one real transcript pair from the headless runner where the skill changed the outcome or explanation | Committed under `examples/` with model and version; claims match the evidence exactly |
 | A7 | **Contributor terms** (D3): ~~pick DCO or CLA~~ **done 2026-11-28: DCO**, sign-off checked in CI | ✅ |
@@ -84,8 +84,8 @@ skills. A real user and real feedback are worth more than skill number two.
 | S2 | `main` protected (PRs only, CI required, no force-push); release tags protected | **Blocked until public (D12)**: needs a public repo or GitHub Pro |
 | S3 | Secret scanning with push protection on; Dependabot for GitHub Actions | Dependabot alerts, security fixes and `dependabot.yml` **done 2026-11-28**; secret scanning **blocked until public** |
 | S4 | Marketplace entry and copy guides pinned to a release tag, never `main` | A2/A3 reviewed against `docs/security.md` → "Distribution" |
-| S5 | Guardrails snippets follow the snippet rules | A4 reviewed against `docs/security.md` → "Guardrails snippets" |
-| S6 | "Agent got it wrong" template warns against pasting secrets, proprietary code or personal data | B1 template contains the warning |
+| S5 | Guardrails snippets follow the snippet rules | ✅ Done 2026-11-28: enforced by the validator (rule limit, no URLs/code/permission changes) |
+| S6 | "Agent got it wrong" template warns against pasting secrets, proprietary code or personal data | ✅ Done 2026-11-28: warning plus three required confirmations |
 | S7 | CODEOWNERS covers `skills/`, `tools/`, `.github/` | ✅ Done 2026-11-28 (`@deveshk80`, also `evals/`) |
 
 Not in Phase A: new skills, installers or scripts, more languages.
@@ -97,7 +97,7 @@ seem important.
 
 | # | Task | Done when |
 |---|---|---|
-| B1 | **"Agent got it wrong" issue template**: agent, model, prompt, what it did, what was right, .NET version | Template live; README links it as the main way to ask for help |
+| B1 | **"Agent got it wrong" issue template**: agent, model, prompt, what it did, what was right, .NET version | ✅ Done 2026-11-28: `.github/ISSUE_TEMPLATE/agent_failure.yml`, linked from the README |
 | B2 | **Baseline probes**: for each candidate topic, 2–3 small no-skill scenarios run once on Haiku and once on Sonnet with the runner | Probe results table in `evals/reports/probes-<date>.md` listing failure rate per topic |
 | B3 | **Pick the next 2 skills** from B1 reports and B2 failures | Decision recorded with the evidence; topics with no baseline failure are dropped or deferred |
 | B4 | Harden `dotnet-di-lifetimes` scenarios so the baseline can fail (larger repo, distractors, the single-process-scope trap as a test) | At least one scenario where no-skill Haiku fails at least 1 run in 3 |
@@ -167,7 +167,7 @@ Stars and download counts are tracked but are not success criteria.
 | D9 | Distribution: Claude plugin marketplace + copy guides (proposed) | A2, A3 |
 | D10 | Release model: SemVer per skill + repo tags (proposed) | A8 |
 | Q2 | Weekly capacity | Phase dates |
-| — | Allow `guardrails.md` snippets (a small, deliberate exception to "no vendor rule files that duplicate skill content") | A4 |
+| — | ~~Allow `guardrails.md` snippets~~ **approved 2026-11-28 (D13)** | A4 |
 
 ## Explicit non-goals for now
 

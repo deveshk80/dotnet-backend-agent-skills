@@ -66,6 +66,10 @@ The project's differentiator is measured value, not volume. The methodology is d
 
 Next evaluations need harder scenarios where the no-skill baseline fails, and a second agent. No effectiveness claim is made.
 
+## Your agent got something wrong?
+
+Open an ["My agent got it wrong" issue](.github/ISSUE_TEMPLATE/agent_failure.yml) (on GitHub: **New issue → My agent got it wrong**). Reports like that decide which skills come next. Keep examples synthetic: no secrets, proprietary code or personal data.
+
 ## Contributing
 
 Read `CONTRIBUTING.md` and `docs/skill-authoring-guide.md`. Every contribution is reviewed for technical accuracy and for prompt-injection risk. AI-assisted contributions are allowed and must be disclosed. Automated checks support review; they never replace it.

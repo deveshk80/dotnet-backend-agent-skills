@@ -14,6 +14,8 @@ Checks (Phase 0):
   * prompt-injection hygiene in skill files: no invisible/bidi characters,
     no download-piped-to-shell; HTML comments, encoded blobs and
     non-allowlisted external links are flagged for review
+  * guardrails.md snippets: at most 10 rules, no URLs, code blocks,
+    approval-skipping or permission changes
   * local Markdown links resolve and stay inside the repository
   * activation-test file exists for non-experimental skills
   * pack manifests (packs/*.json) reference existing skills
@@ -385,6 +387,7 @@ def check_skill(skill_dir: Path, root: Path, report: Report, args) -> str | None
         report.error(skill_md, 0, "scripts/ is not allowed inside a skill in the first release")
 
     check_skill_content(skill_dir, report)
+    check_guardrails(skill_dir, report)
 
     try:
         line_count = len(skill_md.read_text(encoding="utf-8").splitlines())
@@ -441,6 +444,47 @@ def check_skill_content(skill_dir: Path, report: Report) -> None:
                 if domain not in TRUSTED_LINK_DOMAINS:
                     report.warn(path, line_number,
                                 f"external link to {domain}: confirm it is a citation, not something the agent should fetch")
+
+
+GUARDRAILS_MAX_RULES = 10
+GUARDRAILS_BANNED = (
+    (re.compile(r"https?://", re.IGNORECASE), "contains a URL"),
+    (re.compile(r"^\s*```"), "contains a code block"),
+    (re.compile(r"(?i)\b(ignore|skip|bypass)\b.{0,40}\b(approval|permission|review|check)s?\b"),
+     "tells the agent to skip approvals or checks"),
+    (re.compile(r"(?i)\b(allowedTools|dangerously|--yes|auto[- ]?approve|bypassPermissions)\b"),
+     "changes agent permissions"),
+)
+
+
+def check_guardrails(skill_dir: Path, report: Report) -> None:
+    """Enforce the guardrails-snippet rules in docs/security.md (gate S5).
+
+    The snippet is pasted into always-on instruction files, so it must stay
+    small and must not carry commands, links or permission changes.
+    """
+    path = skill_dir / "guardrails.md"
+    if not path.is_file():
+        return
+    text = path.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    try:
+        start = next(i for i, l in enumerate(lines) if l.strip().lower() == "## snippet")
+    except StopIteration:
+        report.error(path, 0, "guardrails.md must contain a '## Snippet' section")
+        return
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    snippet = lines[start + 1:end]
+    rules = [l for l in snippet if l.lstrip().startswith(("- ", "* "))]
+    if not rules:
+        report.error(path, start + 1, "guardrails snippet has no rules")
+    if len(rules) > GUARDRAILS_MAX_RULES:
+        report.error(path, start + 1,
+                     f"guardrails snippet has {len(rules)} rules; the limit is {GUARDRAILS_MAX_RULES}")
+    for offset, line in enumerate(snippet, start + 2):
+        for pattern, label in GUARDRAILS_BANNED:
+            if pattern.search(line):
+                report.error(path, offset, f"guardrails snippet {label}")
 
 
 def check_links(root: Path, files, report: Report) -> None:
