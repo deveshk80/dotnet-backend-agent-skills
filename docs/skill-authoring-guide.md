@@ -85,6 +85,21 @@ Rules:
 | Bad and improved examples, tested code | `examples/` |
 | Sources, version notes, review history | `references/` and frontmatter |
 
+### Optional: `guardrails.md`
+
+A skill may ship a guardrails snippet: up to 10 always-on rules that users paste
+into `CLAUDE.md`, `AGENTS.md` or `.github/copilot-instructions.md`. It covers the
+rules that matter most when the skill doesn't activate. Requirements (enforced by
+the validator, see `docs/security.md` → "Guardrails snippets"):
+
+- A `## Snippet` section holding the rules as a bullet list, at most 10 rules.
+- Every rule restates `SKILL.md`; no new guidance.
+- No URLs, no code blocks or commands, nothing that skips approvals or changes
+  agent permissions.
+- State the skill version it matches, and keep it in step with the skill.
+
+Example: `skills/dotnet-di-lifetimes/guardrails.md`.
+
 Keep `SKILL.md` under 500 lines. Reference each detailed file explicitly: "Read `references/kafka.md` when the consumer uses Kafka." Do not make the agent guess.
 
 ## 6. Behavior the skill must require of the consuming agent

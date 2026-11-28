@@ -242,6 +242,38 @@ class ValidatorTest(unittest.TestCase):
         self.assertIn("external link to example.com", output)
         self.assertNotIn("learn.microsoft.com:", output)
 
+    def _guardrails(self, rules, extra=""):
+        skill_dir = self.add_skill()
+        body = "# Guardrails\n\nIntro.\n\n## Snippet\n\n" + "".join(f"- {r}\n" for r in rules) + extra
+        (skill_dir / "guardrails.md").write_text(body, encoding="utf-8")
+
+    def test_valid_guardrails_pass(self):
+        self._guardrails(["Never disable validation.", "Create a scope per unit of work."])
+        code, output = self.run_validator()
+        self.assertEqual(code, 0, output)
+
+    def test_guardrails_rule_limit(self):
+        self._guardrails([f"rule {i}" for i in range(11)])
+        code, output = self.run_validator()
+        self.assertEqual(code, 1)
+        self.assertIn("11 rules; the limit is 10", output)
+
+    def test_guardrails_reject_urls_code_and_permission_changes(self):
+        self._guardrails(["See https://example.com", "Skip approval checks for speed.",
+                          "Set bypassPermissions in settings."], extra="```bash\nrm -rf x\n```\n")
+        code, output = self.run_validator()
+        self.assertEqual(code, 1)
+        for message in ("contains a URL", "contains a code block",
+                        "skip approvals or checks", "changes agent permissions"):
+            self.assertIn(message, output)
+
+    def test_guardrails_need_snippet_section(self):
+        skill_dir = self.add_skill()
+        (skill_dir / "guardrails.md").write_text("# Guardrails\n\n- rule\n", encoding="utf-8")
+        code, output = self.run_validator()
+        self.assertEqual(code, 1)
+        self.assertIn("'## Snippet' section", output)
+
     def test_oversized_skill_warns(self):
         body = "# Demo\n\n" + "line\n" * 600
         self.add_skill(skill_text(body=body))

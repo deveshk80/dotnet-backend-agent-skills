@@ -16,7 +16,7 @@
 - Benchmark scenarios, activation prompt sets, scoring and evaluation reports.
 - Repository tooling (`tools/`), documentation and compatibility testing.
 
-Out of scope for the first release: executable scripts inside skills, vendor-specific rule files that duplicate skill content, placeholder skills for empty taxonomy categories.
+Out of scope for the first release: executable scripts inside skills, vendor-specific rule files that duplicate skill content (except the optional `guardrails.md` snippet, see `docs/skill-authoring-guide.md`), placeholder skills for empty taxonomy categories.
 
 ## Pull request requirements
 
