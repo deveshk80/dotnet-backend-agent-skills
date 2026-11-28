@@ -2,9 +2,9 @@
 
 **Project:** `dotnet-reliability-skills` (public name, D11; formerly the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 27 (held-out v2 re-run: no arm difference)
+**Opened:** 2026-11-11 · **Revision:** 28 (D9 and D10 decided)
 **Decision owner:** Maintainer (identity not recorded — see D5)
-**Last updated:** 2026-11-22
+**Last updated:** 2026-11-28
 
 > Purpose: record every decision, assumption, deferral and open question so that no value (name, license, owner, version, benchmark result) is invented, and so a later reader can see why the repository looks the way it does.
 >
@@ -46,8 +46,8 @@
 | D6 | Technology versions (.NET) | **DECIDED** | Phase 1 |
 | D7 | Benchmark implementation | **DECIDED** (Phase 1 scope) | Phase 1 |
 | D8 | Evaluation protocol + cost cap | **DECIDED** | Phase 1 |
-| D9 | Distribution approach | OPEN | Phase 3 |
-| D10 | Release model | OPEN | Phase 3 |
+| D9 | Distribution approach | **DECIDED** (Claude Code plugin marketplace + copy guides, pinned to tags) | Phase A (A2, A3) |
+| D10 | Release model | **DECIDED** (SemVer per skill + repository tags) | Phase A (A8) |
 | D11 | Public name + availability check | **DECIDED** (`dotnet-reliability-skills`) | Before public launch |
 | Q1 | Agents available for testing | **ANSWERED** (revised 2026-11-28: Claude Code paid + free tiers) | Phase 1 |
 | Q2 | Maintainer capacity | OPEN | Planning |
@@ -200,14 +200,31 @@
 - **Why:** activation is unreliable for conceptual questions (Phase 1: 7/12 should-activate), so the most important rules need a path that doesn't depend on the skill loading.
 - **Controls:** the snippet only restates `SKILL.md`; the validator enforces a `## Snippet` section, the 10-rule limit, and no URLs, code blocks, approval-skipping or permission changes (gate S5). It is reviewed like `SKILL.md`.
 
-### D9 — Distribution approach — OPEN
+### D9 — Distribution approach — DECIDED
+
+- **Decision (2026-11-28, maintainer):** two install paths, nothing else.
+  1. **Claude Code plugin marketplace** (roadmap A2): a `.claude-plugin/marketplace.json` and plugin manifest in this repository. Users run `/plugin marketplace add deveshk80/dotnet-reliability-skills` and `/plugin install`. This is the primary path and the only one marked "tested", because Claude Code is the only agent the maintainer can test on a paid plan (Q1).
+  2. **Copy-install guides** in `adapters/` (roadmap A3) for GitHub Copilot, Codex and Cursor: target path, removal steps and an honest test status (free-tier spot check or untested).
+- **Not adopted:** custom install scripts and third-party community installers (options b and d). They add code users must trust and the maintainer must review.
+- **Controls:** both paths point to a release tag, never `main` (gate S4, `docs/security.md` → "Distribution").
+- **Cost:** none expected. A self-hosted marketplace is a file in this public GitHub repository, with no listing fee or approval step; the S1–S3 gates are free for public repositories. Install testing uses the existing Claude plan and free tiers. Submission to any Anthropic-run plugin directory is out of scope for v0.1.0 and was not checked.
+
+**Original entry:**
 
 - **Needed by:** Phase 3.
 - **Options:** (a) documented manual copy; (b) reuse an existing community installer; (c) vendor plugin/marketplace packaging; (d) one small reviewed script.
 - **Recommendation:** survey first (plan §7.7); prefer reuse; manual copy is sufficient for the first release.
 - **Safe default:** manual instructions only.
 
-### D10 — Release model — OPEN
+### D10 — Release model — DECIDED
+
+- **Decision (2026-11-28, maintainer):** SemVer per skill plus repository tags.
+  - Each skill keeps its own SemVer in `metadata.version` (`dotnet-di-lifetimes` is 0.1.1), bumped only when that skill changes.
+  - The repository is tagged `vMAJOR.MINOR.PATCH` (first: `v0.1.0`, roadmap A8). Tags are what the marketplace entry and copy guides pin to (D9, gate S4); each GitHub release lists the skill versions it contains, with notes from `CHANGELOG.md`.
+  - Skills stay `maturity: experimental` until they have an external review (D5) and a published evaluation report.
+- **Not adopted:** calendar versioning; repository tags alone (one skill's change would bump all); per-skill versions alone (nothing for installs to pin to).
+
+**Original entry:**
 
 - **Needed by:** Phase 3.
 - **Options:** SemVer per skill in `metadata.version`; repository tags; both; calendar versioning.
@@ -383,3 +400,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-28 | 25 | Claude Code Haiku evaluation published (`evals/reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md`), all 45 runs' evidence committed; C1 closed (second agent tested); compatibility matrix and skill `tested-against` updated | Agent, runs by maintainer |
 | 2026-11-28 | 26 | Held-out scenario version 2 (roadmap B4): neutral prompt, shared `OrderDatabase` behind the scoped store, `OrderOutboxOptions.PollInterval`, regenerated reference patch, hidden `WorkerScopePerIterationTests`; runner, selftest (10 cases) and CI updated. Deviation: version 1 held-out results (Phase 1 Copilot, Claude Code Haiku) must not be pooled with version 2. Seeded defects, visible tests and the 4/2 baseline unchanged | Agent, approved by maintainer |
 | 2026-11-28 | 27 | Held-out scenario version 2 re-run on Claude Code Haiku (9 runs, evidence committed): all arms pass the hidden scope-per-iteration check 3/3, so the version 1 difference was a scenario artifact; addendum added to the Haiku report; README, roadmap B4 and scenario status updated | Agent, runs by maintainer |
+| 2026-11-28 | 28 | D9 decided (Claude Code plugin marketplace + copy guides for Copilot, Codex and Cursor, both pinned to release tags; no scripts or third-party installers; no cost expected); D10 decided (SemVer per skill + repository tags, `experimental` until review and evaluation); roadmap decisions table updated | Agent, D9 and D10 decided by maintainer |
