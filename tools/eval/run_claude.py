@@ -86,11 +86,29 @@ DEFAULT_MAX_RUN_USD = 2.00     # passed to claude --max-budget-usd per run
 DEFAULT_MAX_TOTAL_USD = 15.00  # notional cost across this invocation
 DEFAULT_PAUSE_S = 30           # pause between agent runs
 DEFAULT_MAX_CONSECUTIVE_ERRORS = 2
-LIMIT_PATTERN = re.compile(
+RATE_LIMIT_PATTERN = re.compile(
     r"usage limit|rate[ _-]?limit|limit reached|too many requests|overloaded|quota|"
-    r"credit balance|out of (extra )?usage",
+    r"out of (extra )?usage",
     re.IGNORECASE,
 )
+# Billing errors mean the account itself can't run anything: waiting won't help.
+BILLING_PATTERN = re.compile(
+    r"credit balance|insufficient (credit|funds|balance)|billing|payment required",
+    re.IGNORECASE,
+)
+
+STOP_MESSAGES = {
+    "billing": (
+        "Claude Code's Anthropic login has no API credits (billing error). The runner bypasses "
+        "user settings, so it uses Claude Code's own login, not a proxy or ANTHROPIC_BASE_URL. "
+        "Run `claude`, then `/login` and choose your Claude subscription (Pro/Max), or add API "
+        "credits; then rerun. See evals/runbook/claude-code-headless.md -> Troubleshooting."
+    ),
+    "rate_limit": (
+        "usage or rate limit reported by Claude Code; stopped so the plan is not hammered. "
+        "Wait for the limit to reset, then rerun."
+    ),
+}
 
 ARMS = ("none", "generic", "full")
 TEST_COUNTS = re.compile(
@@ -184,6 +202,7 @@ def parse_stream(lines: list[str]) -> dict:
                 "plugins": [p.get("name") for p in event.get("plugins", [])],
                 "mcp_servers": event.get("mcp_servers", []),
                 "permission_mode": event.get("permissionMode"),
+                "api_key_source": event.get("apiKeySource"),
                 "session_id": event.get("session_id"),
             }
         elif kind == "assistant":
@@ -402,15 +421,29 @@ def run_checks(scenario: Scenario, ws: Path, answer: str) -> tuple[dict, str]:
 
 # --------------------------------------------------------------------------- usage guard
 
-def is_limit_error(result_info: dict | None, text: str = "") -> bool:
-    """True when the agent stopped because of a rate, usage or budget limit."""
+def classify_stop(result_info: dict | None, text: str = "") -> str | None:
+    """Why the agent stopped early, if it was a limit: 'billing', 'rate_limit', 'budget' or None.
+
+    'billing' and 'rate_limit' stop the whole matrix (retrying would fail or hammer the plan).
+    'budget' means this run hit --max-run-usd: the run is invalid but the matrix continues.
+    """
     info = result_info or {}
-    if info.get("api_error_status") in (429, 529):
-        return True
     reason = str(info.get("terminal_reason") or "")
-    if "budget" in reason or "limit" in reason:
-        return True
-    return bool(info.get("is_error")) and bool(LIMIT_PATTERN.search(text))
+    if "budget" in reason:
+        return "budget"
+    errored = bool(info.get("is_error"))
+    if errored and BILLING_PATTERN.search(text):
+        return "billing"
+    if info.get("api_error_status") in (429, 529) or "limit" in reason:
+        return "rate_limit"
+    if errored and RATE_LIMIT_PATTERN.search(text):
+        return "rate_limit"
+    return None
+
+
+def is_limit_error(result_info: dict | None, text: str = "") -> bool:
+    """True when the matrix must stop: a billing or rate/usage limit (not a per-run budget)."""
+    return classify_stop(result_info, text) in ("billing", "rate_limit")
 
 
 class UsageGuard:
@@ -447,8 +480,7 @@ class UsageGuard:
         res = agent.get("result") or {}
         self.total_usd += float(res.get("total_cost_usd") or 0)
         if result.get("limit_hit"):
-            self.stop_reason = ("usage or rate limit reported by Claude Code; stopped so the plan "
-                                "is not hammered. Wait for the limit to reset, then rerun.")
+            self.stop_reason = STOP_MESSAGES.get(result.get("stop_kind"), STOP_MESSAGES["rate_limit"])
             return
         errored = bool(res.get("is_error")) or not res
         self.consecutive_errors = self.consecutive_errors + 1 if errored else 0
@@ -506,17 +538,27 @@ def run_one(scenario: Scenario, arm: str, model: str, index: int, out_root: Path
                 result["invalid_reasons"].append(f"timeout after {timeout}s")
             info = parse_stream(stream_lines)
             (out / "stream.jsonl").write_text(_redact("\n".join(stream_lines) + "\n"), encoding="utf-8")
-            stderr_text = (out / "stderr.txt").read_text() if (out / "stderr.txt").exists() else ""
-            if is_limit_error(info.get("result"), (info.get("answer") or "") + "\n" + stderr_text):
-                result["limit_hit"] = True
-                result["valid"] = False
-                result["invalid_reasons"].append("stopped by a usage, rate or budget limit")
-                raise _LimitHit()
 
+        # Record what the agent reported before any early exit, so parked runs keep evidence.
         result["agent"] = {k: info.get(k) for k in ("init", "result", "activation")}
         result["agent"]["tool_call_count"] = len(info.get("tool_calls", []))
         answer = info.get("answer", "")
         (out / "answer.md").write_text(_redact(answer) + "\n", encoding="utf-8")
+
+        if not fake:
+            stderr_text = (out / "stderr.txt").read_text() if (out / "stderr.txt").exists() else ""
+            kind = classify_stop(info.get("result"), (answer or "") + "\n" + stderr_text)
+            if kind:
+                result["stop_kind"] = kind
+                result["valid"] = False
+            if kind in ("billing", "rate_limit"):
+                result["limit_hit"] = True
+                result["invalid_reasons"].append(
+                    "billing error: account has no API credits" if kind == "billing"
+                    else "stopped by a usage or rate limit")
+                raise _LimitHit()
+            if kind == "budget":
+                result["invalid_reasons"].append("run exceeded --max-run-usd (per-run budget)")
 
         if not fake:
             init = info.get("init") or {}
@@ -524,7 +566,9 @@ def run_one(scenario: Scenario, arm: str, model: str, index: int, out_root: Path
             if not model_matches(model, init.get("model")):
                 result["valid"] = False
                 result["invalid_reasons"].append(f"model mismatch: requested {model}, got {init.get('model')}")
-            if res.get("is_error"):
+            # A per-run budget stop is recorded above and kept (not retried), so it
+            # must not also count as a retryable agent error.
+            if res.get("is_error") and result.get("stop_kind") != "budget":
                 result["valid"] = False
                 result["invalid_reasons"].append(
                     f"agent error: {res.get('terminal_reason')} {res.get('api_error_status') or ''}".strip())
