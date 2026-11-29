@@ -48,3 +48,10 @@ A test result is valid only for the recorded versions. Re-test after material cl
 - If a client reads skills but ignores references, that is a limitation to document, not a bug to hide.
 
 See `docs/decision-log.md` for the open distribution decision (D9) and the second-agent gap (C1).
+
+## Install paths
+
+| Path | Test | Date |
+|---|---|---|
+| Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) | `claude plugin validate --strict` passes; `marketplace add` and `install` from a local copy in a clean config (Claude Code 2.1.332) find `dotnet-di-lifetimes`. Not yet tested from GitHub: needs the public repo and the `v0.1.0` tag | 2026-11-29 |
+| Copy the skill folder | See the table above | 2026-11-28 |

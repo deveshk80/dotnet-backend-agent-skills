@@ -1,0 +1,25 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "dotnet-reliability-skills",
+  "description": "Agent skills for .NET backend reliability: dependency-injection lifetimes first, message consumers next.",
+  "owner": {
+    "name": "dotnet-reliability-skills contributors"
+  },
+  "plugins": [
+    {
+      "name": "dotnet-reliability",
+      "description": "Skills that help coding agents get .NET backend reliability right. Currently: dotnet-di-lifetimes (experimental).",
+      "version": "0.1.0",
+      "category": "development",
+      "keywords": ["dotnet", "csharp", "dependency-injection", "reliability"],
+      "homepage": "https://github.com/deveshk80/dotnet-reliability-skills",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/deveshk80/dotnet-reliability-skills.git",
+        "ref": "v0.1.0"
+      },
+      "skills": ["./skills/dotnet-di-lifetimes"],
+      "strict": false
+    }
+  ]
+}
