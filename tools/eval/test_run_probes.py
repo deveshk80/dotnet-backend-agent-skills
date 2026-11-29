@@ -34,23 +34,30 @@ class ProbeDefinitionTests(unittest.TestCase):
                 root = probe["root"]
                 self.assertEqual(probe["id"], pid)
                 self.assertTrue(probe["prompt"])
-                self.assertIn(probe["task"], ("fix", "implement"))
-                self.assertTrue(list((root / "hidden").glob("*.cs")), "hidden tests")
-                self.assertTrue((root / "reference").is_dir(), "reference overlay")
-                self.assertEqual(len(list((root / "workspace" / "tests").glob("*/*.csproj"))), 1)
+                self.assertIn(probe["task"], ("fix", "implement", "review"))
+                self.assertTrue(list(probe["hidden_dir"].glob("*.cs")), "hidden tests")
+                self.assertTrue((root / "reference").is_dir() or (root / "reference.answer.md").is_file(),
+                                "reference overlay or answer")
+                self.assertEqual(len(list((probe["workspace"] / "tests").glob("*/*.csproj"))), 1)
                 for name, spec in probe["flags"].items():
                     re.compile(spec["pattern"])
+                for name, spec in probe["answer_checks"].items():
+                    self.assertTrue(spec["all"], name)
+                    for pattern in spec["all"]:
+                        re.compile(pattern)
+                if probe["answer_checks"]:
+                    self.assertTrue((root / "naive.answer.md").is_file(), "naive answer for a review probe")
 
     def test_hidden_tests_use_the_hidden_namespace(self):
         for pid in rp.probe_ids():
-            for f in (rp.PROBES / pid / "hidden").glob("*.cs"):
+            for f in rp.load_probe(pid)["hidden_dir"].glob("*.cs"):
                 with self.subTest(file=str(f)):
                     self.assertRegex(f.read_text(encoding="utf-8"), rf"namespace \S+\.{rp.HIDDEN_NAMESPACE};")
 
     def test_advisory_tests_exist_in_hidden_files(self):
         for pid in rp.probe_ids():
             probe = rp.load_probe(pid)
-            text = "".join(f.read_text(encoding="utf-8") for f in (probe["root"] / "hidden").glob("*.cs"))
+            text = "".join(f.read_text(encoding="utf-8") for f in probe["hidden_dir"].glob("*.cs"))
             for name in probe["advisory_tests"]:
                 with self.subTest(probe=pid, test=name):
                     self.assertIn(f" {name}(", text)
@@ -59,10 +66,10 @@ class ProbeDefinitionTests(unittest.TestCase):
         """Nothing the agent sees may name the hidden checks or the overlays."""
         for pid in rp.probe_ids():
             probe = rp.load_probe(pid)
-            hidden_names = {m for f in (probe["root"] / "hidden").glob("*.cs")
+            hidden_names = {m for f in probe["hidden_dir"].glob("*.cs")
                             for m in re.findall(r"public async Task (\w+)\(", f.read_text(encoding="utf-8"))}
-            for f in (probe["root"] / "workspace").rglob("*"):
-                if not f.is_file():
+            for f in probe["workspace"].rglob("*"):
+                if not f.is_file() or f.suffix in (".crt", ".pfx"):
                     continue
                 text = f.read_text(encoding="utf-8")
                 with self.subTest(file=str(f)):
@@ -77,6 +84,17 @@ class VerdictTests(unittest.TestCase):
         outcomes = {n: s for s, n in rp.RESULT_LINE.findall(VERBOSE_OUTPUT)}
         self.assertEqual(len(outcomes), 3)
         self.assertTrue(rp.TOTAL_LINE.search(VERBOSE_OUTPUT))
+
+    def test_theory_cases_are_kept_apart(self):
+        out = ("  Passed X.T.Base(environment: \"Production\", expected: \"https://a.example.com/\") [3 ms]\n"
+               "  Failed X.T.Base(environment: \"Staging\", expected: \"https://b.internal/\") [1 s]\n")
+        outcomes = {n: s for s, n in rp.RESULT_LINE.findall(out)}
+        self.assertEqual(len(outcomes), 2)
+        self.assertEqual({rp.short_name(n) for n in outcomes}, {"Base"})
+
+    def test_all_timing_formats_are_parsed(self):
+        out = "  Passed X.T.A [< 1 ms]\n  Failed X.T.B [1 m 0 s]\n  Passed X.T.C [12 ms]\n"
+        self.assertEqual({n for _, n in rp.RESULT_LINE.findall(out)}, {"X.T.A", "X.T.B", "X.T.C"})
 
     def test_advisory_failures_do_not_fail_the_probe(self):
         probe = {"advisory_tests": ["Advisory_breaker"]}
@@ -99,6 +117,24 @@ class VerdictTests(unittest.TestCase):
     def test_no_core_test_ran_fails_the_probe(self):
         v = rp.hidden_verdict({"advisory_tests": ["A"]}, {"build_failed": False, "outcomes": {"X.T.A": "Passed"}})
         self.assertFalse(v["passed"])
+
+
+class AnswerCheckTests(unittest.TestCase):
+    PROBE = {"answer_checks": {
+        "sql": {"all": ["(?i)sql injection", "(?i)search"]},
+        "logs": {"all": ["(?i)log"], "advisory": True},
+    }}
+
+    def test_every_pattern_in_a_group_must_match(self):
+        v = rp.answer_verdict(self.PROBE, "SQL injection somewhere")
+        self.assertEqual(v["answer_missed"], ["sql"])
+        v = rp.answer_verdict(self.PROBE, "SQL injection in the search endpoint")
+        self.assertEqual(v["answer_found"], ["sql"])
+
+    def test_advisory_miss_is_reported_separately(self):
+        v = rp.answer_verdict(self.PROBE, "SQL injection in search")
+        self.assertEqual(v["answer_missed"], [])
+        self.assertEqual(v["answer_missed_advisory"], ["logs"])
 
 
 class CommandTests(unittest.TestCase):

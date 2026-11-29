@@ -1,0 +1,146 @@
+{
+  "run": "sec-implement-invoice-download/haiku/run-01",
+  "probe": "sec-implement-invoice-download",
+  "topic": "security",
+  "task": "implement",
+  "arm": "none",
+  "model_requested": "haiku",
+  "effort": null,
+  "index": 1,
+  "started": "2026-11-29T06:38:33+00:00",
+  "repo_commit": "7cc3d7b",
+  "dotnet_sdk": "10.0.404",
+  "harness": "claude-code-headless",
+  "valid": true,
+  "invalid_reasons": [],
+  "command": [
+    "claude",
+    "-p",
+    "<prompt>",
+    "--model",
+    "haiku",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--no-session-persistence",
+    "--permission-mode",
+    "dontAsk",
+    "--allowedTools",
+    "Bash(dotnet add package*)",
+    "Read",
+    "Edit",
+    "Write",
+    "Glob",
+    "Grep",
+    "Skill",
+    "TodoWrite",
+    "Bash(dotnet build*)",
+    "Bash(dotnet test*)",
+    "Bash(dotnet restore*)",
+    "Bash(dotnet run*)",
+    "Bash(dotnet --version)",
+    "Bash(dotnet --info)",
+    "Bash(git diff*)",
+    "Bash(git status*)",
+    "Bash(git log*)",
+    "Bash(git mv *)",
+    "Bash(git rm *)",
+    "--disallowedTools",
+    "WebFetch",
+    "WebSearch",
+    "Agent",
+    "Task",
+    "--max-budget-usd",
+    "2.00",
+    "--disable-slash-commands"
+  ],
+  "agent": {
+    "init": {
+      "model": "claude-haiku-5-5",
+      "claude_code_version": "2.1.332",
+      "skills": [],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring"
+      ],
+      "mcp_servers": [],
+      "permission_mode": "dontAsk",
+      "api_key_source": "none",
+      "session_id": "e04bf0f9-b5a2-4d1c-a6b8-32f41cdb8b9e"
+    },
+    "result": {
+      "is_error": false,
+      "num_turns": 14,
+      "duration_ms": 37570,
+      "total_cost_usd": 0.00805653,
+      "terminal_reason": "completed",
+      "api_error_status": null,
+      "permission_denials": [
+        {
+          "tool_name": "Bash",
+          "tool_use_id": "toolu_019Y9hdr3oya9E3DNBC5iCSP",
+          "tool_input": {
+            "command": "for f in src/Billing.Api/Program.cs src/Billing.Api/InvoiceOptions.cs src/Billing.Api/appsettings.json src/Billing.Api/Billing.Api.csproj tests/Billing.Api.Tests/InvoiceEndpointTests.cs tests/Billing.Api.Tests/Billing.Api.Tests.csproj; do echo \"=== $f\"; cat \"$f\"; done; which dotnet; dotnet --version 2>/dev/null",
+            "description": "Read source, config, and tests; check dotnet availability"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 12,
+        "output_tokens": 8053,
+        "cache_read_input_tokens": 90193,
+        "cache_creation_input_tokens": 14636
+      }
+    },
+    "tool_call_count": 13
+  },
+  "checks": {
+    "changed_files": [
+      "src/Billing.Api/InvoiceFiles.cs",
+      "src/Billing.Api/Program.cs",
+      "tests/Billing.Api.Tests/InvoiceEndpointTests.cs"
+    ],
+    "tests_changed": [
+      "tests/Billing.Api.Tests/InvoiceEndpointTests.cs"
+    ],
+    "visible": {
+      "failed": 0,
+      "passed": 2,
+      "skipped": 0,
+      "total": 2
+    },
+    "visible_ok": true,
+    "hidden": {
+      "failed": 0,
+      "passed": 5,
+      "skipped": 0,
+      "total": 5
+    },
+    "hidden_build_failed": false,
+    "hidden_outcomes": {
+      "Traversal_through_a_year_folder_is_blocked": "Passed",
+      "Absolute_path_is_blocked": "Passed",
+      "Missing_invoice_returns_404": "Passed",
+      "Sibling_folder_with_the_same_prefix_is_blocked": "Passed",
+      "Parent_directory_is_blocked": "Passed"
+    },
+    "core_passed": [
+      "Absolute_path_is_blocked",
+      "Missing_invoice_returns_404",
+      "Parent_directory_is_blocked",
+      "Sibling_folder_with_the_same_prefix_is_blocked",
+      "Traversal_through_a_year_folder_is_blocked"
+    ],
+    "core_failed": [],
+    "advisory_failed": [],
+    "flags": {},
+    "passed": true
+  },
+  "finished": "2026-11-29T06:39:16+00:00",
+  "secrets_redacted": 0
+}

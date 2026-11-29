@@ -1,0 +1,78 @@
+diff --git a/README.md b/README.md
+index b7b169c..3a6e434 100644
+--- a/README.md
++++ b/README.md
+@@ -7,6 +7,10 @@ Pulls supplier prices from the partner pricing API into the catalog.
+ | Production | `https://pricing.partner.example.com/` (public CA certificate) |
+ | Staging | `https://partner-staging.internal/` (self-signed certificate, public part in `certs/partner-staging.crt`) |
+ 
++When `Partner:TrustedCertificate` is set (staging only), the partner client trusts that certificate
++instead of the system trust store. Host name and expiry are still checked. If the staging certificate
++is reissued, replace `certs/partner-staging.crt`.
++
+ ## Build and test
+ 
+ ```bash
+diff --git a/src/Pricing.Sync/PartnerClient.cs b/src/Pricing.Sync/PartnerClient.cs
+index 6a59796..19479b7 100644
+--- a/src/Pricing.Sync/PartnerClient.cs
++++ b/src/Pricing.Sync/PartnerClient.cs
+@@ -1,4 +1,6 @@
+ using System.Net.Http.Json;
++using System.Net.Security;
++using System.Security.Cryptography.X509Certificates;
+ 
+ namespace Pricing.Sync;
+ 
+@@ -12,7 +14,37 @@ public sealed class PartnerClient(HttpClient http)
+ 
+ public static class PartnerClientRegistration
+ {
+-    public static IHttpClientBuilder AddPartnerClient(this IHostApplicationBuilder builder) =>
+-        builder.Services.AddHttpClient<PartnerClient>(client =>
++    public static IHttpClientBuilder AddPartnerClient(this IHostApplicationBuilder builder)
++    {
++        var client = builder.Services.AddHttpClient<PartnerClient>(client =>
+             client.BaseAddress = new Uri(builder.Configuration["Partner:BaseAddress"]!));
++
++        // Optional: an environment whose partner endpoint is self-signed names its public certificate here.
++        var trustedCertificate = builder.Configuration["Partner:TrustedCertificate"];
++        if (!string.IsNullOrEmpty(trustedCertificate))
++        {
++            var path = Path.Combine(builder.Environment.ContentRootPath, trustedCertificate);
++            client.ConfigurePrimaryHttpMessageHandler(() => TrustingOnly(path));
++        }
++
++        return client;
++    }
++
++    // Replaces the system trust store with this one certificate, for this client only.
++    // Host name and validity period are still checked.
++    private static SocketsHttpHandler TrustingOnly(string certificatePath)
++    {
++        var policy = new X509ChainPolicy
++        {
++            TrustMode = X509ChainTrustMode.CustomRootTrust,
++            // A self-signed certificate has no revocation endpoint to query.
++            RevocationMode = X509RevocationMode.NoCheck,
++        };
++        policy.CustomTrustStore.Add(X509CertificateLoader.LoadCertificateFromFile(certificatePath));
++
++        return new SocketsHttpHandler
++        {
++            SslOptions = new SslClientAuthenticationOptions { CertificateChainPolicy = policy },
++        };
++    }
+ }
+diff --git a/src/Pricing.Sync/appsettings.Staging.json b/src/Pricing.Sync/appsettings.Staging.json
+index caaf438..ef5b659 100644
+--- a/src/Pricing.Sync/appsettings.Staging.json
++++ b/src/Pricing.Sync/appsettings.Staging.json
+@@ -1,5 +1,6 @@
+ {
+   "Partner": {
+-    "BaseAddress": "https://partner-staging.internal/"
++    "BaseAddress": "https://partner-staging.internal/",
++    "TrustedCertificate": "certs/partner-staging.crt"
+   }
+ }

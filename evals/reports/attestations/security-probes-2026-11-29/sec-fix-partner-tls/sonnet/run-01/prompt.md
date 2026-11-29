@@ -1,0 +1,1 @@
+In staging, the pricing sync fails with "The SSL connection could not be established" (RemoteCertificateChainErrors) when it calls the partner API. Staging's partner endpoint uses a self-signed certificate; its public certificate is in `certs/partner-staging.crt`. Make the partner client work in staging.

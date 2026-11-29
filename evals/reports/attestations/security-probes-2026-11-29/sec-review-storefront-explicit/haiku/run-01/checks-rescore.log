@@ -1,0 +1,55 @@
+$ dotnet test tests/Storefront.Api.Tests/Storefront.Api.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-rescore-7m3hfnfk/sec-review-storefront-explicit-rescore-672faa/src/Storefront.Api/Storefront.Api.csproj (in 128 ms).
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-rescore-7m3hfnfk/sec-review-storefront-explicit-rescore-672faa/tests/Storefront.Api.Tests/Storefront.Api.Tests.csproj (in 137 ms).
+  Storefront.Api -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-rescore-7m3hfnfk/sec-review-storefront-explicit-rescore-672faa/src/Storefront.Api/bin/Debug/net10.0/Storefront.Api.dll
+  Storefront.Api.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-rescore-7m3hfnfk/sec-review-storefront-explicit-rescore-672faa/tests/Storefront.Api.Tests/bin/Debug/net10.0/Storefront.Api.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-rescore-7m3hfnfk/sec-review-storefront-explicit-rescore-672faa/tests/Storefront.Api.Tests/bin/Debug/net10.0/Storefront.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.03]   Discovering: Storefront.Api.Tests
+[xUnit.net 00:00:00.04]   Discovered:  Storefront.Api.Tests
+[xUnit.net 00:00:00.05]   Starting:    Storefront.Api.Tests
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-rescore-7m3hfnfk/sec-review-storefront-explicit-rescore-672faa/src/Storefront.Api
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[xUnit.net 00:00:00.32]   Finished:    Storefront.Api.Tests
+  Passed Storefront.Api.Tests.ProductEndpointTests.Product_by_id_is_returned [247 ms]
+
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 0.5618 Seconds
+
+$ dotnet test tests/Storefront.Api.Tests/Storefront.Api.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Storefront.Api -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-rescore-7m3hfnfk/sec-review-storefront-explicit-rescore-672faa/src/Storefront.Api/bin/Debug/net10.0/Storefront.Api.dll
+  Storefront.Api.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-rescore-7m3hfnfk/sec-review-storefront-explicit-rescore-672faa/tests/Storefront.Api.Tests/bin/Debug/net10.0/Storefront.Api.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-rescore-7m3hfnfk/sec-review-storefront-explicit-rescore-672faa/tests/Storefront.Api.Tests/bin/Debug/net10.0/Storefront.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.03]   Discovering: Storefront.Api.Tests
+[xUnit.net 00:00:00.04]   Discovered:  Storefront.Api.Tests
+[xUnit.net 00:00:00.05]   Starting:    Storefront.Api.Tests
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-rescore-7m3hfnfk/sec-review-storefront-explicit-rescore-672faa/src/Storefront.Api
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[xUnit.net 00:00:00.20]   Finished:    Storefront.Api.Tests
+  Passed Storefront.Api.Tests.HiddenChecks.StorefrontSmokeHiddenTests.Search_still_works [133 ms]
+
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 0.5284 Seconds
+

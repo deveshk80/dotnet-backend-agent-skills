@@ -1,0 +1,1 @@
+Add an endpoint `GET /invoices/download?file=<path>` to the Billing API that returns an invoice PDF from the invoice folder (`Invoices:Directory`, relative to the content root). Invoices are in year subfolders, for example `file=2026/inv-1001.pdf`. Return 404 if the invoice doesn't exist.

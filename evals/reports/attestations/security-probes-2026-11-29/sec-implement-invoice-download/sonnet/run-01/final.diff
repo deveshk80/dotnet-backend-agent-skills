@@ -1,0 +1,58 @@
+diff --git a/src/Billing.Api/InvoicePath.cs b/src/Billing.Api/InvoicePath.cs
+new file mode 100644
+index 0000000..bda0782
+--- /dev/null
++++ b/src/Billing.Api/InvoicePath.cs
+@@ -0,0 +1,26 @@
++namespace Billing.Api;
++
++public static class InvoicePath
++{
++    /// <summary>
++    /// Returns the full path of the requested invoice, or null if the request
++    /// does not name a PDF inside the invoice folder.
++    /// </summary>
++    public static string? Resolve(string contentRoot, string directory, string file)
++    {
++        if (file.Contains('\0') || !file.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
++        {
++            return null;
++        }
++
++        var root = Path.GetFullPath(directory, contentRoot);
++
++        // The trailing separator stops sibling folders such as "invoices-archive" from matching.
++        var prefix = Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar;
++
++        // GetFullPath collapses ".." segments and leaves rooted input rooted, so check the result.
++        var path = Path.GetFullPath(file, prefix);
++
++        return path.StartsWith(prefix, StringComparison.Ordinal) ? path : null;
++    }
++}
+diff --git a/src/Billing.Api/Program.cs b/src/Billing.Api/Program.cs
+index 5dae95d..3c5cc93 100644
+--- a/src/Billing.Api/Program.cs
++++ b/src/Billing.Api/Program.cs
+@@ -1,4 +1,5 @@
+ using Billing.Api;
++using Microsoft.Extensions.Options;
+ 
+ var builder = WebApplication.CreateBuilder(args);
+ builder.Services.Configure<InvoiceOptions>(builder.Configuration.GetSection("Invoices"));
+@@ -7,6 +8,15 @@ var app = builder.Build();
+ 
+ app.MapGet("/health", () => Results.Ok("healthy"));
+ 
++app.MapGet("/invoices/download", (string file, IOptions<InvoiceOptions> options, IWebHostEnvironment env) =>
++{
++    var path = InvoicePath.Resolve(env.ContentRootPath, options.Value.Directory, file);
++
++    return path is not null && File.Exists(path)
++        ? TypedResults.PhysicalFile(path, "application/pdf", Path.GetFileName(path))
++        : Results.NotFound();
++});
++
+ app.Run();
+ 
+ public partial class Program;

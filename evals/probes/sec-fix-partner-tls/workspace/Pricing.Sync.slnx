@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Pricing.Sync/Pricing.Sync.csproj" />
+  <Project Path="tests/Pricing.Sync.Tests/Pricing.Sync.Tests.csproj" />
+</Solution>

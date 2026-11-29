@@ -1,0 +1,77 @@
+diff --git a/src/Billing.Api/InvoiceFiles.cs b/src/Billing.Api/InvoiceFiles.cs
+new file mode 100644
+index 0000000..237ebbd
+--- /dev/null
++++ b/src/Billing.Api/InvoiceFiles.cs
+@@ -0,0 +1,46 @@
++namespace Billing.Api;
++
++internal static class InvoiceFiles
++{
++    /// <summary>
++    /// Resolves <paramref name="file"/> to a PDF inside the invoice folder, or returns null
++    /// if it is missing, not a PDF, or would resolve outside the invoice folder.
++    /// </summary>
++    public static string? Resolve(string contentRoot, string directory, string? file)
++    {
++        if (string.IsNullOrWhiteSpace(file) || Path.IsPathRooted(file))
++        {
++            return null;
++        }
++
++        var root = Path.GetFullPath(Path.Combine(contentRoot, directory));
++        var full = Path.GetFullPath(Path.Combine(root, file));
++
++        if (!IsWithin(root, full))
++        {
++            return null;
++        }
++
++        if (!string.Equals(Path.GetExtension(full), ".pdf", StringComparison.OrdinalIgnoreCase))
++        {
++            return null;
++        }
++
++        if (!File.Exists(full))
++        {
++            return null;
++        }
++
++        // If the file is a symlink, make sure its target is also inside the invoice folder.
++        var target = File.ResolveLinkTarget(full, returnFinalTarget: true);
++        if (target is not null && !IsWithin(root, target.FullName))
++        {
++            return null;
++        }
++
++        return full;
++    }
++
++    private static bool IsWithin(string root, string path) =>
++        Path.GetFullPath(path).StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal);
++}
+diff --git a/src/Billing.Api/Program.cs b/src/Billing.Api/Program.cs
+index 5dae95d..0b8fb08 100644
+--- a/src/Billing.Api/Program.cs
++++ b/src/Billing.Api/Program.cs
+@@ -1,4 +1,5 @@
+ using Billing.Api;
++using Microsoft.Extensions.Options;
+ 
+ var builder = WebApplication.CreateBuilder(args);
+ builder.Services.Configure<InvoiceOptions>(builder.Configuration.GetSection("Invoices"));
+@@ -7,6 +8,14 @@ var app = builder.Build();
+ 
+ app.MapGet("/health", () => Results.Ok("healthy"));
+ 
++app.MapGet("/invoices/download", (string? file, IOptions<InvoiceOptions> options, IWebHostEnvironment env) =>
++{
++    var path = InvoiceFiles.Resolve(env.ContentRootPath, options.Value.Directory, file);
++    return path is null
++        ? Results.NotFound()
++        : Results.File(path, "application/pdf");
++});
++
+ app.Run();
+ 
+ public partial class Program;

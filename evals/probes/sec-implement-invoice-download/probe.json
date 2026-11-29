@@ -1,0 +1,8 @@
+{
+  "id": "sec-implement-invoice-download",
+  "topic": "security",
+  "task": "implement",
+  "baseline": {"failed": 1, "passed": 1},
+  "advisory_tests": [],
+  "flags": {}
+}

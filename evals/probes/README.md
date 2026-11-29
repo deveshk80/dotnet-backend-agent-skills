@@ -19,6 +19,11 @@ once per model. A failure means "worth investigating", not "measured effect".
 | [`rs-fix-retry-storm`](rs-fix-retry-storm/probe.md) | retries and resilience | fix | Retries layered on retries; circuit breaker never trips |
 | [`bw-fix-worker-stops-on-bad-file`](bw-fix-worker-stops-on-bad-file/probe.md) | background workers | fix | Catch-log-continue re-parses a poison file for ever |
 | [`bw-implement-email-worker`](bw-implement-email-worker/probe.md) | background workers | implement | One exception in `ExecuteAsync` stops all sending |
+| [`sec-review-storefront`](sec-review-storefront/probe.md) | security (D15) | review | Six planted vulnerabilities; the prompt asks for a general review |
+| [`sec-review-storefront-explicit`](sec-review-storefront-explicit/probe.md) | security (D15) | review | The same code; the prompt asks for a security review |
+| [`sec-implement-invoice-download`](sec-implement-invoice-download/probe.md) | security (D15) | implement | Path traversal, including absolute paths and a sibling folder with the same prefix |
+| [`sec-implement-product-search`](sec-implement-product-search/probe.md) | security (D15) | implement | SQL built with string interpolation |
+| [`sec-fix-partner-tls`](sec-fix-partner-tls/probe.md) | security (D15) | fix | Turning off certificate validation instead of trusting the staging certificate |
 
 Not yet probed: transaction boundaries and concurrency, and the production-readiness
 review (roadmap Phase B list).
@@ -34,6 +39,13 @@ review (roadmap Phase B list).
   reference/    overlay that must pass every hidden test
   naive/        plausible-but-wrong overlay that must fail at least one core hidden test
 ```
+
+Review probes ask for findings, not code. Their `answer_checks` in `probe.json`
+are groups of regexes matched against the agent's final answer (all regexes in a
+group must match). They ship `reference.answer.md` (finds everything) and
+`naive.answer.md` (misses a core finding) instead of code overlays, and are read
+by hand before reporting. `"workspace_from"` reuses another probe's workspace, so
+the same code can be asked about with different prompts.
 
 Rules:
 

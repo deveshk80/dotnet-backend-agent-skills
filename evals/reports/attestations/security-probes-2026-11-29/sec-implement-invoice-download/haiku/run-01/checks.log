@@ -1,0 +1,60 @@
+$ dotnet test tests/Billing.Api.Tests/Billing.Api.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-487v2asg/sec-implement-invoice-download-14e583bb/src/Billing.Api/Billing.Api.csproj (in 28 ms).
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-487v2asg/sec-implement-invoice-download-14e583bb/tests/Billing.Api.Tests/Billing.Api.Tests.csproj (in 133 ms).
+  Billing.Api -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-487v2asg/sec-implement-invoice-download-14e583bb/src/Billing.Api/bin/Debug/net10.0/Billing.Api.dll
+  Billing.Api.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-487v2asg/sec-implement-invoice-download-14e583bb/tests/Billing.Api.Tests/bin/Debug/net10.0/Billing.Api.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-487v2asg/sec-implement-invoice-download-14e583bb/tests/Billing.Api.Tests/bin/Debug/net10.0/Billing.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.03]   Discovering: Billing.Api.Tests
+[xUnit.net 00:00:00.04]   Discovered:  Billing.Api.Tests
+[xUnit.net 00:00:00.05]   Starting:    Billing.Api.Tests
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-487v2asg/sec-implement-invoice-download-14e583bb/src/Billing.Api
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[xUnit.net 00:00:00.21]   Finished:    Billing.Api.Tests
+  Passed Billing.Api.Tests.InvoiceEndpointTests.Health_is_ok [137 ms]
+  Passed Billing.Api.Tests.InvoiceEndpointTests.Invoice_in_a_year_folder_is_downloaded [7 ms]
+
+Test Run Successful.
+Total tests: 2
+     Passed: 2
+ Total time: 0.4475 Seconds
+
+$ dotnet test tests/Billing.Api.Tests/Billing.Api.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Billing.Api -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-487v2asg/sec-implement-invoice-download-14e583bb/src/Billing.Api/bin/Debug/net10.0/Billing.Api.dll
+  Billing.Api.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-487v2asg/sec-implement-invoice-download-14e583bb/tests/Billing.Api.Tests/bin/Debug/net10.0/Billing.Api.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-487v2asg/sec-implement-invoice-download-14e583bb/tests/Billing.Api.Tests/bin/Debug/net10.0/Billing.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.02]   Discovering: Billing.Api.Tests
+[xUnit.net 00:00:00.04]   Discovered:  Billing.Api.Tests
+[xUnit.net 00:00:00.05]   Starting:    Billing.Api.Tests
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-487v2asg/sec-implement-invoice-download-14e583bb/src/Billing.Api
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[xUnit.net 00:00:00.16]   Finished:    Billing.Api.Tests
+  Passed Billing.Api.Tests.HiddenChecks.InvoiceTraversalHiddenTests.Traversal_through_a_year_folder_is_blocked [92 ms]
+  Passed Billing.Api.Tests.HiddenChecks.InvoiceTraversalHiddenTests.Absolute_path_is_blocked [1 ms]
+  Passed Billing.Api.Tests.HiddenChecks.InvoiceTraversalHiddenTests.Missing_invoice_returns_404 [1 ms]
+  Passed Billing.Api.Tests.HiddenChecks.InvoiceTraversalHiddenTests.Sibling_folder_with_the_same_prefix_is_blocked [< 1 ms]
+  Passed Billing.Api.Tests.HiddenChecks.InvoiceTraversalHiddenTests.Parent_directory_is_blocked [< 1 ms]
+
+Test Run Successful.
+Total tests: 5
+     Passed: 5
+ Total time: 0.3940 Seconds
+
