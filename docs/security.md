@@ -94,8 +94,12 @@ MSBuild can execute arbitrary commands, so treat each run as running untrusted
 code:
 
 - The agent gets file tools scoped to the workspace, `dotnet` build/test/run and
-  read-only git. Shell readers (`cat`, `find`, `grep`, `ls`) and web tools are
-  denied, so it can't read or send files outside the workspace through them.
+  read-only git. Web tools and subagents are denied. Shell readers (`cat`, `find`,
+  `grep`, `ls`) are denied too, but this is **not a security boundary**: `dotnet`
+  runs any code the agent writes, which can read whatever your user account can.
+  The denial distorted results (Haiku skipped building after a denied `cat`) and
+  is to be relaxed when evaluations resume; see
+  [`security-review-2026-11-29.md`](security-review-2026-11-29.md).
 - Credential-like environment variables are removed before the agent starts.
   Claude Code's own auth is kept.
 - Evidence files are scrubbed: the home directory becomes `~`, and anything
@@ -135,6 +139,14 @@ Repository tooling under `tools/` is not distributed to consumers and is still r
 ## AI-assisted content
 
 AI-drafted guidance is allowed with disclosure. The submitter remains accountable, a human domain reviewer approves technical claims, and copied third-party text beyond brief attributed quotation is not accepted.
+
+## Proportionality
+
+Controls are added only when they protect against this project's real risks
+(skill text reaching other people's agents; agent-written code running on the
+maintainer's machine). The 2026-11-29 review of every control, with keep,
+simplify and defer verdicts, is in
+[`security-review-2026-11-29.md`](security-review-2026-11-29.md).
 
 ## Residual risk
 

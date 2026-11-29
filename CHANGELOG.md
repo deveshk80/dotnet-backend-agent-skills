@@ -6,6 +6,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
+- Security proportionality review (`docs/security-review-2026-11-29.md`): every control with keep, simplify or defer verdicts. Decision D16: refocus on Phase A, evaluation tooling frozen, D15 deferred.
 - First security probe results (`evals/reports/security-probes-2026-11-29.md`, evidence under `evals/reports/attestations/security-probes-2026-11-29/`): 10 runs on Haiku and Sonnet, all passed after hand grading. One review pattern was widened after the run, and the affected run re-scored.
 - Security probes (D15: .NET backend security in scope, probes first): `sec-review-storefront` and `sec-review-storefront-explicit` (six planted vulnerabilities, general and security prompts), `sec-implement-invoice-download` (path traversal), `sec-implement-product-search` (SQL injection) and `sec-fix-partner-tls` (TLS validation). The probe runner gains answer checks for review probes, shared workspaces, and test names that keep theory cases apart.
 - Phase B baseline probes (roadmap B2): 8 small no-skill .NET tasks across message consumers, outbox, retries/resilience and background workers (`evals/probes/`), each with hidden behavioural tests, a reference overlay and a naive overlay; runner `tools/eval/run_probes.py` (`verify`, `run`, `summarize`) and runbook `evals/runbook/probes.md`. CI verifies every probe without a model, in its own workflow (`probes.yml`) that runs only when probes or the runner change, weekly and on demand, with probes verified in parallel.

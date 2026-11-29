@@ -11,6 +11,12 @@ sequencing, this page wins.
 
 ## Where we are
 
+> **Refocus (2026-11-29, D16):** Phase A comes first. Evaluation tooling is
+> frozen: no new probes, runner features or topics until v0.1 ships. Phase B
+> probes found one real gap (message consumers, Haiku only) and no security gap
+> (D15 deferred). Security controls were reviewed for proportionality in
+> [`security-review-2026-11-29.md`](security-review-2026-11-29.md).
+
 - **One experimental skill**, `dotnet-di-lifetimes`. The guidance is solid, but
   the Phase 1 report (`evals/reports/dotnet-di-lifetimes-2026-11-28.md`) found
   no measurable correctness gain: current models already handle DI lifetimes
@@ -75,7 +81,7 @@ skills. A real user and real feedback are worth more than skill number two.
 | A3 | **Copy-install guides** in `adapters/` for Copilot (`.github/skills/`), Codex (`.agents/skills/`) and Cursor | Each guide gives the exact target path, how to remove it, and its test status (tested / free-tier spot check / untested) |
 | A4 | **Guardrails snippet** per skill: `skills/<name>/guardrails.md`, up to 10 always-on rules for `AGENTS.md`, `CLAUDE.md` or `copilot-instructions.md` | ✅ Done 2026-11-28 for `dotnet-di-lifetimes` (7 rules); validator enforces the snippet rules |
 | A5 | **README rewrite** for users: problem → 60-second install → before/after example → what was measured → limits | Decision codes and governance moved below the fold or into `docs/`; the first screen has no internal jargon |
-| A6 | **Before/after demo**: one real transcript pair from the headless runner where the skill changed the outcome or explanation | Committed under `examples/` with model and version; claims match the evidence exactly |
+| A6 | **Before/after demo**: one real transcript pair from the headless runner where the skill changed the outcome or explanation | Committed under `examples/` with model and version; claims match the evidence exactly. **Not in v0.1 (D16):** no run shows `dotnet-di-lifetimes` changing an outcome, so none is invented; revisit with the message-consumer skill |
 | A7 | **Contributor terms** (D3): ~~pick DCO or CLA~~ **done 2026-11-28: DCO**, sign-off checked in CI | ✅ |
 | A8 | **Release v0.1.0** (D10): make the repo public (D12), turn on S1–S3 the same day, then tag; release notes from `CHANGELOG.md` | Repo public; S1–S3 verified on; GitHub release exists; skill `maturity` stays `experimental` |
 | A9 | Fix remaining stale status text (`examples/README.md`, `packs/README.md`, `CONTRIBUTING.md`) | Validator clean; no "no skill exists" statements remain |
@@ -120,7 +126,7 @@ Candidate topics to probe, all inside the reliability focus (unranked until B2 r
   transactions avoided, `DbContext` across threads.
 - **Production-readiness review**: evidence-based findings across the above.
 
-- **.NET backend security (D15)**: vulnerabilities in ASP.NET Core and worker code. Probes first: five probes added 2026-11-29 (review with general and explicit prompts, path traversal, SQL injection, TLS validation). **Run 2026-11-29** ([report](../evals/reports/security-probes-2026-11-29.md)): Haiku and Sonnet passed 10/10; no security skill is justified by these probes. Next candidates are less-documented issues (SSRF, over-posting, IDOR, JWT settings, CORS).
+- **.NET backend security (D15, deferred by D16)**: vulnerabilities in ASP.NET Core and worker code. Probes first: five probes added 2026-11-29 (review with general and explicit prompts, path traversal, SQL injection, TLS validation). **Run 2026-11-29** ([report](../evals/reports/security-probes-2026-11-29.md)): Haiku and Sonnet passed 10/10; no security skill is justified by these probes. Next candidates are less-documented issues (SSRF, over-posting, IDOR, JWT settings, CORS).
 
 Out of focus (already covered by `dotnet/skills`): EF Core query tuning, test
 frameworks, migrations, MSBuild.
