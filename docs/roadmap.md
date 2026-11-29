@@ -31,7 +31,9 @@ sequencing, this page wins.
   headless Claude Code runner with usage limits. Frozen beyond maintenance
   until user reports give a reason to measure something new.
 - **Launched 2026-11-29 (D1).** Next: triage incoming "agent got it wrong"
-  reports weekly (D2); contributor tiers are documented (D4).
+  reports weekly (D2); contributor tiers are documented (D4). Every Phase B
+  topic has now been probed; only message consumers showed a failure, so new
+  skills wait for user reports.
 
 ## Landscape and positioning (checked 2026-11-28)
 
@@ -126,7 +128,9 @@ Candidate topics to probe, all inside the reliability focus (unranked until B2 r
 - **Background workers**: `BackgroundService` lifetime, scope per unit of work,
   cancellation, crash-on-exception behaviour, concurrency limits.
 - **Transaction boundaries and concurrency**: optimistic concurrency, distributed
-  transactions avoided, `DbContext` across threads.
+  transactions avoided, `DbContext` across threads. **Probed 2026-11-29**
+  ([report](../evals/reports/probes-tc-2026-11-29.md)): Haiku 0/6 and Sonnet 0/2
+  failures on lost-update and double-booking probes; dropped.
 - **Production-readiness review**: evidence-based findings across the above.
 
 - **.NET backend security (D15, deferred by D16)**: vulnerabilities in ASP.NET Core and worker code. Probes first: five probes added 2026-11-29 (review with general and explicit prompts, path traversal, SQL injection, TLS validation). **Run 2026-11-29** ([report](../evals/reports/security-probes-2026-11-29.md)): Haiku and Sonnet passed 10/10; no security skill is justified by these probes. Next candidates are less-documented issues (SSRF, over-posting, IDOR, JWT settings, CORS).

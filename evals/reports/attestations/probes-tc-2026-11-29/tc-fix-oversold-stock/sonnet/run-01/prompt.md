@@ -1,0 +1,1 @@
+Customers are being sold more units than we have. Yesterday SKU-1042 had 5 units in stock and 9 reservations were accepted for it, one unit each. Fix the Inventory service so it never reserves more than the available stock.

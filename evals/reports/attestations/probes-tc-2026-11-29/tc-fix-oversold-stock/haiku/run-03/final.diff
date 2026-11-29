@@ -1,0 +1,42 @@
+diff --git a/src/Inventory/ReservationService.cs b/src/Inventory/ReservationService.cs
+index b39ffcb..8c6c551 100644
+--- a/src/Inventory/ReservationService.cs
++++ b/src/Inventory/ReservationService.cs
+@@ -10,18 +10,25 @@ public sealed class ReservationService(InventoryDbContext db, IReservationPolicy
+     {
+         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+ 
+-        var product = await db.Products.SingleOrDefaultAsync(p => p.Id == productId, cancellationToken);
+-        if (product is null || product.Stock < quantity)
++        // Read-then-write on Stock is not safe: several instances can read the same value and all
++        // succeed. The check and the decrement therefore happen in one conditional UPDATE, so the
++        // database only applies it while enough stock remains.
++        if (!await policy.IsAllowedAsync(customerId, productId, quantity, cancellationToken))
+         {
+             return false;
+         }
+ 
+-        if (!await policy.IsAllowedAsync(customerId, productId, quantity, cancellationToken))
++        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
++
++        var decremented = await db.Products
++            .Where(p => p.Id == productId && p.Stock >= quantity)
++            .ExecuteUpdateAsync(s => s.SetProperty(p => p.Stock, p => p.Stock - quantity), cancellationToken);
++        if (decremented == 0)
+         {
++            // Unknown product, or not enough stock left.
+             return false;
+         }
+ 
+-        product.Stock -= quantity;
+         db.Reservations.Add(new Reservation
+         {
+             ProductId = productId,
+@@ -30,6 +37,7 @@ public sealed class ReservationService(InventoryDbContext db, IReservationPolicy
+             CreatedAt = clock.GetUtcNow(),
+         });
+         await db.SaveChangesAsync(cancellationToken);
++        await transaction.CommitAsync(cancellationToken);
+         return true;
+     }
+ }

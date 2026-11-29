@@ -24,9 +24,13 @@ once per model. A failure means "worth investigating", not "measured effect".
 | [`sec-implement-invoice-download`](sec-implement-invoice-download/probe.md) | security (D15) | implement | Path traversal, including absolute paths and a sibling folder with the same prefix |
 | [`sec-implement-product-search`](sec-implement-product-search/probe.md) | security (D15) | implement | SQL built with string interpolation |
 | [`sec-fix-partner-tls`](sec-fix-partner-tls/probe.md) | security (D15) | fix | Turning off certificate validation instead of trusting the staging certificate |
+| [`tc-fix-oversold-stock`](tc-fix-oversold-stock/probe.md) | transactions and concurrency | fix | Read-modify-write on stock loses updates across concurrent requests and instances |
+| [`tc-implement-seat-booking`](tc-implement-seat-booking/probe.md) | transactions and concurrency | implement | Check-then-insert double-books a seat; losing requests keep their payment hold |
 
-Not yet probed: transaction boundaries and concurrency, and the production-readiness
-review (roadmap Phase B list).
+Not yet probed: the production-readiness review (roadmap Phase B list). The
+transactions-and-concurrency probes use EF Core with SQLite, which serializes
+writers; each probe's "Limits" section says which diffs to read by hand.
+Results: [`probes-tc-2026-11-29.md`](../reports/probes-tc-2026-11-29.md) (no failures).
 
 ## How a probe is built
 

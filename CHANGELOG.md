@@ -9,6 +9,10 @@ All notable changes to this project are documented here. Format based on [Keep a
 - Docs: roadmap status and compatibility matrix updated for v0.2.0 (GitHub install of both skills tested).
 - `CONTRIBUTING.md`: two contributor tiers (experimental, beta/stable); failure reports are the main way to help; the maintainer runs evaluations (D4).
 
+### Added
+
+- Probes `tc-fix-oversold-stock` and `tc-implement-seat-booking` (transactions and concurrency, EF Core + SQLite) and their report: Haiku 0/6 and Sonnet 0/2 failures, so no skill for this topic.
+
 ## [0.2.0] - 2026-11-29
 
 Adds `dotnet-message-consumers` 0.1.0 (experimental) to the Claude Code plugin
