@@ -7,6 +7,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 ### Changed
 
 - Docs: roadmap status and compatibility matrix updated for v0.2.0 (GitHub install of both skills tested).
+- `CONTRIBUTING.md`: two contributor tiers (experimental, beta/stable); failure reports are the main way to help; the maintainer runs evaluations (D4).
 
 ## [0.2.0] - 2026-11-29
 

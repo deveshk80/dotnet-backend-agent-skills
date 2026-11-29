@@ -30,8 +30,8 @@ sequencing, this page wins.
 - **Evaluation machinery**: benchmark, scenarios, scoring, a validator, and a
   headless Claude Code runner with usage limits. Frozen beyond maintenance
   until user reports give a reason to measure something new.
-- **No users or reports yet.** The next step is the launch post (D1), so the
-  "agent got it wrong" template (B1) and triage (D2) have input.
+- **Launched 2026-11-29 (D1).** Next: triage incoming "agent got it wrong"
+  reports weekly (D2); contributor tiers are documented (D4).
 
 ## Landscape and positioning (checked 2026-11-28)
 
@@ -148,10 +148,10 @@ frameworks, migrations, MSBuild.
 
 | # | Task | Done when |
 |---|---|---|
-| D1 | Launch post: the problem, the measured results (including where skills didn't help), install steps | Published where .NET developers are; links back to the issue template |
+| D1 | Launch post: the problem, the measured results (including where skills didn't help), install steps | Published where .NET developers are; links back to the issue template. ✅ **Posted 2026-11-29** by the maintainer (draft kept outside the repo) |
 | D2 | Triage routine: weekly look at "agent got it wrong" reports; each one becomes a scenario, a skill fix, or a documented "out of scope" | Each report gets a response within 7 days |
 | D3 | Maintenance: re-check version-sensitive claims each quarter and on every .NET release; update `last-reviewed` | Validator staleness warning stays clean |
-| D4 | Lower the bar for contributors: "experimental" skills accepted with scenarios only; the maintainer runs the evaluation | `CONTRIBUTING.md` documents the two tiers |
+| D4 | Lower the bar for contributors: "experimental" skills accepted with scenarios only; the maintainer runs the evaluation | `CONTRIBUTING.md` documents the two tiers. ✅ **Done 2026-11-29** |
 
 ## How we measure usefulness
 
