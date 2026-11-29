@@ -4,6 +4,15 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.1.0] - 2026-11-29
+
+First public release. One experimental skill, `dotnet-di-lifetimes` 0.1.1, installable
+as a Claude Code plugin (`dotnet-reliability`) or by copying the skill folder.
+Evaluations found no measurable correctness gain over a no-skill baseline on
+current models; see the reports linked in the README.
+
 ### Added
 
 - Install paths (roadmap A2, A3): a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`, plugin `dotnet-reliability` pinned to `v0.1.0`) and one install page, `adapters/README.md`, covering the plugin, copying the skill folder for Claude Code, Copilot, Codex and Cursor, and the optional guardrails snippet.
@@ -45,15 +54,16 @@ All notable changes to this project are documented here. Format based on [Keep a
 - README rewritten for users (roadmap A5): what the skill prevents, install, what was measured (including no measurable correctness gain), the next skill and limits; contributor and governance detail moved below the fold. Out-of-date status text fixed in `CONTRIBUTING.md` and `SUPPORT.md` (A9).
 - `dotnet-di-lifetimes` 0.1.0 → 0.1.1: metadata now records the agent runs behind the activation results. A `description` revision (question-shaped wording, 620 → 986 characters) was trialled and **reverted**: the second activation pass fell from 7/12 to 3/11 and moved none of the five target prompts, while four previously-firing prompts stopped citing the skill. Results and reasoning: `evals/activation/dotnet-di-lifetimes.md`.
 
-### Not yet present
+### Known limits
 
-- Baseline measurements, three-arm runs, activation results and any evaluation report. Q4 approved the `$50` cap on 2026-11-20, so these runs are authorized but have not been executed.
-- `.NET` compatibility tests beyond the local SDK used for the benchmark and examples.
-- `LICENSE` (D2 open).
-- Final contributor terms (D3 drafted, not selected).
-- Final public name (D11 open).
-- A run of the CI workflow on a remote runner (local delivery only, Q3).
+- One skill, labelled `experimental`: no external .NET review yet (D5).
+- Tested on Claude Code and GitHub Copilot only; Codex and Cursor paths are documented but untested.
+- No measurable correctness gain from the skill on current models (reports in `evals/reports/`).
 
 ## Release policy
 
-No version has been released. Versioning, breaking-change communication and experimental labeling are open decisions (D10). Do not tag or announce a release without maintainer approval.
+Decided in D10: each skill carries its own SemVer in `metadata.version`, and the
+repository is tagged `vMAJOR.MINOR.PATCH`. Install paths (the Claude Code plugin
+and the copy guide) pin to a release tag, never `main`, and release tags are
+protected from being moved or deleted. Skills stay `experimental` until they
+have an external review and a published evaluation.
