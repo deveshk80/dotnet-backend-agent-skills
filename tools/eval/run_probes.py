@@ -524,10 +524,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "rescore":
         work = Path(tempfile.mkdtemp(prefix="probe-rescore-"))
         try:
-            for run_dir in args.runs:
-                r = rescore(run_dir, work)
+            for run_path in args.runs:
+                r = rescore(run_path, work)
                 last = r["rescores"][-1]
-                print(f"{run_dir}: passed {last['previous_passed']} -> {last['passed']}"
+                print(f"{run_path}: passed {last['previous_passed']} -> {last['passed']}"
                       f"  core failed {r['checks']['core_failed']}")
         finally:
             shutil.rmtree(work, ignore_errors=True)
