@@ -1,6 +1,6 @@
 # Contributing
 
-> Status: v0.1, one experimental skill (`dotnet-di-lifetimes`). Contributions are accepted under the MIT license with a DCO sign-off on every commit (`git commit -s`).
+> Status: v0.2, two experimental skills (`dotnet-message-consumers`, `dotnet-di-lifetimes`). Contributions are accepted under the MIT license with a DCO sign-off on every commit (`git commit -s`).
 
 ## Before you start
 
@@ -18,21 +18,42 @@
 
 Out of scope for the first release: executable scripts inside skills, vendor-specific rule files that duplicate skill content (except the optional `guardrails.md` snippet, see `docs/skill-authoring-guide.md`), placeholder skills for empty taxonomy categories.
 
+## Ways to contribute
+
+You don't need a paid AI agent or an evaluation setup to help. The most useful
+contribution is a **failure report**: open a "My agent got it wrong" issue with
+the prompt, what the agent did and what was right. Each report becomes a
+scenario, a skill fix, or a documented "out of scope".
+
+## Two tiers for skills
+
+| | **Experimental** | **Beta / stable** |
+|---|---|---|
+| What you submit | `SKILL.md` (+ optional `references/`, `guardrails.md`) and at least one scenario or probe in `evals/` where an agent **without** the skill gets it wrong | Everything for experimental, plus `metadata.tested-against` and activation tests in `evals/activation/<name>.md` (`## Should activate` / `## Should not activate`) |
+| Evidence of the baseline failure | A transcript, a "My agent got it wrong" issue, or a hidden test the no-skill agent fails. A skill without an observed failure is not accepted | An evaluation report in `evals/reports/` |
+| Who runs the evaluation | **The maintainer**, with the headless runner (Claude Code, pinned model). You don't need to run it | The maintainer; you may add runs on other agents, labelled with agent, version and model |
+| Review | Maintainer review; validator clean | Plus one external .NET domain reviewer (D5), including the security checklist in `docs/security.md` |
+| Label | `maturity: experimental` | `maturity: beta` or `stable` (the validator enforces the extra files) |
+
+Results are published whatever they show. If the skill makes no difference,
+the report says so and the skill may stay experimental or be dropped.
+
 ## Pull request requirements
 
-A skill or evaluation pull request is not ready to merge until:
+A skill or evaluation pull request is not ready to merge until (the items marked
+*beta/stable* apply only to that tier):
 
 - [ ] `python3 tools/validate/validate.py --root .` passes with no errors.
 - [ ] Technical claims cite authoritative sources (official documentation, specifications, RFCs).
 - [ ] Scope, non-scope and boundaries with neighboring skills are stated.
 - [ ] Alternatives and trade-offs are included; absolute "always/never" claims are justified.
 - [ ] Examples declare versions and were actually run where feasible.
-- [ ] Benchmark scenarios and activation tests are included or updated.
+- [ ] At least one scenario or probe that fails without the skill is included or linked; activation tests are included (*beta/stable*).
 - [ ] Security and compatibility impact is documented.
 - [ ] `CHANGELOG.md` is updated for user-visible changes.
 - [ ] AI assistance is disclosed (see below).
 
-A domain reviewer must check technical claims and examples before merge. Automated checks support review; they do not replace it. Until a second reviewer volunteers (D5), skills stay labelled `experimental`.
+The maintainer checks technical claims and examples before merge; an external domain reviewer is also required for *beta/stable*. Automated checks support review; they do not replace it. Until a second reviewer volunteers (D5), skills stay labelled `experimental`.
 
 ## Authoring rules
 
@@ -99,5 +120,5 @@ contributions").
 
 ## Reporting problems
 
-- Bugs and documentation errors: use the issue templates once the repository is public.
+- Agent failures, bugs and documentation errors: use the issue templates (**New issue**).
 - Security issues: follow `SECURITY.md`, not the public issue tracker.
