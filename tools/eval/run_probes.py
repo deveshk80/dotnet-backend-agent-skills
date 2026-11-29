@@ -29,12 +29,14 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -190,19 +192,19 @@ def score(probe: dict, ws: Path) -> tuple[dict, str]:
 
 # --------------------------------------------------------------------------- verify
 
-def verify(probe_id: str, work: Path) -> list[str]:
-    """Check a probe without a model. Returns a list of problems (empty = good)."""
+def verify(probe_id: str, work: Path) -> tuple[list[str], list[str]]:
+    """Check a probe without a model. Returns (problems, log lines); no problems = good."""
     probe = load_probe(probe_id)
     problems: list[str] = []
-    print(f"== {probe_id}", flush=True)
+    out = [f"== {probe_id}"]
 
     base = work / f"{probe_id}-baseline"
     try:
         prepare(probe, base)
     except RuntimeError as exc:
-        return [f"{probe_id}: {str(exc).splitlines()[0]}"]
+        return [f"{probe_id}: {str(exc).splitlines()[0]}"], out
     checks, _ = score(probe, base)
-    print(f"   baseline   visible {checks['visible']}  hidden core failed {checks['core_failed']}")
+    out.append(f"   baseline   visible {checks['visible']}  hidden core failed {checks['core_failed']}")
     if checks["passed"]:
         problems.append(f"{probe_id}: untouched workspace already passes every core hidden test")
 
@@ -216,13 +218,13 @@ def verify(probe_id: str, work: Path) -> list[str]:
         prepare(probe, ws)
         copy_tree(overlay, ws)
         checks, log = score(probe, ws)
-        print(f"   {variant:<10} visible {checks['visible']}  core failed {checks['core_failed']}"
+        out.append(f"   {variant:<10} visible {checks['visible']}  core failed {checks['core_failed']}"
               f"  advisory failed {checks['advisory_failed']}  flags {sorted(checks['flags'])}")
         if must_pass and not (checks["passed"] and not checks["advisory_failed"]):
             problems.append(f"{probe_id}: reference does not pass everything\n{log[-3000:]}")
         if not must_pass and checks["passed"]:
             problems.append(f"{probe_id}: naive overlay passes, so the hidden tests do not discriminate")
-    return problems
+    return problems, out
 
 
 # --------------------------------------------------------------------------- run
@@ -406,6 +408,8 @@ def main(argv: list[str] | None = None) -> int:
     v = sub.add_parser("verify")
     v.add_argument("--probe", default="all")
     v.add_argument("--keep", action="store_true", help="keep the verification workspaces")
+    v.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1),
+                   help="probes verified at the same time (most of the time is tests waiting)")
     r = sub.add_parser("run")
     r.add_argument("--model", required=True)
     r.add_argument("--probe", default="all")
@@ -452,8 +456,12 @@ def main(argv: list[str] | None = None) -> int:
         work = Path(tempfile.mkdtemp(prefix="probe-verify-"))
         problems: list[str] = []
         try:
-            for pid in ids:
-                problems += verify(pid, work)
+            with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+                futures = {pool.submit(verify, pid, work): pid for pid in ids}
+                for future in as_completed(futures):
+                    found, lines = future.result()
+                    print("\n".join(lines), flush=True)
+                    problems += found
         finally:
             if not args.keep:
                 shutil.rmtree(work, ignore_errors=True)

@@ -71,8 +71,7 @@ jobs:
       - name: Eval harness self-test (fake agents, no model calls)
         run: python3 tools/eval/run_claude.py selftest
 
-      - name: Verify Phase B probes (baseline, reference and naive overlays; no model calls)
-        run: python3 tools/eval/run_probes.py verify
+      # Probe verification (about 20 minutes) runs in probes.yml, only when probes change.
 
   # Additional CI to add before launch (tracked in IMPLEMENTATION_PLAN.md):
   # static analysis, OpenSSF Scorecard. Dependency updates: .github/dependabot.yml.

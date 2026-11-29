@@ -58,8 +58,12 @@ python3 tools/eval/run_probes.py verify
 
 For each probe this checks the visible-test baseline, that the untouched workspace
 fails at least one core hidden test, that `reference/` passes everything, and
-that `naive/` fails a core hidden test. CI runs it. It needs NuGet access for the
-resilience probes.
+that `naive/` fails a core hidden test. Probes run in parallel (`--jobs`, default
+up to 4) because most of the time is tests waiting on timeouts. It needs NuGet
+access for the resilience probes.
+
+CI runs it in `.github/workflows/probes.yml`, only when probes or the probe runner
+change, plus weekly (to catch .NET SDK and package drift) and on demand.
 
 ## Run the probes
 

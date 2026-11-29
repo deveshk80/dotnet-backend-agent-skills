@@ -79,6 +79,10 @@ public sealed class CancelledEventHiddenTests
         var (host, service) = await StartAsync(db, bus);
         using var _ = host;
         var id = await service.PlaceOrderAsync("c-1", 10m);
+        // Let the dispatcher publish OrderPlaced and delete its outbox row first;
+        // otherwise its commit could consume the injected failure instead of the cancel.
+        Assert.True(await TestHost.WaitUntilAsync(() => bus.Published.Count >= 1, Wait));
+        await Task.Delay(500);
 
         db.FailNextCommit = true;
         await Assert.ThrowsAnyAsync<Exception>(() => service.CancelOrderAsync(id, "customer request"));
