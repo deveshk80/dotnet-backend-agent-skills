@@ -2,7 +2,7 @@
 
 **Project:** `dotnet-reliability-skills` (public name, D11; formerly the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 29 (D14: next skill is message consumers)
+**Opened:** 2026-11-11 · **Revision:** 30 (D15: .NET backend security in scope, probes first)
 **Decision owner:** Maintainer (identity not recorded — see D5)
 **Last updated:** 2026-11-29
 
@@ -43,6 +43,7 @@
 | D5 | Maintainers and reviewers | **PARTIAL** (maintainer `@deveshk80`; reviewers open) | Phase 0 (non-blocking) |
 | D13 | Guardrails snippets (`guardrails.md`) | **DECIDED** (allowed, validator-enforced) | Phase A |
 | D14 | Next skill from baseline probes (roadmap B3) | **DECIDED** (message consumers; second skill deferred) | Phase C |
+| D15 | .NET backend security in scope | **DECIDED** (probes first, then a skill only for what they miss) | Phase B/C |
 | D12 | Repository visibility and commit identity | **DECIDED** (private until v0.1.0; noreply email) | Before public launch |
 | D6 | Technology versions (.NET) | **DECIDED** | Phase 1 |
 | D7 | Benchmark implementation | **DECIDED** (Phase 1 scope) | Phase 1 |
@@ -194,6 +195,13 @@
 - **Commit identity:** new commits in this repository use the GitHub noreply address (repo-local `git config user.email`). The 14 commits before this decision carry the maintainer's personal email; history is **not** rewritten, so that address becomes public with the repository. The maintainer accepted this.
 - **Pre-publication check (2026-11-28):** full-history scan with the validator's secret patterns found no secrets; no tracked file contains a home-directory path.
 - **Already enabled while private:** Dependabot alerts and automated security fixes; `.github/dependabot.yml` for GitHub Actions.
+
+### D15 — .NET backend security in scope — DECIDED
+
+- **Decision (2026-11-29, maintainer):** the repository's scope widens from reliability to also cover **.NET backend security**: OWASP-style issues in ASP.NET Core and worker code (injection, insecure deserialization, authorization, secrets, TLS, SSRF, path traversal). The goal is a skill that points out vulnerabilities in code.
+- **Probes first:** as with D14, no skill is written until no-skill probes show what models miss. Five security probes were added to `evals/probes/` (two review probes on the same code, one with a general and one with an explicit security prompt; path traversal; SQL injection; TLS validation).
+- **Why:** the maintainer asked for a vulnerability-finding skill. Claude Code already ships a general `/security-review`, so the skill must earn its place with probe evidence and .NET-specific depth.
+- **Not decided:** the public name (D11, `dotnet-reliability-skills`) stays for now. Whether to rename, or to describe the repository as reliability *and* security, is left for later. The security skill's name and scope follow the probe results.
 
 ### D14 — Next skill (roadmap B3) — DECIDED
 
@@ -410,3 +418,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-28 | 27 | Held-out scenario version 2 re-run on Claude Code Haiku (9 runs, evidence committed): all arms pass the hidden scope-per-iteration check 3/3, so the version 1 difference was a scenario artifact; addendum added to the Haiku report; README, roadmap B4 and scenario status updated | Agent, runs by maintainer |
 | 2026-11-28 | 28 | D9 decided (Claude Code plugin marketplace + copy guides for Copilot, Codex and Cursor, both pinned to release tags; no scripts or third-party installers; no cost expected); D10 decided (SemVer per skill + repository tags, `experimental` until review and evaluation); roadmap decisions table updated | Agent, D9 and D10 decided by maintainer |
 | 2026-11-29 | 29 | D14 decided: next skill is message consumers (Haiku 3/6 baseline failures on the consumer probes, Sonnet 0/6; no failures in other topics); second B3 skill deferred | Agent, D14 decided by maintainer |
+| 2026-11-29 | 30 | D15 decided: .NET backend security in scope, probes first; five security probes and review-probe support (answer checks, shared workspaces) added to the probe runner | Agent, D15 decided by maintainer |

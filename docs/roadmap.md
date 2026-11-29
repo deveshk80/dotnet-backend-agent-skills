@@ -120,6 +120,8 @@ Candidate topics to probe, all inside the reliability focus (unranked until B2 r
   transactions avoided, `DbContext` across threads.
 - **Production-readiness review**: evidence-based findings across the above.
 
+- **.NET backend security (D15)**: vulnerabilities in ASP.NET Core and worker code. Probes first: five probes added 2026-11-29 (review with general and explicit prompts, path traversal, SQL injection, TLS validation).
+
 Out of focus (already covered by `dotnet/skills`): EF Core query tuning, test
 frameworks, migrations, MSBuild.
 

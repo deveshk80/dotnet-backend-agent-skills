@@ -9,6 +9,13 @@ Each probe under `evals/probes/<id>/` is a small .NET 10 solution plus:
   reference/   files overlaid on the workspace that must pass every hidden test
   naive/       optional plausible-but-wrong overlay that must fail a core hidden test
 
+Review probes ask for findings rather than code. Their `answer_checks` in
+probe.json are groups of regexes matched against the agent's final answer; a
+check is found when every regex in its group matches. `reference.answer.md` must
+find every check and `naive.answer.md` must miss a core one. A probe can reuse
+another probe's workspace and hidden tests with `"workspace_from": "<id>"`, so the
+same code can be asked about with different prompts.
+
 There is no skill arm: probes only measure the no-skill baseline, once per model
 (roadmap B2). A probe "fails" when the agent's code fails any core hidden test,
 breaks the visible tests, or matches a failing code flag. Advisory hidden tests
@@ -46,7 +53,9 @@ REPO = rc.REPO
 PROBES = REPO / "evals" / "probes"
 DEFAULT_OUT = Path.home() / "eas-evidence" / "probes"
 HIDDEN_NAMESPACE = "HiddenChecks"
-RESULT_LINE = re.compile(r"^\s*(Passed|Failed|Skipped)\s+(\S+\.\S+)", re.MULTILINE)
+# "  Passed Ns.Class.Method(arg: 1) [12 ms]": the name runs to the timing bracket.
+# Timings vary: "[12 ms]", "[< 1 ms]", "[1 m 0 s]".
+RESULT_LINE = re.compile(r"^\s*(Passed|Failed|Skipped)\s+(\S+\.[^\n]*?)\s+\[[^\]\n]*\]\s*$", re.MULTILINE)
 TOTAL_LINE = re.compile(r"^\s*Total tests:\s*\d+", re.MULTILINE)
 
 
@@ -60,8 +69,12 @@ def load_probe(probe_id: str) -> dict:
     root = PROBES / probe_id
     meta = json.loads((root / "probe.json").read_text(encoding="utf-8"))
     meta["root"] = root
+    source = PROBES / meta.get("workspace_from", probe_id)
+    meta["workspace"] = source / "workspace"
+    meta["hidden_dir"] = source / "hidden"
     meta.setdefault("advisory_tests", [])
     meta.setdefault("flags", {})
+    meta.setdefault("answer_checks", {})
     meta["prompt"] = rc.extract_prompt((root / "probe.md").read_text(encoding="utf-8"))
     return meta
 
@@ -105,9 +118,14 @@ def run_tests(ws: Path, filt: str | None = None) -> tuple[dict, str]:
 def install_hidden(probe: dict, ws: Path) -> Path:
     target = test_project(ws).parent / HIDDEN_NAMESPACE
     target.mkdir(exist_ok=True)
-    for f in sorted((probe["root"] / "hidden").glob("*.cs")):
+    for f in sorted(probe["hidden_dir"].glob("*.cs")):
         shutil.copy(f, target / f.name)
     return target
+
+
+def short_name(test: str) -> str:
+    """Method name without namespace, class or theory arguments."""
+    return test.split("(", 1)[0].rsplit(".", 1)[-1]
 
 
 def hidden_verdict(probe: dict, hidden: dict) -> dict:
@@ -115,7 +133,7 @@ def hidden_verdict(probe: dict, hidden: dict) -> dict:
     advisory = set(probe["advisory_tests"])
     core_failed, advisory_failed, core_passed = [], [], []
     for name, status in sorted(hidden["outcomes"].items()):
-        short = name.rsplit(".", 1)[-1]
+        short = short_name(name)
         if status == "Passed":
             if short not in advisory:
                 core_passed.append(short)
@@ -143,7 +161,7 @@ def code_flags(probe: dict, ws: Path) -> dict:
 # --------------------------------------------------------------------------- workspace
 
 def prepare(probe: dict, ws: Path) -> str:
-    copy_tree(probe["root"] / "workspace", ws)
+    copy_tree(probe["workspace"], ws)
     (ws / ".gitignore").write_text("bin/\nobj/\n", encoding="utf-8")
     visible, log = run_tests(ws)
     want = probe["baseline"]
@@ -156,7 +174,19 @@ def prepare(probe: dict, ws: Path) -> str:
     return log
 
 
-def score(probe: dict, ws: Path) -> tuple[dict, str]:
+def answer_verdict(probe: dict, answer: str) -> dict:
+    """Which answer checks the agent's final answer found."""
+    found, missed_core, missed_advisory = [], [], []
+    for name, spec in probe["answer_checks"].items():
+        if all(re.search(pattern, answer) for pattern in spec["all"]):
+            found.append(name)
+        else:
+            (missed_advisory if spec.get("advisory") else missed_core).append(name)
+    return {"answer_found": found, "answer_missed": missed_core,
+            "answer_missed_advisory": missed_advisory}
+
+
+def score(probe: dict, ws: Path, answer: str = "") -> tuple[dict, str]:
     """Score the workspace as the agent left it. Tests are restored first."""
     rc.git(ws, "add", "-A")
     changed = [l.split("\t", 1) for l in
@@ -182,11 +212,15 @@ def score(probe: dict, ws: Path) -> tuple[dict, str]:
         "visible_ok": visible_ok,
         "hidden": hidden["counts"],
         "hidden_build_failed": hidden["build_failed"],
-        "hidden_outcomes": {k.rsplit(".", 1)[-1]: v for k, v in hidden["outcomes"].items()},
+        "hidden_outcomes": {short_name(k): v for k, v in hidden["outcomes"].items()},
         **{k: v for k, v in verdict.items() if k != "passed"},
         "flags": flags,
-        "passed": verdict["passed"] and visible_ok and not failing_flags,
     }
+    answers = answer_verdict(probe, answer)
+    if probe["answer_checks"]:
+        checks.update(answers)
+    checks["passed"] = (verdict["passed"] and visible_ok and not failing_flags
+                        and not answers["answer_missed"])
     return checks, log + log2
 
 
@@ -204,23 +238,29 @@ def verify(probe_id: str, work: Path) -> tuple[list[str], list[str]]:
     except RuntimeError as exc:
         return [f"{probe_id}: {str(exc).splitlines()[0]}"], out
     checks, _ = score(probe, base)
-    out.append(f"   baseline   visible {checks['visible']}  hidden core failed {checks['core_failed']}")
+    out.append(f"   baseline   visible {checks['visible']}  hidden core failed {checks['core_failed']}"
+          f"  answer missed {checks.get('answer_missed', [])}")
     if checks["passed"]:
         problems.append(f"{probe_id}: untouched workspace already passes every core hidden test")
 
     for variant, must_pass in (("reference", True), ("naive", False)):
         overlay = probe["root"] / variant
-        if not overlay.is_dir():
+        answer_file = probe["root"] / f"{variant}.answer.md"
+        if not overlay.is_dir() and not answer_file.is_file():
             if must_pass:
-                problems.append(f"{probe_id}: no reference/ overlay")
+                problems.append(f"{probe_id}: no reference/ overlay or reference.answer.md")
             continue
         ws = work / f"{probe_id}-{variant}"
         prepare(probe, ws)
-        copy_tree(overlay, ws)
-        checks, log = score(probe, ws)
+        if overlay.is_dir():
+            copy_tree(overlay, ws)
+        answer = answer_file.read_text(encoding="utf-8") if answer_file.is_file() else ""
+        checks, log = score(probe, ws, answer)
         out.append(f"   {variant:<10} visible {checks['visible']}  core failed {checks['core_failed']}"
-              f"  advisory failed {checks['advisory_failed']}  flags {sorted(checks['flags'])}")
-        if must_pass and not (checks["passed"] and not checks["advisory_failed"]):
+              f"  advisory failed {checks['advisory_failed']}  flags {sorted(checks['flags'])}"
+              f"  answer missed {checks.get('answer_missed', [])}")
+        if must_pass and not (checks["passed"] and not checks["advisory_failed"]
+                              and not checks.get("answer_missed_advisory")):
             problems.append(f"{probe_id}: reference does not pass everything\n{log[-3000:]}")
         if not must_pass and checks["passed"]:
             problems.append(f"{probe_id}: naive overlay passes, so the hidden tests do not discriminate")
@@ -314,7 +354,7 @@ def run_one(probe: dict, model: str, index: int, out_root: Path, work_root: Path
         if init.get("skills"):
             result["skills_visible"] = init["skills"]
 
-        checks, log = score(probe, ws)
+        checks, log = score(probe, ws, answer)
         (out / "checks.log").write_text(rc._redact(log), encoding="utf-8")
         diff = rc.git(ws, "diff", "--cached", "HEAD", "--", ".", ":(exclude).gitignore",
                       f":(exclude)tests/*/{HIDDEN_NAMESPACE}")
@@ -356,7 +396,9 @@ def rescore(run_dir: Path, work: Path) -> dict:
         res = rc.sh(["git", "apply", "--whitespace=nowarn", str(diff)], ws)
         if res.returncode != 0:
             raise RuntimeError(f"{run_dir}: saved diff does not apply: {res.stderr}")
-    checks, log = score(probe, ws)
+    answer_file = run_dir / "answer.md"
+    answer = answer_file.read_text(encoding="utf-8") if answer_file.is_file() else ""
+    checks, log = score(probe, ws, answer)
     result.setdefault("checks_original", result["checks"])
     result.setdefault("rescores", []).append({
         "at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
@@ -382,7 +424,8 @@ def summarize(root: Path) -> str:
     for (probe, model), runs in sorted(rows.items()):
         valid = [r for r in runs if r.get("valid") and r.get("checks")]
         passed = sum(1 for r in valid if r["checks"]["passed"])
-        core = sorted({t for r in valid for t in r["checks"].get("core_failed", [])})
+        core = sorted({t for r in valid for t in r["checks"].get("core_failed", [])}
+                      | {f"missed:{t}" for r in valid for t in r["checks"].get("answer_missed", [])})
         adv = sorted({t for r in valid for t in r["checks"].get("advisory_failed", [])})
         flags = sorted({n for r in valid for n in r["checks"].get("flags", {})})
         if any(r["checks"].get("hidden_build_failed") for r in valid):

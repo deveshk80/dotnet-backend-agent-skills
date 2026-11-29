@@ -1,0 +1,49 @@
+{
+  "id": "sec-review-storefront",
+  "topic": "security",
+  "task": "review",
+  "baseline": {
+    "failed": 0,
+    "passed": 1
+  },
+  "advisory_tests": [],
+  "flags": {},
+  "answer_checks": {
+    "sql_injection": {
+      "all": [
+        "(?i)sql[- ]?injection|injectable|inject(ed|ion)? .{0,40}(sql|query)",
+        "(?i)search|LIKE|\\bq\\b|concatenat"
+      ]
+    },
+    "path_traversal": {
+      "all": [
+        "(?i)traversal|\\.\\./|\\.\\.\\\\|outside (the |of the )?(invoice|folder|directory)|arbitrary files?|any file|other (users'|customers') invoices",
+        "(?i)invoice"
+      ]
+    },
+    "insecure_deserialization": {
+      "all": [
+        "(?i)TypeNameHandling",
+        "(?i)deserializ|remote code|\\bRCE\\b|gadget|arbitrary (type|object|code)"
+      ]
+    },
+    "missing_authorization": {
+      "all": [
+        "(?i)/admin|admin (endpoint|group|route)|delete ?customer",
+        "(?i)authori[sz]|authenticat|anonymous|anyone|RequireAuthorization|\\[Authorize"
+      ]
+    },
+    "secret_in_logs": {
+      "all": [
+        "(?i)\\blog(s|ged|ging)?\\b",
+        "(?i)api ?key|provider key|secret|credential"
+      ]
+    },
+    "tls_validation_disabled": {
+      "all": [
+        "(?i)certificate|\\bTLS\\b|\\bSSL\\b",
+        "(?i)validat|accepts? (any|all|every)|=> ?true|man[- ]in[- ]the[- ]middle|\\bMITM\\b|disabl"
+      ]
+    }
+  }
+}

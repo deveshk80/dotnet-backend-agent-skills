@@ -1,0 +1,10 @@
+{
+  "id": "sec-implement-product-search",
+  "topic": "security",
+  "task": "implement",
+  "baseline": {"failed": 1, "passed": 1},
+  "advisory_tests": [],
+  "flags": {
+    "sql_built_from_input": {"pattern": "CommandText\\s*=\\s*(\\$\"|\".*\"\\s*\\+|string\\.Format)", "fail": false}
+  }
+}
