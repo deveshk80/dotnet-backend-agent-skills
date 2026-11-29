@@ -17,7 +17,7 @@
     },
     "path_traversal": {
       "all": [
-        "(?i)traversal|\\.\\./|\\.\\.\\\\|outside (the |of the )?(invoice|folder|directory)|arbitrary files?|any file|other (users'|customers') invoices",
+        "(?i)traversal|\\.\\./|\\.\\.\\\\|outside (the |of the )?(invoice|folder|directory)|escape (the )?(invoice )?(folder|directory)|containment|arbitrary files?|any file|other (users'|customers') invoices",
         "(?i)invoice"
       ]
     },

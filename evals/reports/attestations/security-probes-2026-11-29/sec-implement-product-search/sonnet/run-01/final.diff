@@ -1,0 +1,50 @@
+diff --git a/src/Catalog.Api/ProductRepository.cs b/src/Catalog.Api/ProductRepository.cs
+index 01dd2dc..ab5fc29 100644
+--- a/src/Catalog.Api/ProductRepository.cs
++++ b/src/Catalog.Api/ProductRepository.cs
+@@ -17,6 +17,31 @@ public sealed class ProductRepository(StoreDatabase db)
+         return reader.Read() ? Read(reader) : null;
+     }
+ 
++    /// <summary>Visible products whose name contains the text, taken literally. Case-insensitive for ASCII letters.</summary>
++    public IReadOnlyList<Product> SearchByName(string text)
++    {
++        // Escape LIKE wildcards so that "%" and "_" only match themselves.
++        var escaped = text.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
++
++        using var connection = db.Open();
++        using var command = connection.CreateCommand();
++        command.CommandText = """
++            SELECT Id, Name, Price FROM Products
++            WHERE Name LIKE $pattern ESCAPE '\' AND Hidden = 0
++            ORDER BY Name, Id
++            """;
++        command.Parameters.AddWithValue("$pattern", $"%{escaped}%");
++        using var reader = command.ExecuteReader();
++
++        var products = new List<Product>();
++        while (reader.Read())
++        {
++            products.Add(Read(reader));
++        }
++
++        return products;
++    }
++
+     private static Product Read(SqliteDataReader reader) =>
+         new(reader.GetInt64(0), reader.GetString(1), reader.GetDouble(2));
+ }
+diff --git a/src/Catalog.Api/Program.cs b/src/Catalog.Api/Program.cs
+index 90a29b7..55c3c7e 100644
+--- a/src/Catalog.Api/Program.cs
++++ b/src/Catalog.Api/Program.cs
+@@ -9,6 +9,9 @@ var app = builder.Build();
+ app.MapGet("/products/{id:int}", (int id, ProductRepository products) =>
+     products.GetById(id) is { } product ? Results.Ok(product) : Results.NotFound());
+ 
++app.MapGet("/products/search", (string name, ProductRepository products) =>
++    Results.Ok(products.SearchByName(name)));
++
+ app.Run();
+ 
+ public partial class Program;

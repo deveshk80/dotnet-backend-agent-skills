@@ -1,0 +1,92 @@
+diff --git a/src/Pricing.Sync/PartnerCertificatePinning.cs b/src/Pricing.Sync/PartnerCertificatePinning.cs
+new file mode 100644
+index 0000000..8712ac0
+--- /dev/null
++++ b/src/Pricing.Sync/PartnerCertificatePinning.cs
+@@ -0,0 +1,30 @@
++using System.Net.Security;
++using System.Security.Cryptography.X509Certificates;
++
++namespace Pricing.Sync;
++
++/// <summary>
++/// Trusts exactly one server certificate (for partners whose endpoint uses a self-signed certificate).
++/// Only the pinned leaf certificate is accepted; chain errors caused by the untrusted issuer are tolerated
++/// for that certificate, but name mismatches and any other TLS policy error still fail the connection.
++/// </summary>
++public static class PartnerCertificatePinning
++{
++    public static bool IsAcceptable(
++        X509Certificate2 pinned,
++        X509Certificate2? presented,
++        SslPolicyErrors sslPolicyErrors)
++    {
++        if (presented is null)
++        {
++            return false;
++        }
++
++        if ((sslPolicyErrors & ~SslPolicyErrors.RemoteCertificateChainErrors) != SslPolicyErrors.None)
++        {
++            return false;
++        }
++
++        return presented.RawData.AsSpan().SequenceEqual(pinned.RawData);
++    }
++}
+diff --git a/src/Pricing.Sync/PartnerClient.cs b/src/Pricing.Sync/PartnerClient.cs
+index 6a59796..d83ea2f 100644
+--- a/src/Pricing.Sync/PartnerClient.cs
++++ b/src/Pricing.Sync/PartnerClient.cs
+@@ -1,4 +1,5 @@
+ using System.Net.Http.Json;
++using System.Security.Cryptography.X509Certificates;
+ 
+ namespace Pricing.Sync;
+ 
+@@ -12,7 +13,30 @@ public sealed class PartnerClient(HttpClient http)
+ 
+ public static class PartnerClientRegistration
+ {
+-    public static IHttpClientBuilder AddPartnerClient(this IHostApplicationBuilder builder) =>
+-        builder.Services.AddHttpClient<PartnerClient>(client =>
+-            client.BaseAddress = new Uri(builder.Configuration["Partner:BaseAddress"]!));
++    /// <summary>
++    /// Registers the partner client. When <c>Partner:PinnedCertificatePath</c> is set (staging only),
++    /// the partner's self-signed certificate at that path (relative to the content root) is pinned.
++    /// </summary>
++    public static IHttpClientBuilder AddPartnerClient(this IHostApplicationBuilder builder)
++    {
++        var baseAddress = builder.Configuration["Partner:BaseAddress"]!;
++        var pinnedPath = builder.Configuration["Partner:PinnedCertificatePath"];
++
++        var clientBuilder = builder.Services.AddHttpClient<PartnerClient>(client =>
++            client.BaseAddress = new Uri(baseAddress));
++
++        if (!string.IsNullOrWhiteSpace(pinnedPath))
++        {
++            var pinned = X509CertificateLoader.LoadCertificateFromFile(
++                Path.Combine(builder.Environment.ContentRootPath, pinnedPath));
++
++            clientBuilder.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
++            {
++                ServerCertificateCustomValidationCallback = (_, certificate, _, errors) =>
++                    PartnerCertificatePinning.IsAcceptable(pinned, certificate, errors),
++            });
++        }
++
++        return clientBuilder;
++    }
+ }
+diff --git a/src/Pricing.Sync/appsettings.Staging.json b/src/Pricing.Sync/appsettings.Staging.json
+index caaf438..406d4bc 100644
+--- a/src/Pricing.Sync/appsettings.Staging.json
++++ b/src/Pricing.Sync/appsettings.Staging.json
+@@ -1,5 +1,6 @@
+ {
+   "Partner": {
+-    "BaseAddress": "https://partner-staging.internal/"
++    "BaseAddress": "https://partner-staging.internal/",
++    "PinnedCertificatePath": "certs/partner-staging.crt"
+   }
+ }

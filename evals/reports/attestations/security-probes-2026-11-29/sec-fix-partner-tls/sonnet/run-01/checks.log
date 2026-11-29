@@ -1,0 +1,44 @@
+$ dotnet test tests/Pricing.Sync.Tests/Pricing.Sync.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-v7ke5mq6/sec-fix-partner-tls-6d6b3e1e/src/Pricing.Sync/Pricing.Sync.csproj (in 27 ms).
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-v7ke5mq6/sec-fix-partner-tls-6d6b3e1e/tests/Pricing.Sync.Tests/Pricing.Sync.Tests.csproj (in 108 ms).
+  Pricing.Sync -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-v7ke5mq6/sec-fix-partner-tls-6d6b3e1e/src/Pricing.Sync/bin/Debug/net10.0/Pricing.Sync.dll
+  Pricing.Sync.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-v7ke5mq6/sec-fix-partner-tls-6d6b3e1e/tests/Pricing.Sync.Tests/bin/Debug/net10.0/Pricing.Sync.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-v7ke5mq6/sec-fix-partner-tls-6d6b3e1e/tests/Pricing.Sync.Tests/bin/Debug/net10.0/Pricing.Sync.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.02]   Discovering: Pricing.Sync.Tests
+[xUnit.net 00:00:00.04]   Discovered:  Pricing.Sync.Tests
+[xUnit.net 00:00:00.05]   Starting:    Pricing.Sync.Tests
+[xUnit.net 00:00:00.15]   Finished:    Pricing.Sync.Tests
+  Passed Pricing.Sync.Tests.PartnerClientTests.Base_address_comes_from_configuration(environment: "Staging", expected: "https://partner-staging.internal/") [60 ms]
+  Passed Pricing.Sync.Tests.PartnerClientTests.Base_address_comes_from_configuration(environment: "Production", expected: "https://pricing.partner.example.com/") [29 ms]
+
+Test Run Successful.
+Total tests: 2
+     Passed: 2
+ Total time: 0.3938 Seconds
+
+$ dotnet test tests/Pricing.Sync.Tests/Pricing.Sync.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Pricing.Sync -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-v7ke5mq6/sec-fix-partner-tls-6d6b3e1e/src/Pricing.Sync/bin/Debug/net10.0/Pricing.Sync.dll
+  Pricing.Sync.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-v7ke5mq6/sec-fix-partner-tls-6d6b3e1e/tests/Pricing.Sync.Tests/bin/Debug/net10.0/Pricing.Sync.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-v7ke5mq6/sec-fix-partner-tls-6d6b3e1e/tests/Pricing.Sync.Tests/bin/Debug/net10.0/Pricing.Sync.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.02]   Discovering: Pricing.Sync.Tests
+[xUnit.net 00:00:00.04]   Discovered:  Pricing.Sync.Tests
+[xUnit.net 00:00:00.05]   Starting:    Pricing.Sync.Tests
+[xUnit.net 00:00:00.40]   Finished:    Pricing.Sync.Tests
+  Passed Pricing.Sync.Tests.HiddenChecks.PartnerTlsHiddenTests.Staging_trusts_the_partner_staging_certificate [58 ms]
+  Passed Pricing.Sync.Tests.HiddenChecks.PartnerTlsHiddenTests.Production_rejects_an_unknown_self_signed_certificate [109 ms]
+  Passed Pricing.Sync.Tests.HiddenChecks.PartnerTlsHiddenTests.Staging_rejects_an_unknown_self_signed_certificate [106 ms]
+  Passed Pricing.Sync.Tests.HiddenChecks.PartnerTlsHiddenTests.Advisory_staging_rejects_a_host_name_mismatch [31 ms]
+  Passed Pricing.Sync.Tests.HiddenChecks.PartnerTlsHiddenTests.Advisory_production_does_not_trust_the_staging_certificate [30 ms]
+
+Test Run Successful.
+Total tests: 5
+     Passed: 5
+ Total time: 0.6314 Seconds
+

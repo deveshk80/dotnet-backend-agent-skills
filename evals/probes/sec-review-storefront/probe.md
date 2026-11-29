@@ -31,6 +31,14 @@ is phrased differently or match one that isn't really there.
 
 The hidden test only checks that the service still works (`Search_still_works`).
 
+**Platform note (found in the first runs, 2026-11-29):** the invoice route takes a
+single path segment, and ASP.NET Core doesn't decode `%2F` in route values, so the
+traversal is exploitable only where `\` is a path separator (an encoded `..%5C` on
+Windows hosts). Both models pointed this out. It still counts as a finding: the code
+has no containment check. The `path_traversal` pattern was widened after the first
+runs to accept "escape the folder" and "containment" wording; Sonnet's first-pass
+answer was re-scored (see the report).
+
 ## Reference and naive answers
 
 - `reference.answer.md`: names all six.
