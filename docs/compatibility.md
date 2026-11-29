@@ -47,12 +47,12 @@ A test result is valid only for the recorded versions. Re-test after material cl
 - Manual tests are labeled manual; automated tests record the harness.
 - If a client reads skills but ignores references, that is a limitation to document, not a bug to hide.
 
-See `docs/decision-log.md` for the open distribution decision (D9) and the second-agent gap (C1).
+Distribution was decided as D9 (Claude Code plugin marketplace plus copy guides, pinned to release tags); see `docs/decision-log.md`. The second-agent gap (C1) is still open.
 
 ## Install paths
 
 | Path | Test | Date |
 |---|---|---|
 | Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) | `claude plugin validate --strict` passes; `marketplace add` and `install` from a local copy in a clean config (Claude Code 2.1.332) find `dotnet-di-lifetimes`. From GitHub: `marketplace add deveshk80/dotnet-reliability-skills` + `install` in a clean config installed 0.1.0 from the `v0.1.0` commit | 2026-11-29 |
-| Plugin 0.2.0 (both skills), local copy in a clean config | `validate --strict` passes; install finds `dotnet-message-consumers` and `dotnet-di-lifetimes`. GitHub install tested after tagging `v0.2.0` | 2026-11-29 |
+| Plugin 0.2.0 (both skills), local copy in a clean config | `validate --strict` passes; install finds `dotnet-message-consumers` and `dotnet-di-lifetimes`. From GitHub: `marketplace add deveshk80/dotnet-reliability-skills` + `install` in a clean config installed 0.2.0 (both skills) from the `v0.2.0` commit (`b511a9b`) | 2026-11-29 |
 | Copy the skill folder | See the table above | 2026-11-28 |

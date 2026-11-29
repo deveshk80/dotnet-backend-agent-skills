@@ -4,7 +4,9 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
+
+- Docs: roadmap status and compatibility matrix updated for v0.2.0 (GitHub install of both skills tested).
 
 ## [0.2.0] - 2026-11-29
 

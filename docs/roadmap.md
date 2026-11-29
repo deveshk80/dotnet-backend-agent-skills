@@ -11,26 +11,27 @@ sequencing, this page wins.
 
 ## Where we are
 
-> **Phase A done (2026-11-29):** v0.1.0 released, public and installable.
+> **v0.2.0 released (2026-11-29):** two skills, public and installable from
+> the Claude Code plugin marketplace (pinned to `v0.2.0`) or by copying the
+> skill folder. Phase A is done; Phase C has one skill written and released.
 >
-> **Refocus (2026-11-29, D16):** Phase A comes first. Evaluation tooling is
-> frozen: no new probes, runner features or topics until v0.1 ships. Phase B
+> **Refocus (2026-11-29, D16):** shipping comes before more measurement. Phase B
 > probes found one real gap (message consumers, Haiku only) and no security gap
 > (D15 deferred). Security controls were reviewed for proportionality in
 > [`security-review-2026-11-29.md`](security-review-2026-11-29.md).
 
-- **One experimental skill**, `dotnet-di-lifetimes`. The guidance is solid, but
-  the Phase 1 report (`evals/reports/dotnet-di-lifetimes-2026-11-28.md`) found
-  no measurable correctness gain: current models already handle DI lifetimes
-  well. Activation was 58%. The Claude Code Haiku matrix
-  (`evals/reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md`) repeats
-  that on a second agent with a pinned model; its one difference (held-out
-  scope per iteration, skill 2/3 vs 0/6) disappeared once the scenario was
-  fixed (B4, version 2): all arms 3/3. No scenario currently separates the arms.
-- **Strong evaluation machinery**: benchmark, scenarios, scoring, a validator,
-  and a headless Claude Code runner with usage limits (`tools/eval/run_claude.py`).
-- **Nobody outside can use it yet**: there is no install path, no public name, no
-  release, and the README opens with warnings and decision codes.
+- **`dotnet-message-consumers` 0.1.0** (experimental): Haiku went from 0/6 to
+  6/6 on the two consumer probes with the skill loaded. This is a development
+  result: the skill was written against those same probes
+  ([report](../evals/reports/dotnet-message-consumers-2026-11-29.md)).
+- **`dotnet-di-lifetimes` 0.1.1** (experimental): the guidance is solid, but no
+  scenario separates the arms; current models already handle DI lifetimes
+  (Phase 1 report, Claude Code Haiku matrix, held-out version 2 all 3/3).
+- **Evaluation machinery**: benchmark, scenarios, scoring, a validator, and a
+  headless Claude Code runner with usage limits. Frozen beyond maintenance
+  until user reports give a reason to measure something new.
+- **No users or reports yet.** The next step is the launch post (D1), so the
+  "agent got it wrong" template (B1) and triage (D2) have input.
 
 ## Landscape and positioning (checked 2026-11-28)
 
@@ -141,7 +142,7 @@ frameworks, migrations, MSBuild.
 | C2 | Evaluate each skill on Haiku and Sonnet with the headless runner (3 arms × 3 runs), plus a Copilot free-tier activation spot check | Report per skill, published including null results |
 | C3 | Decide whether to **merge or bundle** skills: one `dotnet-backend` pack versus separate skills, using activation data | Pack manifest in `packs/` if it helps; the decision is recorded |
 | C4 | Domain review by one external .NET reviewer (D5), **including the reliability security checklist** in `docs/security.md` | Review notes record each checklist row; findings addressed |
-| C5 | Release v0.2.0 | Tag, notes, updated compatibility matrix |
+| C5 | Release v0.2.0 | Tag, notes, updated compatibility matrix. ✅ **Released 2026-11-29:** `v0.2.0` tagged on `b511a9b`; GitHub plugin install tested (both skills) |
 
 ### Phase D — Launch and feedback loop
 
