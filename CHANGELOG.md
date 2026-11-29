@@ -4,7 +4,9 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
+
+- Roadmap and compatibility record Phase A as done: v0.1.0 released, security gates S1–S4 on, and the Claude Code install tested from GitHub.
 
 ## [0.1.0] - 2026-11-29
 

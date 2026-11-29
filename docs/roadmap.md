@@ -11,6 +11,8 @@ sequencing, this page wins.
 
 ## Where we are
 
+> **Phase A done (2026-11-29):** v0.1.0 released, public and installable.
+>
 > **Refocus (2026-11-29, D16):** Phase A comes first. Evaluation tooling is
 > frozen: no new probes, runner features or topics until v0.1 ships. Phase B
 > probes found one real gap (message consumers, Haiku only) and no security gap
@@ -77,23 +79,23 @@ skills. A real user and real feedback are worth more than skill number two.
 | # | Task | Done when |
 |---|---|---|
 | A1 | **Public name** (D11): `dotnet-reliability-skills` | ✅ GitHub repository renamed 2026-11-28 (`deveshk80/dotnet-reliability-skills`; old URLs redirect). Local folder rename optional |
-| A2 | **Claude Code plugin marketplace**: `.claude-plugin/marketplace.json` + plugin manifest pointing at `skills/` | `/plugin marketplace add <owner>/<repo>` then `/plugin install` works in a clean Claude Code; tested and dated. **Built 2026-11-29:** `.claude-plugin/marketplace.json` (plugin `dotnet-reliability`, pinned to `v0.1.0`). `claude plugin validate --strict` passes; installing from a local copy in a clean config finds the skill. The install from GitHub can only be tested once the repo is public and tagged (A8) |
+| A2 | **Claude Code plugin marketplace**: `.claude-plugin/marketplace.json` + plugin manifest pointing at `skills/` | `/plugin marketplace add <owner>/<repo>` then `/plugin install` works in a clean Claude Code; tested and dated. **Built 2026-11-29:** `.claude-plugin/marketplace.json` (plugin `dotnet-reliability`, pinned to `v0.1.0`). `claude plugin validate --strict` passes; installing from a local copy in a clean config finds the skill. ✅ **Tested from GitHub 2026-11-29:** `marketplace add deveshk80/dotnet-reliability-skills` + `install` in a clean config installed 0.1.0 from the `v0.1.0` commit (`68708d5`) |
 | A3 | **Copy-install guides** in `adapters/` for Copilot (`.github/skills/`), Codex (`.agents/skills/`) and Cursor | Each guide gives the exact target path, how to remove it, and its test status (tested / free-tier spot check / untested). **Done 2026-11-29:** one page, [`adapters/README.md`](../adapters/README.md) |
 | A4 | **Guardrails snippet** per skill: `skills/<name>/guardrails.md`, up to 10 always-on rules for `AGENTS.md`, `CLAUDE.md` or `copilot-instructions.md` | ✅ Done 2026-11-28 for `dotnet-di-lifetimes` (7 rules); validator enforces the snippet rules |
 | A5 | **README rewrite** for users: problem → 60-second install → before/after example → what was measured → limits | Decision codes and governance moved below the fold or into `docs/`; the first screen has no internal jargon. **Done 2026-11-29:** what it prevents → install → honest results → next skill → limits; no before/after demo (D16) |
 | A6 | **Before/after demo**: one real transcript pair from the headless runner where the skill changed the outcome or explanation | Committed under `examples/` with model and version; claims match the evidence exactly. **Not in v0.1 (D16):** no run shows `dotnet-di-lifetimes` changing an outcome, so none is invented; revisit with the message-consumer skill |
 | A7 | **Contributor terms** (D3): ~~pick DCO or CLA~~ **done 2026-11-28: DCO**, sign-off checked in CI | ✅ |
-| A8 | **Release v0.1.0** (D10): make the repo public (D12), turn on S1–S3 the same day, then tag; release notes from `CHANGELOG.md` | Repo public; S1–S3 verified on; GitHub release exists; skill `maturity` stays `experimental` |
+| A8 | **Release v0.1.0** (D10): make the repo public (D12), turn on S1–S3 the same day, then tag; release notes from `CHANGELOG.md` | Repo public; S1–S3 verified on; GitHub release exists; skill `maturity` stays `experimental`. ✅ **Released 2026-11-29:** repo public, S1–S3 verified through the GitHub API, `v0.1.0` tagged and [released](https://github.com/deveshk80/dotnet-reliability-skills/releases/tag/v0.1.0) |
 | A9 | Fix remaining stale status text (`examples/README.md`, `packs/README.md`, `CONTRIBUTING.md`) | Validator clean; no "no skill exists" statements remain. **Done 2026-11-29:** `CONTRIBUTING.md`, `SUPPORT.md` updated; `examples/` and `packs/` were already accurate |
 
 **Security gates before the v0.1.0 release (A8 is blocked until all hold):**
 
 | # | Gate | Done when |
 |---|---|---|
-| S1 | Private vulnerability reporting enabled on GitHub; `SECURITY.md` points to it | **Blocked until public (D12).** Interim contact process in `SECURITY.md` done 2026-11-28 |
-| S2 | `main` protected (PRs only, CI required, no force-push); release tags protected | **Blocked until public (D12)**: needs a public repo or GitHub Pro |
-| S3 | Secret scanning with push protection on; Dependabot for GitHub Actions | Dependabot alerts, security fixes and `dependabot.yml` **done 2026-11-28**; secret scanning **blocked until public** |
-| S4 | Marketplace entry and copy guides pinned to a release tag, never `main` | A2/A3 reviewed against `docs/security.md` → "Distribution" |
+| S1 | Private vulnerability reporting enabled on GitHub; `SECURITY.md` points to it | ✅ Done 2026-11-29 |
+| S2 | `main` protected (PRs only, CI required, no force-push); release tags protected | ✅ Done 2026-11-29: rulesets for `main` (PR, `validate`/`dco`/`dotnet` required, no deletion or force-push) and tags `v*` (no update or deletion) |
+| S3 | Secret scanning with push protection on; Dependabot for GitHub Actions | Dependabot alerts, security fixes and `dependabot.yml` **done 2026-11-28**; secret scanning with push protection ✅ done 2026-11-29 |
+| S4 | Marketplace entry and copy guides pinned to a release tag, never `main` | ✅ Done 2026-11-29: plugin source and copy guide use `v0.1.0` |
 | S5 | Guardrails snippets follow the snippet rules | ✅ Done 2026-11-28: enforced by the validator (rule limit, no URLs/code/permission changes) |
 | S6 | "Agent got it wrong" template warns against pasting secrets, proprietary code or personal data | ✅ Done 2026-11-28: warning plus three required confirmations |
 | S7 | CODEOWNERS covers `skills/`, `tools/`, `.github/` | ✅ Done 2026-11-28 (`@deveshk80`, also `evals/`) |
