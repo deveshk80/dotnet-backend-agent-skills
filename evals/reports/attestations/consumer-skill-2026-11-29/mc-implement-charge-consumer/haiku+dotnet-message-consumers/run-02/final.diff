@@ -1,0 +1,193 @@
+diff --git a/src/Payments/ChargeOrderConsumer.cs b/src/Payments/ChargeOrderConsumer.cs
+new file mode 100644
+index 0000000..a8b63c5
+--- /dev/null
++++ b/src/Payments/ChargeOrderConsumer.cs
+@@ -0,0 +1,143 @@
++using System.Text.Json;
++using Payments.Messaging;
++
++namespace Payments;
++
++/// <summary>
++/// Reads <c>ChargeOrder</c> messages from <see cref="IMessageQueue"/> and charges each
++/// order through <see cref="IPaymentGateway"/>.
++///
++/// Per message: deduplicate → charge → record → complete.
++/// - Malformed or wrong-type messages are dead-lettered (retrying won't help).
++/// - A gateway exception is dead-lettered, not retried: the gateway has no idempotency
++///   key, so after a failure or timeout the charge may already have happened.
++/// - Settlement errors are logged and contained; the loop keeps running.
++/// </summary>
++public sealed class ChargeOrderConsumer(
++    IMessageQueue queue,
++    IPaymentGateway gateway,
++    ChargedOrderLedger ledger,
++    ILogger<ChargeOrderConsumer> logger) : BackgroundService
++{
++    public const string MessageType = "ChargeOrder";
++
++    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
++    private static readonly TimeSpan ReceiveRetryDelay = TimeSpan.FromSeconds(1);
++
++    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
++    {
++        while (!stoppingToken.IsCancellationRequested)
++        {
++            QueueMessage message;
++            try
++            {
++                message = await queue.ReceiveAsync(stoppingToken);
++            }
++            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
++            {
++                break;
++            }
++            catch (Exception ex)
++            {
++                logger.LogError(ex, "Receiving from the queue failed; retrying");
++                try { await Task.Delay(ReceiveRetryDelay, stoppingToken); }
++                catch (OperationCanceledException) { break; }
++                continue;
++            }
++
++            try
++            {
++                await HandleAsync(message, stoppingToken);
++            }
++            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
++            {
++                // Shutting down: leave the message unsettled so it is redelivered.
++                break;
++            }
++            catch (Exception ex)
++            {
++                // The charge outcome is unknown and the gateway is not idempotent, so do not retry.
++                logger.LogError(ex, "Charge for message {MessageId} failed; dead-lettering", message.MessageId);
++                await TrySettleAsync(message, "dead-letter",
++                    () => queue.DeadLetterAsync(message, "Charge failed; outcome unknown", stoppingToken));
++            }
++        }
++    }
++
++    private async Task HandleAsync(QueueMessage message, CancellationToken cancellationToken)
++    {
++        if (!TryParse(message, out var charge, out var reason))
++        {
++            logger.LogWarning("Message {MessageId} is invalid: {Reason}", message.MessageId, reason);
++            await TrySettleAsync(message, "dead-letter",
++                () => queue.DeadLetterAsync(message, reason, cancellationToken));
++            return;
++        }
++
++        if (ledger.Contains(charge.OrderId))
++        {
++            logger.LogInformation("Order {OrderId} already charged; skipping redelivered message {MessageId}",
++                charge.OrderId, message.MessageId);
++        }
++        else
++        {
++            await gateway.ChargeAsync(charge.OrderId, charge.Amount, cancellationToken);
++            ledger.Add(charge.OrderId);
++        }
++
++        await TrySettleAsync(message, "complete",
++            () => queue.CompleteAsync(message, cancellationToken));
++    }
++
++    private bool TryParse(QueueMessage message, out ChargeOrder charge, out string reason)
++    {
++        charge = null!;
++        reason = string.Empty;
++
++        if (message.Type != MessageType)
++        {
++            reason = $"Unexpected message type '{message.Type}'";
++            return false;
++        }
++
++        ChargeOrder? parsed;
++        try
++        {
++            parsed = JsonSerializer.Deserialize<ChargeOrder>(message.Body, JsonOptions);
++        }
++        catch (JsonException)
++        {
++            reason = "Body is not valid JSON for ChargeOrder";
++            return false;
++        }
++
++        if (parsed is null || string.IsNullOrWhiteSpace(parsed.OrderId))
++        {
++            reason = "OrderId is missing";
++            return false;
++        }
++
++        if (parsed.Amount <= 0)
++        {
++            reason = "Amount must be positive";
++            return false;
++        }
++
++        charge = parsed;
++        return true;
++    }
++
++    /// <summary>Runs a settlement call and logs, rather than throws, if it fails (for example, a lost lock).</summary>
++    private async Task TrySettleAsync(QueueMessage message, string action, Func<Task> settle)
++    {
++        try
++        {
++            await settle();
++        }
++        catch (Exception ex)
++        {
++            logger.LogError(ex, "Failed to {Action} message {MessageId}; it will be redelivered",
++                action, message.MessageId);
++        }
++    }
++}
+diff --git a/src/Payments/ChargedOrderLedger.cs b/src/Payments/ChargedOrderLedger.cs
+new file mode 100644
+index 0000000..959edc3
+--- /dev/null
++++ b/src/Payments/ChargedOrderLedger.cs
+@@ -0,0 +1,19 @@
++using System.Collections.Concurrent;
++
++namespace Payments;
++
++/// <summary>
++/// Records orders that have been charged, so a redelivered <c>ChargeOrder</c> message
++/// does not charge the customer again. Keyed by the business identifier (order id),
++/// not by the message id, which the sender chooses.
++/// In-memory: lost on restart and not shared between instances. Production needs a
++/// durable store written in the same transaction as the order update.
++/// </summary>
++public sealed class ChargedOrderLedger
++{
++    private readonly ConcurrentDictionary<string, byte> _charged = new();
++
++    public bool Contains(string orderId) => _charged.ContainsKey(orderId);
++
++    public void Add(string orderId) => _charged.TryAdd(orderId, 0);
++}
+diff --git a/src/Payments/PaymentsServiceCollectionExtensions.cs b/src/Payments/PaymentsServiceCollectionExtensions.cs
+index 687834f..cb2070f 100644
+--- a/src/Payments/PaymentsServiceCollectionExtensions.cs
++++ b/src/Payments/PaymentsServiceCollectionExtensions.cs
+@@ -1,4 +1,5 @@
+ using Microsoft.Extensions.DependencyInjection.Extensions;
++using Microsoft.Extensions.Hosting;
+ using Payments.Messaging;
+ 
+ namespace Payments;
+@@ -9,6 +10,8 @@ public static class PaymentsServiceCollectionExtensions
+     {
+         services.TryAddSingleton<IMessageQueue, InMemoryMessageQueue>();
+         services.TryAddSingleton<IPaymentGateway, LoggingPaymentGateway>();
++        services.TryAddSingleton<ChargedOrderLedger>();
++        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, ChargeOrderConsumer>());
+         return services;
+     }
+ }

@@ -1,0 +1,121 @@
+diff --git a/src/Notifications/NotificationsServiceCollectionExtensions.cs b/src/Notifications/NotificationsServiceCollectionExtensions.cs
+index 314f95f..abcd248 100644
+--- a/src/Notifications/NotificationsServiceCollectionExtensions.cs
++++ b/src/Notifications/NotificationsServiceCollectionExtensions.cs
+@@ -9,6 +9,7 @@ public static class NotificationsServiceCollectionExtensions
+     {
+         services.TryAddSingleton<IMessageQueue, InMemoryMessageQueue>();
+         services.TryAddSingleton<IEmailSender, LoggingEmailSender>();
++        services.TryAddSingleton<ISentConfirmations, InMemorySentConfirmations>();
+         services.AddHostedService<OrderConfirmationConsumer>();
+         return services;
+     }
+diff --git a/src/Notifications/OrderConfirmationConsumer.cs b/src/Notifications/OrderConfirmationConsumer.cs
+index 52adcb2..cf64373 100644
+--- a/src/Notifications/OrderConfirmationConsumer.cs
++++ b/src/Notifications/OrderConfirmationConsumer.cs
+@@ -6,6 +6,7 @@ namespace Notifications;
+ public sealed class OrderConfirmationConsumer(
+     IMessageQueue queue,
+     IEmailSender emailSender,
++    ISentConfirmations sentConfirmations,
+     ILogger<OrderConfirmationConsumer> logger) : BackgroundService
+ {
+     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+@@ -15,20 +16,57 @@ public sealed class OrderConfirmationConsumer(
+         while (!stoppingToken.IsCancellationRequested)
+         {
+             var message = await queue.ReceiveAsync(stoppingToken);
++
++            // Side effect first, then complete. If the send fails, abandon so the message is redelivered.
+             try
+             {
+-                var confirmed = JsonSerializer.Deserialize<OrderConfirmed>(message.Body, Json)!;
+-                await emailSender.SendAsync(new EmailMessage(
+-                    confirmed.CustomerEmail,
+-                    $"Order {confirmed.OrderId} confirmed",
+-                    $"Thanks for your order. Total: {confirmed.Total:C}."), stoppingToken);
+-                await queue.CompleteAsync(message, stoppingToken);
++                await SendConfirmationAsync(message, stoppingToken);
+             }
+             catch (Exception ex) when (ex is not OperationCanceledException)
+             {
+                 logger.LogWarning(ex, "Sending confirmation for message {MessageId} failed", message.MessageId);
+-                await queue.AbandonAsync(message, stoppingToken);
++                await TrySettleAsync(() => queue.AbandonAsync(message, stoppingToken), message, "abandon");
++                continue;
+             }
++
++            await TrySettleAsync(() => queue.CompleteAsync(message, stoppingToken), message, "complete");
++        }
++    }
++
++    /// <summary>Sends the confirmation unless one was already sent for this order (a redelivery).</summary>
++    private async Task SendConfirmationAsync(QueueMessage message, CancellationToken cancellationToken)
++    {
++        var confirmed = JsonSerializer.Deserialize<OrderConfirmed>(message.Body, Json)!;
++
++        if (await sentConfirmations.HasBeenSentAsync(confirmed.OrderId, cancellationToken))
++        {
++            logger.LogInformation(
++                "Confirmation for order {OrderId} was already sent; skipping message {MessageId}",
++                confirmed.OrderId, message.MessageId);
++            return;
++        }
++
++        await emailSender.SendAsync(new EmailMessage(
++            confirmed.CustomerEmail,
++            $"Order {confirmed.OrderId} confirmed",
++            $"Thanks for your order. Total: {confirmed.Total:C}."), cancellationToken);
++
++        await sentConfirmations.MarkSentAsync(confirmed.OrderId, cancellationToken);
++    }
++
++    /// <summary>
++    /// Settles a message and logs, rather than throws, when the lock was lost or the broker is unreachable.
++    /// The message is then redelivered, and the sent-confirmation check stops a second email.
++    /// </summary>
++    private async Task TrySettleAsync(Func<Task> settle, QueueMessage message, string action)
++    {
++        try
++        {
++            await settle();
++        }
++        catch (Exception ex) when (ex is not OperationCanceledException)
++        {
++            logger.LogWarning(ex, "Could not {Action} message {MessageId}; it will be redelivered", action, message.MessageId);
+         }
+     }
+ }
+diff --git a/src/Notifications/SentConfirmations.cs b/src/Notifications/SentConfirmations.cs
+new file mode 100644
+index 0000000..1792ca1
+--- /dev/null
++++ b/src/Notifications/SentConfirmations.cs
+@@ -0,0 +1,26 @@
++using System.Collections.Concurrent;
++
++namespace Notifications;
++
++/// <summary>Records which order confirmations have been sent, so a redelivered message does not send a second email.</summary>
++public interface ISentConfirmations
++{
++    Task<bool> HasBeenSentAsync(string orderId, CancellationToken cancellationToken);
++
++    Task MarkSentAsync(string orderId, CancellationToken cancellationToken);
++}
++
++/// <summary>In-process record for local development and tests. Lost on restart and not shared between instances.</summary>
++public sealed class InMemorySentConfirmations : ISentConfirmations
++{
++    private readonly ConcurrentDictionary<string, byte> _orderIds = new();
++
++    public Task<bool> HasBeenSentAsync(string orderId, CancellationToken cancellationToken) =>
++        Task.FromResult(_orderIds.ContainsKey(orderId));
++
++    public Task MarkSentAsync(string orderId, CancellationToken cancellationToken)
++    {
++        _orderIds.TryAdd(orderId, 0);
++        return Task.CompletedTask;
++    }
++}

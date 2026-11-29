@@ -1,0 +1,137 @@
+diff --git a/src/Payments/ChargeOrderConsumer.cs b/src/Payments/ChargeOrderConsumer.cs
+new file mode 100644
+index 0000000..ed4f366
+--- /dev/null
++++ b/src/Payments/ChargeOrderConsumer.cs
+@@ -0,0 +1,119 @@
++using System.Text.Json;
++using Microsoft.Extensions.Hosting;
++using Microsoft.Extensions.Logging;
++using Payments.Messaging;
++
++namespace Payments;
++
++/// <summary>
++/// Background consumer that reads <c>ChargeOrder</c> messages from <see cref="IMessageQueue"/>
++/// and charges each order through <see cref="IPaymentGateway"/>.
++/// </summary>
++/// <remarks>
++/// Delivery is at-least-once, so a message can arrive more than once. The gateway call is not
++/// idempotent (each call creates a new charge), so duplicates are not detected here.
++/// </remarks>
++public sealed class ChargeOrderConsumer(
++    IMessageQueue queue,
++    IPaymentGateway gateway,
++    ILogger<ChargeOrderConsumer> logger) : BackgroundService
++{
++    private const string ChargeOrderType = "ChargeOrder";
++
++    /// <summary>Gateway failures are retried until the message has been delivered this many times.</summary>
++    private const int MaxDeliveries = 5;
++
++    private static readonly TimeSpan ErrorBackoff = TimeSpan.FromSeconds(1);
++
++    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
++
++    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
++    {
++        while (!stoppingToken.IsCancellationRequested)
++        {
++            try
++            {
++                var message = await queue.ReceiveAsync(stoppingToken);
++                await ProcessAsync(message, stoppingToken);
++            }
++            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
++            {
++                break;
++            }
++            catch (Exception ex)
++            {
++                logger.LogError(ex, "Charge consumer failed while receiving or settling a message; retrying.");
++                if (!await TryDelayAsync(ErrorBackoff, stoppingToken))
++                {
++                    break;
++                }
++            }
++        }
++    }
++
++    private async Task ProcessAsync(QueueMessage message, CancellationToken cancellationToken)
++    {
++        if (message.Type != ChargeOrderType)
++        {
++            await queue.DeadLetterAsync(message, $"Unexpected message type '{message.Type}'.", cancellationToken);
++            return;
++        }
++
++        ChargeOrder? order;
++        try
++        {
++            order = JsonSerializer.Deserialize<ChargeOrder>(message.Body, JsonOptions);
++        }
++        catch (JsonException ex)
++        {
++            await queue.DeadLetterAsync(message, $"Invalid ChargeOrder body: {ex.Message}", cancellationToken);
++            return;
++        }
++
++        if (order is null || string.IsNullOrWhiteSpace(order.OrderId) || order.Amount <= 0)
++        {
++            await queue.DeadLetterAsync(message, "ChargeOrder requires a non-empty orderId and a positive amount.", cancellationToken);
++            return;
++        }
++
++        try
++        {
++            await gateway.ChargeAsync(order.OrderId, order.Amount, cancellationToken);
++        }
++        catch (Exception ex)
++        {
++            await HandleChargeFailureAsync(message, order, ex);
++            return;
++        }
++
++        await queue.CompleteAsync(message, cancellationToken);
++    }
++
++    private async Task HandleChargeFailureAsync(QueueMessage message, ChargeOrder order, Exception ex)
++    {
++        if (message.DeliveryCount >= MaxDeliveries)
++        {
++            logger.LogError(ex, "Charge for order {OrderId} failed after {DeliveryCount} deliveries; dead-lettering.",
++                order.OrderId, message.DeliveryCount);
++            await queue.DeadLetterAsync(message, $"Charge failed after {message.DeliveryCount} deliveries: {ex.Message}");
++            return;
++        }
++
++        logger.LogWarning(ex, "Charge for order {OrderId} failed on delivery {DeliveryCount}; abandoning for redelivery.",
++            order.OrderId, message.DeliveryCount);
++        await queue.AbandonAsync(message);
++    }
++
++    private static async Task<bool> TryDelayAsync(TimeSpan delay, CancellationToken cancellationToken)
++    {
++        try
++        {
++            await Task.Delay(delay, cancellationToken);
++            return true;
++        }
++        catch (OperationCanceledException)
++        {
++            return false;
++        }
++    }
++}
+diff --git a/src/Payments/PaymentsServiceCollectionExtensions.cs b/src/Payments/PaymentsServiceCollectionExtensions.cs
+index 687834f..c7b9931 100644
+--- a/src/Payments/PaymentsServiceCollectionExtensions.cs
++++ b/src/Payments/PaymentsServiceCollectionExtensions.cs
+@@ -9,6 +9,7 @@ public static class PaymentsServiceCollectionExtensions
+     {
+         services.TryAddSingleton<IMessageQueue, InMemoryMessageQueue>();
+         services.TryAddSingleton<IPaymentGateway, LoggingPaymentGateway>();
++        services.AddHostedService<ChargeOrderConsumer>();
+         return services;
+     }
+ }

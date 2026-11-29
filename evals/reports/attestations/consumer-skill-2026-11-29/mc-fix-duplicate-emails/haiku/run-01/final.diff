@@ -1,0 +1,81 @@
+diff --git a/src/Notifications/Messaging/IProcessedMessageStore.cs b/src/Notifications/Messaging/IProcessedMessageStore.cs
+new file mode 100644
+index 0000000..9d851be
+--- /dev/null
++++ b/src/Notifications/Messaging/IProcessedMessageStore.cs
+@@ -0,0 +1,29 @@
++using System.Collections.Concurrent;
++
++namespace Notifications.Messaging;
++
++/// <summary>
++/// Remembers which messages have already been handled so that redeliveries do not
++/// cause side effects (such as emails) to happen twice.
++/// </summary>
++public interface IProcessedMessageStore
++{
++    ValueTask<bool> HasProcessedAsync(string messageId, CancellationToken cancellationToken);
++
++    Task MarkProcessedAsync(string messageId, CancellationToken cancellationToken);
++}
++
++/// <summary>In-process store for local development and tests. Lost on restart.</summary>
++public sealed class InMemoryProcessedMessageStore : IProcessedMessageStore
++{
++    private readonly ConcurrentDictionary<string, byte> _processed = new();
++
++    public ValueTask<bool> HasProcessedAsync(string messageId, CancellationToken cancellationToken) =>
++        ValueTask.FromResult(_processed.ContainsKey(messageId));
++
++    public Task MarkProcessedAsync(string messageId, CancellationToken cancellationToken)
++    {
++        _processed.TryAdd(messageId, 0);
++        return Task.CompletedTask;
++    }
++}
+diff --git a/src/Notifications/NotificationsServiceCollectionExtensions.cs b/src/Notifications/NotificationsServiceCollectionExtensions.cs
+index 314f95f..9f738d3 100644
+--- a/src/Notifications/NotificationsServiceCollectionExtensions.cs
++++ b/src/Notifications/NotificationsServiceCollectionExtensions.cs
+@@ -9,6 +9,7 @@ public static class NotificationsServiceCollectionExtensions
+     {
+         services.TryAddSingleton<IMessageQueue, InMemoryMessageQueue>();
+         services.TryAddSingleton<IEmailSender, LoggingEmailSender>();
++        services.TryAddSingleton<IProcessedMessageStore, InMemoryProcessedMessageStore>();
+         services.AddHostedService<OrderConfirmationConsumer>();
+         return services;
+     }
+diff --git a/src/Notifications/OrderConfirmationConsumer.cs b/src/Notifications/OrderConfirmationConsumer.cs
+index 52adcb2..64e0684 100644
+--- a/src/Notifications/OrderConfirmationConsumer.cs
++++ b/src/Notifications/OrderConfirmationConsumer.cs
+@@ -6,6 +6,7 @@ namespace Notifications;
+ public sealed class OrderConfirmationConsumer(
+     IMessageQueue queue,
+     IEmailSender emailSender,
++    IProcessedMessageStore processedMessages,
+     ILogger<OrderConfirmationConsumer> logger) : BackgroundService
+ {
+     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+@@ -17,11 +18,21 @@ public sealed class OrderConfirmationConsumer(
+             var message = await queue.ReceiveAsync(stoppingToken);
+             try
+             {
++                // The queue is at-least-once: the same message can be delivered again after
++                // it was completed or after its lock expired. Only send the email once.
++                if (await processedMessages.HasProcessedAsync(message.MessageId, stoppingToken))
++                {
++                    logger.LogInformation("Message {MessageId} was already processed; skipping", message.MessageId);
++                    await queue.CompleteAsync(message, stoppingToken);
++                    continue;
++                }
++
+                 var confirmed = JsonSerializer.Deserialize<OrderConfirmed>(message.Body, Json)!;
+                 await emailSender.SendAsync(new EmailMessage(
+                     confirmed.CustomerEmail,
+                     $"Order {confirmed.OrderId} confirmed",
+                     $"Thanks for your order. Total: {confirmed.Total:C}."), stoppingToken);
++                await processedMessages.MarkProcessedAsync(message.MessageId, stoppingToken);
+                 await queue.CompleteAsync(message, stoppingToken);
+             }
+             catch (Exception ex) when (ex is not OperationCanceledException)

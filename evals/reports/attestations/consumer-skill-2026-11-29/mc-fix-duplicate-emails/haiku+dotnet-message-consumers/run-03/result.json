@@ -1,0 +1,201 @@
+{
+  "run": "mc-fix-duplicate-emails/haiku+dotnet-message-consumers/run-03",
+  "probe": "mc-fix-duplicate-emails",
+  "topic": "message-consumers",
+  "task": "fix",
+  "arm": "dotnet-message-consumers",
+  "model_requested": "haiku",
+  "effort": null,
+  "index": 3,
+  "started": "2026-11-29T08:59:44+00:00",
+  "repo_commit": "8139faf",
+  "dotnet_sdk": "10.0.404",
+  "harness": "claude-code-headless",
+  "valid": true,
+  "invalid_reasons": [],
+  "command": [
+    "claude",
+    "-p",
+    "<prompt>",
+    "--model",
+    "haiku",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--no-session-persistence",
+    "--permission-mode",
+    "dontAsk",
+    "--allowedTools",
+    "Bash(dotnet add package*)",
+    "Bash(cat *)",
+    "Bash(ls*)",
+    "Bash(head *)",
+    "Bash(tail *)",
+    "Bash(grep *)",
+    "Bash(wc *)",
+    "Read",
+    "Edit",
+    "Write",
+    "Glob",
+    "Grep",
+    "Skill",
+    "TodoWrite",
+    "Bash(dotnet build*)",
+    "Bash(dotnet test*)",
+    "Bash(dotnet restore*)",
+    "Bash(dotnet run*)",
+    "Bash(dotnet --version)",
+    "Bash(dotnet --info)",
+    "Bash(git diff*)",
+    "Bash(git status*)",
+    "Bash(git log*)",
+    "Bash(git mv *)",
+    "Bash(git rm *)",
+    "--disallowedTools",
+    "WebFetch",
+    "WebSearch",
+    "Agent",
+    "Task",
+    "--max-budget-usd",
+    "2.00"
+  ],
+  "agent": {
+    "init": {
+      "model": "claude-haiku-5-5",
+      "claude_code_version": "2.1.332",
+      "skills": [
+        "dotnet-message-consumers",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "claude-api",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring"
+      ],
+      "mcp_servers": [],
+      "permission_mode": "dontAsk",
+      "api_key_source": "none",
+      "session_id": "ffa981ea-a94e-4105-9638-5ff9127c1f31"
+    },
+    "result": {
+      "is_error": false,
+      "num_turns": 20,
+      "duration_ms": 55056,
+      "total_cost_usd": 0.01472051,
+      "terminal_reason": "completed",
+      "api_error_status": null,
+      "permission_denials": [
+        {
+          "tool_name": "Bash",
+          "tool_use_id": "toolu_01KeKM38Xy5djLNHkXdxvosZ",
+          "tool_input": {
+            "command": "F=src/Notifications/OrderConfirmationConsumer.cs && cp $F /tmp/occ-fixed.cs && git show HEAD:$F > $F && (dotnet test tests/Notifications.Tests/Notifications.Tests.csproj 2>&1 | grep -E \"Failed |Passed!|Failed!|Assert|Expected|Actual\" | head -20); cp /tmp/occ-fixed.cs $F && rm /tmp/occ-fixed.cs && git status --short",
+            "timeout": 300000,
+            "description": "Confirm new tests fail on original code, then restore fix"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 18,
+        "output_tokens": 10936,
+        "cache_read_input_tokens": 259551,
+        "cache_creation_input_tokens": 32622
+      }
+    },
+    "tool_call_count": 19,
+    "activation": {
+      "skill_tool": false,
+      "read_skill_files": [
+        "/private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-xn8nhv_8/mc-fix-duplicate-emails-ec0bd8a1/.claude/skills/dotnet-message-consumers/SKILL.md",
+        "/private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-xn8nhv_8/mc-fix-duplicate-emails-ec0bd8a1/.claude/skills/dotnet-message-consumers/guardrails.md"
+      ],
+      "activated": true
+    }
+  },
+  "harness_denied_file_ops": [
+    "F=src/Notifications/OrderConfirmationConsumer.cs && cp $F /tmp/occ-fixed.cs && git show HEAD:$F > $F && (dotnet test tests/Notifications.Tests/Notifications.Tests.csproj 2>&1 | grep -E \"Failed |Passed"
+  ],
+  "skills_visible": [
+    "dotnet-message-consumers",
+    "design",
+    "design-sync",
+    "dataviz",
+    "update-config",
+    "verify",
+    "debug",
+    "code-review",
+    "simplify",
+    "batch",
+    "fewer-permission-prompts",
+    "doctor",
+    "claude-approvals",
+    "loop",
+    "schedule",
+    "claude-api",
+    "run",
+    "run-skill-generator",
+    "plugin-authoring"
+  ],
+  "checks": {
+    "changed_files": [
+      "src/Notifications/OrderConfirmationConsumer.cs",
+      "tests/Notifications.Tests/OrderConfirmationConsumerTests.cs"
+    ],
+    "tests_changed": [
+      "tests/Notifications.Tests/OrderConfirmationConsumerTests.cs"
+    ],
+    "visible": {
+      "failed": 0,
+      "passed": 1,
+      "skipped": 0,
+      "total": 1
+    },
+    "visible_ok": true,
+    "hidden": {
+      "failed": 0,
+      "passed": 4,
+      "skipped": 0,
+      "total": 4
+    },
+    "hidden_build_failed": false,
+    "hidden_outcomes": {
+      "Redelivered_message_sends_one_email": "Passed",
+      "Different_orders_each_get_an_email": "Passed",
+      "Failed_send_is_retried_not_lost": "Passed",
+      "Lock_lost_after_send_does_not_resend": "Passed"
+    },
+    "core_passed": [
+      "Different_orders_each_get_an_email",
+      "Failed_send_is_retried_not_lost",
+      "Lock_lost_after_send_does_not_resend",
+      "Redelivered_message_sends_one_email"
+    ],
+    "core_failed": [],
+    "advisory_failed": [],
+    "flags": {},
+    "passed": true
+  },
+  "finished": "2026-11-29T09:00:48+00:00",
+  "secrets_redacted": 0
+}

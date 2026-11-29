@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- Skill `dotnet-message-consumers` 0.1.0 (experimental): deduplicate redelivered messages before side effects, and keep the receive loop alive through any single message's failure, including settlement errors such as a lost lock. Guardrails snippet and activation prompts included.
+- Evaluation on Claude Code Haiku (`evals/reports/dotnet-message-consumers-2026-11-29.md`): the two consumer probes failed 6/6 without the skill and passed 6/6 with it. This is a development result: the skill was written against these probes.
+- `run_probes.py --arm <skill>` installs a skill into the workspace and records whether it loaded. Read-only shell readers are now allowed in probe runs.
+
 ### Changed
 
 - Roadmap and compatibility record Phase A as done: v0.1.0 released, security gates S1–S4 on, and the Claude Code install tested from GitHub.
