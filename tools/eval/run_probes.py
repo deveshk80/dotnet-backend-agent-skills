@@ -198,6 +198,9 @@ def score(probe: dict, ws: Path, answer: str = "") -> tuple[dict, str]:
         rc.git(ws, "reset", "-q", "--", "tests")
         rc.git(ws, "checkout", "HEAD", "--", "tests")
         rc.git(ws, "clean", "-fdq", "--", "tests")
+    # Rebuild from scratch: incremental builds can skip copying new or changed
+    # content files (for example an appsettings file) into the test output.
+    rc.git(ws, "clean", "-fdXq")
     visible, log = run_tests(ws)
     install_hidden(probe, ws)
     hidden, log2 = run_tests(ws, filt=HIDDEN_NAMESPACE)
