@@ -1,6 +1,6 @@
 # Contributing
 
-> Status: the project is pre-release. One experimental skill exists (`dotnet-di-lifetimes`); no release has been tagged yet. Contribution rules below are in force for documentation and tooling work; the contribution agreement is not finalized (D3).
+> Status: v0.1, one experimental skill (`dotnet-di-lifetimes`). Contributions are accepted under the MIT license with a DCO sign-off on every commit (`git commit -s`).
 
 ## Before you start
 
@@ -32,7 +32,7 @@ A skill or evaluation pull request is not ready to merge until:
 - [ ] `CHANGELOG.md` is updated for user-visible changes.
 - [ ] AI assistance is disclosed (see below).
 
-A domain reviewer must check technical claims and examples before merge. Automated checks support review; they do not replace it. Reviewers are not yet recorded (D5).
+A domain reviewer must check technical claims and examples before merge. Automated checks support review; they do not replace it. Until a second reviewer volunteers (D5), skills stay labelled `experimental`.
 
 ## Authoring rules
 

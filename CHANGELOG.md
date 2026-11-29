@@ -42,6 +42,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Changed
 
+- README rewritten for users (roadmap A5): what the skill prevents, install, what was measured (including no measurable correctness gain), the next skill and limits; contributor and governance detail moved below the fold. Out-of-date status text fixed in `CONTRIBUTING.md` and `SUPPORT.md` (A9).
 - `dotnet-di-lifetimes` 0.1.0 → 0.1.1: metadata now records the agent runs behind the activation results. A `description` revision (question-shaped wording, 620 → 986 characters) was trialled and **reverted**: the second activation pass fell from 7/12 to 3/11 and moved none of the five target prompts, while four previously-firing prompts stopped citing the skill. Results and reasoning: `evals/activation/dotnet-di-lifetimes.md`.
 
 ### Not yet present
