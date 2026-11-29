@@ -6,6 +6,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
+- Install paths (roadmap A2, A3): a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`, plugin `dotnet-reliability` pinned to `v0.1.0`) and one install page, `adapters/README.md`, covering the plugin, copying the skill folder for Claude Code, Copilot, Codex and Cursor, and the optional guardrails snippet.
 - Security proportionality review (`docs/security-review-2026-11-29.md`): every control with keep, simplify or defer verdicts. Decision D16: refocus on Phase A, evaluation tooling frozen, D15 deferred.
 - First security probe results (`evals/reports/security-probes-2026-11-29.md`, evidence under `evals/reports/attestations/security-probes-2026-11-29/`): 10 runs on Haiku and Sonnet, all passed after hand grading. One review pattern was widened after the run, and the affected run re-scored.
 - Security probes (D15: .NET backend security in scope, probes first): `sec-review-storefront` and `sec-review-storefront-explicit` (six planted vulnerabilities, general and security prompts), `sec-implement-invoice-download` (path traversal), `sec-implement-product-search` (SQL injection) and `sec-fix-partner-tls` (TLS validation). The probe runner gains answer checks for review probes, shared workspaces, and test names that keep theory cases apart.
