@@ -52,8 +52,9 @@ isn't meaningful on its own.
   matches what the hidden checks test.
 - **Three runs per cell,** one model (Haiku). Sonnet didn't fail these probes
   without a skill, so there was nothing to improve there.
-- **Haiku rarely built or tested** (7 of 12 runs ran `dotnet` at all: 3 with the
-  skill, 4 without), so the gain came from the code it wrote, not from test feedback.
+- **Testing doesn't explain the gain.** Haiku ran `dotnet` in only 7 of 12 runs
+  (3 with the skill, 4 without), so the difference comes from the code it wrote,
+  not from test feedback.
 
 A fair next check would be consumer bugs the skill wasn't written against, ideally
 from users' "My agent got it wrong" reports, rather than more probes written here.
