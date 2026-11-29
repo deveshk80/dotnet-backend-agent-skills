@@ -2,7 +2,7 @@
 
 **Project:** `dotnet-reliability-skills` (public name, D11; formerly the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 30 (D15: .NET backend security in scope, probes first)
+**Opened:** 2026-11-11 · **Revision:** 31 (D16: refocus on Phase A; evaluation tooling frozen; D15 deferred)
 **Decision owner:** Maintainer (identity not recorded — see D5)
 **Last updated:** 2026-11-29
 
@@ -43,7 +43,8 @@
 | D5 | Maintainers and reviewers | **PARTIAL** (maintainer `@deveshk80`; reviewers open) | Phase 0 (non-blocking) |
 | D13 | Guardrails snippets (`guardrails.md`) | **DECIDED** (allowed, validator-enforced) | Phase A |
 | D14 | Next skill from baseline probes (roadmap B3) | **DECIDED** (message consumers; second skill deferred) | Phase C |
-| D15 | .NET backend security in scope | **DECIDED** (probes first, then a skill only for what they miss) | Phase B/C |
+| D15 | .NET backend security in scope | **DEFERRED** by D16 (probes found no gap) | — |
+| D16 | Refocus on Phase A; freeze evaluation tooling | **DECIDED** | Now |
 | D12 | Repository visibility and commit identity | **DECIDED** (private until v0.1.0; noreply email) | Before public launch |
 | D6 | Technology versions (.NET) | **DECIDED** | Phase 1 |
 | D7 | Benchmark implementation | **DECIDED** (Phase 1 scope) | Phase 1 |
@@ -196,7 +197,23 @@
 - **Pre-publication check (2026-11-28):** full-history scan with the validator's secret patterns found no secrets; no tracked file contains a home-directory path.
 - **Already enabled while private:** Dependabot alerts and automated security fixes; `.github/dependabot.yml` for GitHub Actions.
 
-### D15 — .NET backend security in scope — DECIDED
+### D16 — Refocus on Phase A; freeze evaluation tooling — DECIDED
+
+- **Decision (2026-11-29, maintainer):** stop extending evaluation and probing, and do Phase A (install path, README for users, v0.1 release, go public) before any new skill or topic.
+- **Why:** a review found the project drifted from its roadmap. The roadmap said to ship `dotnet-di-lifetimes` as v0.1 before writing more skills, but the work went to Phase B probes, then security probes. Evaluation tooling grew to about 11,000 lines against one skill of about 1,400 lines, with no users. Every evaluation so far says the same thing (current models already handle well-documented .NET practice), and each null result led to more measurement rather than a decision.
+- **What it means:**
+  - **Evaluation tooling is frozen.** No new probes, runner features or topics. The existing runner, probes and reports stay as they are.
+  - **D15 is deferred.** The security probes stay as a record of the null result.
+  - **After v0.1, the message-consumer skill (D14) is written small:** guardrails for the two rules Haiku broke, plus a short `SKILL.md`, evaluated once against the two existing consumer probes with no new tooling.
+  - **Security controls are reviewed for proportionality** in `docs/security-review-2026-11-29.md`. Most stay. The eval runner's shell-reader denial is recorded as not a security boundary and is relaxed when evaluations resume.
+- **Phase A adjustment:** A6 (before/after demo) needs a case where a skill changed the outcome, and none exists for `dotnet-di-lifetimes`. v0.1 ships without A6 rather than inventing one; the README states the measured results honestly.
+
+### D15 — .NET backend security in scope — DEFERRED (D16)
+
+- **Deferred (2026-11-29, maintainer, D16):** the five security probes passed 10/10 on Haiku and Sonnet, so no security skill is justified. No new security probes. Revisit only with user reports (B1) showing agents getting security wrong.
+
+**Original entry:**
+
 
 - **Decision (2026-11-29, maintainer):** the repository's scope widens from reliability to also cover **.NET backend security**: OWASP-style issues in ASP.NET Core and worker code (injection, insecure deserialization, authorization, secrets, TLS, SSRF, path traversal). The goal is a skill that points out vulnerabilities in code.
 - **Probes first:** as with D14, no skill is written until no-skill probes show what models miss. Five security probes were added to `evals/probes/` (two review probes on the same code, one with a general and one with an explicit security prompt; path traversal; SQL injection; TLS validation).
@@ -419,3 +436,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-28 | 28 | D9 decided (Claude Code plugin marketplace + copy guides for Copilot, Codex and Cursor, both pinned to release tags; no scripts or third-party installers; no cost expected); D10 decided (SemVer per skill + repository tags, `experimental` until review and evaluation); roadmap decisions table updated | Agent, D9 and D10 decided by maintainer |
 | 2026-11-29 | 29 | D14 decided: next skill is message consumers (Haiku 3/6 baseline failures on the consumer probes, Sonnet 0/6; no failures in other topics); second B3 skill deferred | Agent, D14 decided by maintainer |
 | 2026-11-29 | 30 | D15 decided: .NET backend security in scope, probes first; five security probes and review-probe support (answer checks, shared workspaces) added to the probe runner | Agent, D15 decided by maintainer |
+| 2026-11-29 | 31 | D16 decided: refocus on Phase A, evaluation tooling frozen, D15 deferred; security proportionality review added (`docs/security-review-2026-11-29.md`) | Agent, D16 decided by maintainer |
