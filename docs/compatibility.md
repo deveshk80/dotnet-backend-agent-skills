@@ -53,5 +53,5 @@ See `docs/decision-log.md` for the open distribution decision (D9) and the secon
 
 | Path | Test | Date |
 |---|---|---|
-| Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) | `claude plugin validate --strict` passes; `marketplace add` and `install` from a local copy in a clean config (Claude Code 2.1.332) find `dotnet-di-lifetimes`. Not yet tested from GitHub: needs the public repo and the `v0.1.0` tag | 2026-11-29 |
+| Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) | `claude plugin validate --strict` passes; `marketplace add` and `install` from a local copy in a clean config (Claude Code 2.1.332) find `dotnet-di-lifetimes`. From GitHub: `marketplace add deveshk80/dotnet-reliability-skills` + `install` in a clean config installed 0.1.0 from the `v0.1.0` commit | 2026-11-29 |
 | Copy the skill folder | See the table above | 2026-11-28 |
