@@ -1,100 +1,104 @@
 # dotnet-reliability-skills
 
+Agent skills that help AI coding agents (Claude Code, GitHub Copilot, Codex,
+Cursor) avoid reliability mistakes in .NET backend code.
+
 *Community project; not affiliated with or endorsed by Microsoft or the .NET Foundation.*
 
-> **Status: pre-release. Not ready for use.** One experimental skill exists (`dotnet-di-lifetimes`). Its first evaluation report ([`evals/reports/dotnet-di-lifetimes-2026-11-28.md`](evals/reports/dotnet-di-lifetimes-2026-11-28.md)) found **no measurable improvement in correctness** over a no-skill baseline on one agent; differences were in explanation quality and within run-to-run spread. **No effectiveness claim is made.** Other planned skills do not exist. Do not cite this project as evidence that any skill works.
+**Status:** v0.1, one **experimental** skill. Results are published below,
+including where the skill didn't make a difference.
 
-Reusable engineering workflows that measurably help AI coding agents make better, more explainable and more verifiable backend engineering decisions.
+## What it prevents
 
-## The problem
+`dotnet-di-lifetimes` covers dependency-injection lifetimes in ASP.NET Core,
+worker services and console hosts. It steers your agent away from fixes that
+make an error go away without fixing the bug:
 
-AI coding agents generate code quickly but often miss system-level constraints: dependency-injection lifetimes, non-idempotent message consumers, unsafe retries, wrong transaction boundaries, missing observability and insecure defaults. They also over-engineer — adding an outbox, a saga or a new broker where a simpler design would do.
+- Turning off `ValidateScopes` or `ValidateOnBuild`, or deleting the test, to silence
+  *"Cannot consume scoped service … from singleton …"*.
+- A `BackgroundService` or other singleton taking a `DbContext` in its
+  constructor, instead of creating a scope per unit of work.
+- One scope kept for the whole life of a worker instead of one per message or loop iteration.
+- Making a `DbContext` a singleton, or resolving scoped services from the root provider.
+- Disposing services it didn't create.
 
-This project packages production-minded engineering guidance in the open [Agent Skills](https://agentskills.io/) format. Each skill states when it applies and when it does not, what context to inspect, the alternatives and trade-offs, a recommended workflow, failure modes and how to verify the result.
+The skill loads when a task looks relevant. It explains when each lifetime fits,
+how to fix the common errors, and how to test lifetimes with validation turned on.
 
-## Scope
+## Install
 
-**Now (launch focus):** reliability and correctness for backend and distributed systems, starting with **.NET**.
+**Claude Code:**
 
-**Later (roadmap, not commitments):** observability, architecture, application security, databases, cloud, platform engineering, other languages.
+```bash
+claude plugin marketplace add deveshk80/dotnet-reliability-skills
+```
 
-**Not goals:** guaranteeing agent compliance, replacing human review, enforcing architecture through Markdown, building a proprietary agent or model, or shipping every language and agent on day one.
+```bash
+claude plugin install dotnet-reliability@dotnet-reliability-skills
+```
 
-Examples are **.NET-only** in the first release. No portability claim is made for other languages.
+**Copilot, Codex, Cursor, or Claude Code without the plugin:** copy
+`skills/dotnet-di-lifetimes/` into your project's skill folder. The
+[install guide](adapters/README.md) has the exact folder for each agent, how to
+remove it, and which agents have been tested.
 
-## Three commitments
+**Optional always-on rules:** skills don't load on every question, so the most
+important rules are also available as a short snippet for `CLAUDE.md`,
+`AGENTS.md` or `.github/copilot-instructions.md`:
+[`guardrails.md`](skills/dotnet-di-lifetimes/guardrails.md).
 
-1. **Guidance is not enforcement.** Skills guide an agent. Tests, analyzers, scanners and CI provide independent validation.
-2. **Claims are measured.** Every skill ships with benchmark scenarios, and results are published — including cases where a skill does not help.
-3. **Depth over breadth.** A few excellent, evaluated skills come before a large catalog.
+Installs are pinned to the `v0.1.0` release, so new changes reach you only when you update.
 
-## What exists today
+## Does it help? What we measured
 
-| Path | Contents | Status |
+Honestly: **current models already get most DI-lifetime fixes right without
+it.** We ran the same tasks with no skill, a one-line hint, and the full skill:
+
+| Evaluation | Runs | Result |
 |---|---|---|
-| `skills/dotnet-di-lifetimes/` | .NET DI lifetime guidance, references and examples | **Experimental** — validated, examples run; Phase 1 evaluation published (no measurable correctness lift) |
-| `evals/` | Benchmark, scenarios, activation prompts, scoring, reports | Benchmark, scenarios and first report (45 scenario runs, 24 activation prompts, one agent) |
-| `tools/validate/` | Repository validator used locally and in CI | Implemented; 23 self-tests passing |
-| `tools/eval/` | Headless Claude Code evaluation runner (pinned model, logged tool calls) | Built and self-tested; no real run yet — see `evals/runbook/claude-code-headless.md` |
-| `docs/` | Architecture, authoring, evaluation, compatibility, security, roadmap, decision log | Drafted |
-| `packs/`, `adapters/`, `examples/` | Pack manifests, per-agent install guidance, tested examples | Skill examples exist; no pack or adapter |
-| `docs/IMPLEMENTATION_PLAN.md` | Phase-wise execution plan and acceptance criteria | Active |
+| GitHub Copilot (VS Code), five tasks | 45 | Every arm passed the automated checks. The skill improved explanations, not correctness ([report](evals/reports/dotnet-di-lifetimes-2026-11-28.md)) |
+| Claude Code, Haiku pinned, same tasks | 45 + 9 | No difference between arms once one task was fixed ([report](evals/reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md)) |
+| Does the skill load? | — | Copilot loaded it on 7 of 12 prompts where it should, and on none of 10 where it shouldn't. Claude Code loaded it on 9 of 9 DI tasks and 0 of 6 unrelated ones |
 
-## Planned first-release skills
+What it does give you: the same rules applied every time, a checklist for
+reviews, and the always-on snippet for questions where the skill doesn't load.
+It doesn't make a strong model smarter.
 
-Build order (each with benchmark scenarios and activation tests):
-
-1. `dotnet-di-lifetimes` — **experimental**; Phase 1 evaluation published, no effectiveness claim
-2. `reliable-message-consumer` — not started
-3. `transactional-outbox-inbox` — not started
-4. `production-readiness-review` — not started
-
-A skill is not listed here as "available" until it passes the authoring standard, structural validation and domain review. The first skill is experimental; its published result does not show a correctness improvement.
-
-## Installation
-
-Not available yet. Installation will be documented manual copying of a skill folder into an agent's skills directory, plus optional named packs. No custom installer is required to consume Markdown skills. See `docs/compatibility.md` — no agent has been tested at this time.
-
-## Evaluation
-
-The project's differentiator is measured value, not volume. The methodology is documented in `docs/evaluation-methodology.md`. The first report for `dotnet-di-lifetimes` ran three arms (no skill, a one-line generic hint, full skill) × five scenarios × three runs on VS Code Copilot Chat. Summary:
-
-- All 45 runs passed their deterministic checks; three of five scenarios scored 100 in every arm (ceiling effect).
-- On the two fix scenarios the full skill scored 3–5 rubric points higher than no skill, mostly on explanation; the generic hint captured most of that gain.
-- Activation was 7/12 on should-activate prompts and 10/10 clean on should-not prompts (single samples).
-- One agent, an uncontrolled model router, three runs per arm: a variance check, not statistical proof.
-
-A second evaluation repeated the matrix on **Claude Code with a pinned model** (`claude-haiku-5-5`, automated, all 45 runs' evidence published): [`evals/reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md`](evals/reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md).
-
-- 44 of 45 runs passed their deterministic checks in every arm; the one failure was caused by the harness.
-- The held-out worker fix first showed a difference (skill arm 2 of 3 used a scope per loop iteration, other arms 0 of 6). After the scenario was fixed (neutral prompt, fair fixture, hidden check), **all three arms got it right in 3 of 3 runs**: the earlier gap came from the scenario, not the skill.
-- The skill activated on 9 of 9 DI tasks and 0 of 6 control tasks.
-
-So far no scenario separates the arms for current models on DI lifetimes. Next: probe reliability topics where no-skill agents actually fail (roadmap Phase B), then run Sonnet. No effectiveness claim is made.
+**Where skills look more useful:** in no-skill probes across four reliability
+topics, the only consistent failures were in **message consumers**. Haiku charged a
+customer twice on a redelivered message, and let a lost message lock stop the
+consumer, in 3 of 6 runs ([probe report](evals/reports/probes-2026-11-29.md)).
+That's the next skill.
 
 ## Your agent got something wrong?
 
-Open an ["My agent got it wrong" issue](.github/ISSUE_TEMPLATE/agent_failure.yml) (on GitHub: **New issue → My agent got it wrong**). Reports like that decide which skills come next. Keep examples synthetic: no secrets, proprietary code or personal data.
+Open a ["My agent got it wrong" issue](.github/ISSUE_TEMPLATE/agent_failure.yml)
+(on GitHub: **New issue → My agent got it wrong**). These reports decide what
+comes next. Keep examples synthetic: no secrets, proprietary code or personal data.
 
-## Contributing
+## Limits
 
-Read `CONTRIBUTING.md` and `docs/skill-authoring-guide.md`. Every contribution is reviewed for technical accuracy and for prompt-injection risk. AI-assisted contributions are allowed and must be disclosed. Automated checks support review; they never replace it.
+- One skill, labelled experimental: it hasn't had an outside .NET review yet.
+- Tested on Claude Code and GitHub Copilot. Codex and Cursor use documented skill
+  folders but haven't been tested ([compatibility](docs/compatibility.md)).
+- Skills guide an agent; they don't enforce anything. Keep your tests, analyzers and review.
+
+---
+
+## For contributors
+
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): how to propose a change (commits need a DCO sign-off).
+- [`docs/skill-authoring-guide.md`](docs/skill-authoring-guide.md): how a skill is written and reviewed.
+- [`docs/roadmap.md`](docs/roadmap.md): the plan. [`docs/decision-log.md`](docs/decision-log.md): why things are the way they are.
+- [`evals/`](evals/README.md): benchmark, scenarios, probes and every report, with raw evidence.
+- Validate locally: `python3 tools/validate/validate.py --root .`
 
 ## Security
 
-Report vulnerabilities through the process in `SECURITY.md`. Do not include secrets, real credentials or production data in any contribution or benchmark fixture.
+Report vulnerabilities as described in [`SECURITY.md`](SECURITY.md), not in a
+public issue. How skills are reviewed for prompt-injection risk is in
+[`docs/security.md`](docs/security.md).
 
 ## License
 
-[MIT](LICENSE). Covers skill text, examples, benchmark and tooling (D2, decided 2026-11-28).
-
-## Maintainer
-
-Maintainer identity, reviewers and code ownership are **not yet recorded** (D5). This section will not list people before they volunteer.
-
-## Roadmap and current limitations
-
-- One experimental skill with one published evaluation on one agent (VS Code Copilot Chat); no measurable correctness lift, and no compatibility test on any other agent.
-- The Agent Skills specification is unversioned; the pinned limits are documented in `docs/architecture.md` and may change.
-- The repository validator covers structural, link, staleness and secret checks only. It does not prove a skill is technically correct.
-- See `docs/IMPLEMENTATION_PLAN.md` for phases, exit criteria and open decisions, and `docs/decision-log.md` for the current status of each.
+[MIT](LICENSE). Covers skill text, examples, benchmark and tooling.
