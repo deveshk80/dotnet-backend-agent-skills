@@ -720,6 +720,10 @@ def _redact(text: str) -> str:
     home = str(Path.home())
     if home and home != "/":
         text = text.replace(home, "~")
+    # The account name also appears on its own, e.g. as the owner column of `ls -l`.
+    user = Path.home().name
+    if len(user) >= 3:
+        text = re.sub(rf"\b{re.escape(user)}\b", "user", text)
     for pattern, label in SECRET_PATTERNS:
         def mask(m, label=label):
             captured = m.group(1) if m.groups() else ""

@@ -1,16 +1,14 @@
 # Security Policy
 
-> This repository contains Markdown guidance and repository tooling. One experimental skill exists; no supported release exists yet. This policy applies to the repository contents and will be revised before the first public release.
+> This repository contains Markdown guidance and repository tooling. v0.1 has one experimental skill. This policy applies to the repository contents.
 
 ## Reporting a vulnerability
 
 **Do not open a public issue describing a security problem.**
 
-- **Once the repository is public:** use GitHub's private vulnerability
-  reporting (Security tab → "Report a vulnerability"). It will be turned on when
-  the repository goes public at the v0.1.0 release.
-- **Until then:** open a blank issue titled "Security contact request" with no
-  details, and the maintainer will reply with a private channel.
+Use GitHub's private vulnerability reporting: open the repository's
+**Security** tab and choose **Report a vulnerability**. Only the maintainer sees
+the report.
 
 Include in your report:
 
