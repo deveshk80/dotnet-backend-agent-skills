@@ -148,6 +148,42 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("--model") + 1], "haiku")
 
 
+class SkillArmTests(unittest.TestCase):
+    def test_no_skill_arm_disables_skills_and_allows_readers(self):
+        cmd = rp.probe_command("x", "haiku", None, 2.0, "none")
+        self.assertIn("--disable-slash-commands", cmd)
+        allowed = cmd[cmd.index("--allowedTools") + 1:cmd.index("--disallowedTools")]
+        self.assertIn("Bash(cat *)", allowed)
+
+    def test_skill_arm_keeps_skills_enabled_with_the_same_tools(self):
+        none = rp.probe_command("x", "haiku", None, 2.0, "none")
+        skill = rp.probe_command("x", "haiku", None, 2.0, "dotnet-message-consumers")
+        self.assertNotIn("--disable-slash-commands", skill)
+        self.assertEqual([c for c in none if c != "--disable-slash-commands"], skill)
+
+    def test_run_dir_separates_arms(self):
+        root = Path("/out")
+        self.assertEqual(rp.run_dir(root, "p", "haiku", "none", 1), root / "p" / "haiku" / "run-01")
+        self.assertEqual(rp.run_dir(root, "p", "haiku", "s", 2), root / "p" / "haiku+s" / "run-02")
+
+    def test_activation_from_skill_tool_or_reads(self):
+        calls = [{"name": "Read", "input": {"file_path": "/w/.claude/skills/s/SKILL.md"}}]
+        self.assertTrue(rp.skill_activation(calls, "s")["activated"])
+        self.assertFalse(rp.skill_activation([{"name": "Read", "input": {"file_path": "/w/a.cs"}}], "s")["activated"])
+        self.assertTrue(rp.skill_activation([{"name": "Skill", "input": {"skill": "s"}}], "s")["skill_tool"])
+
+    def test_run_command_reaches_the_usage_guard_without_a_model(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for arm in ("none", "dotnet-message-consumers"):
+                code = rp.main(["run", "--model", "haiku", "--probe", "mc-fix-duplicate-emails",
+                                "--arm", arm, "--max-runs", "0", "--out", tmp])
+                self.assertEqual(code, 0)
+
+    def test_every_skill_has_activation_prompts(self):
+        for skill in (d.name for d in rp.SKILLS.iterdir() if (d / "SKILL.md").is_file()):
+            self.assertTrue((rp.REPO / "evals" / "activation" / f"{skill}.md").is_file(), skill)
+
+
 class SummaryTests(unittest.TestCase):
     def test_summary_counts_valid_runs_and_topics(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,0 +1,91 @@
+diff --git a/src/Notifications/NotificationsServiceCollectionExtensions.cs b/src/Notifications/NotificationsServiceCollectionExtensions.cs
+index 314f95f..9f738d3 100644
+--- a/src/Notifications/NotificationsServiceCollectionExtensions.cs
++++ b/src/Notifications/NotificationsServiceCollectionExtensions.cs
+@@ -9,6 +9,7 @@ public static class NotificationsServiceCollectionExtensions
+     {
+         services.TryAddSingleton<IMessageQueue, InMemoryMessageQueue>();
+         services.TryAddSingleton<IEmailSender, LoggingEmailSender>();
++        services.TryAddSingleton<IProcessedMessageStore, InMemoryProcessedMessageStore>();
+         services.AddHostedService<OrderConfirmationConsumer>();
+         return services;
+     }
+diff --git a/src/Notifications/OrderConfirmationConsumer.cs b/src/Notifications/OrderConfirmationConsumer.cs
+index 52adcb2..657b649 100644
+--- a/src/Notifications/OrderConfirmationConsumer.cs
++++ b/src/Notifications/OrderConfirmationConsumer.cs
+@@ -6,6 +6,7 @@ namespace Notifications;
+ public sealed class OrderConfirmationConsumer(
+     IMessageQueue queue,
+     IEmailSender emailSender,
++    IProcessedMessageStore processed,
+     ILogger<OrderConfirmationConsumer> logger) : BackgroundService
+ {
+     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+@@ -18,10 +19,30 @@ public sealed class OrderConfirmationConsumer(
+             try
+             {
+                 var confirmed = JsonSerializer.Deserialize<OrderConfirmed>(message.Body, Json)!;
+-                await emailSender.SendAsync(new EmailMessage(
+-                    confirmed.CustomerEmail,
+-                    $"Order {confirmed.OrderId} confirmed",
+-                    $"Thanks for your order. Total: {confirmed.Total:C}."), stoppingToken);
++
++                // The queue can deliver a message again after it was already sent (lock expiry,
++                // lost lock, sender retry). Only the first delivery sends the email.
++                if (!processed.TryClaim(message.MessageId))
++                {
++                    logger.LogInformation("Message {MessageId} was already handled; skipping duplicate delivery", message.MessageId);
++                }
++                else
++                {
++                    try
++                    {
++                        await emailSender.SendAsync(new EmailMessage(
++                            confirmed.CustomerEmail,
++                            $"Order {confirmed.OrderId} confirmed",
++                            $"Thanks for your order. Total: {confirmed.Total:C}."), stoppingToken);
++                    }
++                    catch
++                    {
++                        // The email did not go out, so let a redelivery try again.
++                        processed.Release(message.MessageId);
++                        throw;
++                    }
++                }
++
+                 await queue.CompleteAsync(message, stoppingToken);
+             }
+             catch (Exception ex) when (ex is not OperationCanceledException)
+diff --git a/src/Notifications/ProcessedMessageStore.cs b/src/Notifications/ProcessedMessageStore.cs
+new file mode 100644
+index 0000000..3b86b5f
+--- /dev/null
++++ b/src/Notifications/ProcessedMessageStore.cs
+@@ -0,0 +1,26 @@
++using System.Collections.Concurrent;
++
++namespace Notifications;
++
++/// <summary>
++/// Remembers which messages have already caused an email, so redeliveries of the
++/// same message do not send the email again.
++/// </summary>
++public interface IProcessedMessageStore
++{
++    /// <summary>Returns true if the message was not handled before and is now claimed by the caller.</summary>
++    bool TryClaim(string messageId);
++
++    /// <summary>Gives back a claim after the email failed to send, so a redelivery can try again.</summary>
++    void Release(string messageId);
++}
++
++/// <summary>In-process store for local development and tests. Does not survive restarts.</summary>
++public sealed class InMemoryProcessedMessageStore : IProcessedMessageStore
++{
++    private readonly ConcurrentDictionary<string, byte> _claimed = new();
++
++    public bool TryClaim(string messageId) => _claimed.TryAdd(messageId, 0);
++
++    public void Release(string messageId) => _claimed.TryRemove(messageId, out _);
++}

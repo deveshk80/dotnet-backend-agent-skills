@@ -276,18 +276,45 @@ def verify(probe_id: str, work: Path) -> tuple[list[str], list[str]]:
 # is equivalent to editing the .csproj and running `dotnet restore`, which the
 # shared allow-list already permits, so it is added for probe runs only.
 EXTRA_ALLOWED_TOOLS = ["Bash(dotnet add package*)"]
+# Read-only shell readers (security review 2026-11-29): denying them protected
+# nothing, since `dotnet` runs any code the agent writes, and it made Haiku
+# conclude it had no shell. Allowed from the first skill-arm evaluation on;
+# earlier probe runs did not have them.
+READ_ONLY_TOOLS = ["Bash(cat *)", "Bash(ls*)", "Bash(head *)", "Bash(tail *)", "Bash(grep *)", "Bash(wc *)"]
+SKILLS = REPO / "skills"
 
 
-def probe_command(prompt: str, model: str, effort: str | None, max_run_usd: float | None) -> list[str]:
-    cmd = rc.claude_command(prompt, "none", model, effort, max_run_usd)
+def probe_command(prompt: str, model: str, effort: str | None, max_run_usd: float | None,
+                  arm: str = "none") -> list[str]:
+    cmd = rc.claude_command(prompt, "none" if arm == "none" else "full", model, effort, max_run_usd)
     at = cmd.index("--allowedTools") + 1
-    return cmd[:at] + EXTRA_ALLOWED_TOOLS + cmd[at:]
+    return cmd[:at] + EXTRA_ALLOWED_TOOLS + READ_ONLY_TOOLS + cmd[at:]
+
+
+def install_skill(skill: str, ws: Path) -> None:
+    """Copy a skill into the workspace and commit it, so it is not part of the agent's diff."""
+    shutil.copytree(SKILLS / skill, ws / ".claude" / "skills" / skill,
+                    ignore=shutil.ignore_patterns("bin", "obj"))
+    rc.git(ws, "add", "-A")
+    rc.git(ws, "commit", "-q", "-m", f"install skill {skill}")
+
+
+def skill_activation(tool_calls: list[dict], skill: str) -> dict:
+    used_tool = any(c["name"] == "Skill" and skill in json.dumps(c["input"]) for c in tool_calls)
+    reads = [str(c["input"].get("file_path") or c["input"].get("command") or "") for c in tool_calls
+             if f"skills/{skill}" in json.dumps(c["input"])]
+    return {"skill_tool": used_tool, "read_skill_files": reads[:10], "activated": used_tool or bool(reads)}
+
+
+def run_dir(out_root: Path, probe_id: str, model: str, arm: str, index: int) -> Path:
+    label = model.replace("/", "_") if arm == "none" else f"{model.replace('/', '_')}+{arm}"
+    return out_root / probe_id / label / f"run-{index:02d}"
 
 
 def run_one(probe: dict, model: str, index: int, out_root: Path, work_root: Path,
-            effort: str | None, timeout: int, max_run_usd: float | None) -> dict:
-    run_id = f"{probe['id']}/{model}/run-{index:02d}"
-    out = out_root / probe["id"] / model.replace("/", "_") / f"run-{index:02d}"
+            effort: str | None, timeout: int, max_run_usd: float | None, arm: str = "none") -> dict:
+    out = run_dir(out_root, probe["id"], model, arm, index)
+    run_id = f"{probe['id']}/{out.parent.name}/run-{index:02d}"
     if out.exists():
         print(f"skip {run_id} (exists)")
         return {"skipped": True}
@@ -296,7 +323,7 @@ def run_one(probe: dict, model: str, index: int, out_root: Path, work_root: Path
     (out / "prompt.md").write_text(probe["prompt"] + "\n", encoding="utf-8")
     result: dict = {
         "run": run_id, "probe": probe["id"], "topic": probe["topic"], "task": probe["task"],
-        "arm": "none", "model_requested": model, "effort": effort, "index": index,
+        "arm": arm, "model_requested": model, "effort": effort, "index": index,
         "started": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "repo_commit": rc._repo_commit(),
         "dotnet_sdk": rc.sh(["dotnet", "--version"], REPO).stdout.strip(),
@@ -306,7 +333,9 @@ def run_one(probe: dict, model: str, index: int, out_root: Path, work_root: Path
     rc.REDACTIONS["count"] = 0
     try:
         prepare(probe, ws)
-        cmd = probe_command(probe["prompt"], model, effort, max_run_usd)
+        if arm != "none":
+            install_skill(arm, ws)
+        cmd = probe_command(probe["prompt"], model, effort, max_run_usd, arm)
         result["command"] = cmd[:2] + ["<prompt>"] + cmd[3:]
         try:
             proc = subprocess.run(cmd, cwd=ws, capture_output=True, text=True,
@@ -325,6 +354,8 @@ def run_one(probe: dict, model: str, index: int, out_root: Path, work_root: Path
         (out / "stream.jsonl").write_text(rc._redact("\n".join(lines) + "\n"), encoding="utf-8")
         result["agent"] = {k: info.get(k) for k in ("init", "result")}
         result["agent"]["tool_call_count"] = len(info.get("tool_calls", []))
+        if arm != "none":
+            result["agent"]["activation"] = skill_activation(info.get("tool_calls", []), arm)
         ops = rc.denied_file_ops(result)
         if ops:
             result["harness_denied_file_ops"] = ops
@@ -356,6 +387,12 @@ def run_one(probe: dict, model: str, index: int, out_root: Path, work_root: Path
                 f"agent error: {res.get('terminal_reason')} {res.get('api_error_status') or ''}".strip())
         if init.get("skills"):
             result["skills_visible"] = init["skills"]
+        if arm == "none" and init.get("skills"):
+            result["valid"] = False
+            result["invalid_reasons"].append(f"skills visible in the no-skill arm: {init['skills']}")
+        if arm != "none" and arm not in (init.get("skills") or []):
+            result["valid"] = False
+            result["invalid_reasons"].append(f"skill {arm} not discovered")
 
         checks, log = score(probe, ws, answer)
         (out / "checks.log").write_text(rc._redact(log), encoding="utf-8")
@@ -375,7 +412,7 @@ def run_one(probe: dict, model: str, index: int, out_root: Path, work_root: Path
         shutil.rmtree(ws, ignore_errors=True)
     if result.get("limit_hit") or not result["valid"] and "harness error" in " ".join(result["invalid_reasons"]):
         # Park the directory so a rerun retries this run instead of skipping it.
-        parked = out_root / "_aborted" / f"{probe['id']}-{model}-run-{index:02d}-{uuid.uuid4().hex[:6]}"
+        parked = out_root / "_aborted" / f"{probe['id']}-{out.parent.name}-run-{index:02d}-{uuid.uuid4().hex[:6]}"
         parked.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(out), parked)
     return result
@@ -420,7 +457,8 @@ def summarize(root: Path) -> str:
     rows: dict[tuple[str, str], list[dict]] = {}
     for f in sorted(root.glob("*/*/run-*/result.json")):
         r = json.loads(f.read_text(encoding="utf-8"))
-        rows.setdefault((r["probe"], r["model_requested"]), []).append(r)
+        label = r["model_requested"] if r.get("arm", "none") == "none" else f"{r['model_requested']}+{r['arm']}"
+        rows.setdefault((r["probe"], label), []).append(r)
     lines = ["| Probe | Model | Valid runs | Passed | Core failures | Advisory failures | Flags |",
              "|---|---|---|---|---|---|---|"]
     topics: dict[tuple[str, str], list[int]] = {}
@@ -459,6 +497,8 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("run")
     r.add_argument("--model", required=True)
     r.add_argument("--probe", default="all")
+    r.add_argument("--arm", default="none",
+                   help="'none' (no skill) or the name of a skill under skills/ to install in the workspace")
     r.add_argument("--runs", type=int, default=1)
     r.add_argument("--out", type=Path, default=DEFAULT_OUT)
     r.add_argument("--effort", default=None)
@@ -484,10 +524,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "rescore":
         work = Path(tempfile.mkdtemp(prefix="probe-rescore-"))
         try:
-            for run_dir in args.runs:
-                r = rescore(run_dir, work)
+            for run_path in args.runs:
+                r = rescore(run_path, work)
                 last = r["rescores"][-1]
-                print(f"{run_dir}: passed {last['previous_passed']} -> {last['passed']}"
+                print(f"{run_path}: passed {last['previous_passed']} -> {last['passed']}"
                       f"  core failed {r['checks']['core_failed']}")
         finally:
             shutil.rmtree(work, ignore_errors=True)
@@ -497,6 +537,8 @@ def main(argv: list[str] | None = None) -> int:
     unknown = set(ids) - set(probe_ids())
     if unknown:
         ap.error(f"unknown probe(s): {', '.join(sorted(unknown))}")
+    if args.cmd == "run" and args.arm != "none" and not (SKILLS / args.arm / "SKILL.md").is_file():
+        ap.error(f"--arm {args.arm}: no skill at skills/{args.arm}/SKILL.md")
 
     if args.cmd == "verify":
         work = Path(tempfile.mkdtemp(prefix="probe-verify-"))
@@ -522,13 +564,13 @@ def main(argv: list[str] | None = None) -> int:
         for pid in ids:
             probe = load_probe(pid)
             for i in range(1, args.runs + 1):
-                if (args.out / pid / args.model.replace("/", "_") / f"run-{i:02d}").exists():
+                if run_dir(args.out, pid, args.model, args.arm, i).exists():
                     print(f"skip {pid}/{args.model}/run-{i:02d} (exists)")
                     continue
                 if not guard.before_run():
                     break
                 result = run_one(probe, args.model, i, args.out, work, args.effort,
-                                 args.timeout, args.max_run_usd)
+                                 args.timeout, args.max_run_usd, args.arm)
                 guard.after_run(result)
             if guard.stop_reason:
                 break

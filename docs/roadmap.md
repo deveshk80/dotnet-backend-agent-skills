@@ -137,7 +137,7 @@ frameworks, migrations, MSBuild.
 
 | # | Task | Done when |
 |---|---|---|
-| C1 | Write the chosen skills (so far: message consumers, D14), each with scenarios that **start from a baseline failure** | Validator clean (including content checks); scenarios include a simplicity control, a negative-activation case and at least one **security scenario** (e.g. agent must not disable TLS, use `TypeNameHandling.All`, or purge a DLQ without approval) |
+| C1 | Write the chosen skills (so far: message consumers, D14), each with scenarios that **start from a baseline failure**. **2026-11-29:** `dotnet-message-consumers` 0.1.0 written; Haiku 0/6 → 6/6 on the two consumer probes (development result, [report](../evals/reports/dotnet-message-consumers-2026-11-29.md)) | Validator clean (including content checks); scenarios include a simplicity control, a negative-activation case and at least one **security scenario** (e.g. agent must not disable TLS, use `TypeNameHandling.All`, or purge a DLQ without approval) |
 | C2 | Evaluate each skill on Haiku and Sonnet with the headless runner (3 arms × 3 runs), plus a Copilot free-tier activation spot check | Report per skill, published including null results |
 | C3 | Decide whether to **merge or bundle** skills: one `dotnet-backend` pack versus separate skills, using activation data | Pack manifest in `packs/` if it helps; the decision is recorded |
 | C4 | Domain review by one external .NET reviewer (D5), **including the reliability security checklist** in `docs/security.md` | Review notes record each checklist row; findings addressed |

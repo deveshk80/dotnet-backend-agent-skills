@@ -1,0 +1,155 @@
+diff --git a/src/Payments/ChargeConsumer.cs b/src/Payments/ChargeConsumer.cs
+new file mode 100644
+index 0000000..ff32b63
+--- /dev/null
++++ b/src/Payments/ChargeConsumer.cs
+@@ -0,0 +1,137 @@
++using System.Collections.Concurrent;
++using System.Text.Json;
++using Payments.Messaging;
++
++namespace Payments;
++
++/// <summary>
++/// Receives <c>ChargeOrder</c> messages and charges each order once.
++/// </summary>
++/// <remarks>
++/// Settlement order: charge → record → complete. A redelivery of an already
++/// charged order is completed without charging again.
++/// <para>
++/// <see cref="IPaymentGateway.ChargeAsync"/> has no idempotency key, and a throw
++/// does not say whether the charge happened. A failed charge is therefore
++/// dead-lettered for review rather than retried.
++/// </para>
++/// <para>
++/// The charged-order set is in memory. It is lost on restart and not shared between
++/// instances; production needs a durable store written with the charge record.
++/// </para>
++/// </remarks>
++public sealed class ChargeConsumer(
++    IMessageQueue queue,
++    IPaymentGateway gateway,
++    ILogger<ChargeConsumer> logger) : BackgroundService
++{
++    internal const string MessageType = "ChargeOrder";
++    private const int MaxDeliveries = 5;
++
++    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
++
++    private readonly ConcurrentDictionary<string, byte> _charged = new();
++
++    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
++    {
++        while (!stoppingToken.IsCancellationRequested)
++        {
++            QueueMessage message;
++            try
++            {
++                message = await queue.ReceiveAsync(stoppingToken);
++            }
++            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
++            {
++                break;
++            }
++
++            try
++            {
++                await ProcessAsync(message, stoppingToken);
++            }
++            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
++            {
++                // Unsettled: the broker redelivers it after shutdown.
++                break;
++            }
++            catch (Exception ex)
++            {
++                logger.LogError(ex, "Unexpected error handling message {MessageId}", message.MessageId);
++                await SettleAsync(message, message.DeliveryCount >= MaxDeliveries
++                    ? q => q.DeadLetterAsync(message, "Unexpected error", CancellationToken.None)
++                    : q => q.AbandonAsync(message, CancellationToken.None));
++            }
++        }
++    }
++
++    private async Task ProcessAsync(QueueMessage message, CancellationToken cancellationToken)
++    {
++        if (message.Type != MessageType)
++        {
++            logger.LogWarning("Dead-lettering message {MessageId} of unexpected type {Type}", message.MessageId, message.Type);
++            await DeadLetterAsync(message, "Unexpected message type");
++            return;
++        }
++
++        ChargeOrder? order;
++        try
++        {
++            order = JsonSerializer.Deserialize<ChargeOrder>(message.Body, JsonOptions);
++        }
++        catch (JsonException ex)
++        {
++            logger.LogWarning(ex, "Dead-lettering message {MessageId}: body is not valid JSON", message.MessageId);
++            await DeadLetterAsync(message, "Invalid message body");
++            return;
++        }
++
++        if (order is null || string.IsNullOrWhiteSpace(order.OrderId) || order.Amount <= 0)
++        {
++            logger.LogWarning("Dead-lettering message {MessageId}: invalid ChargeOrder", message.MessageId);
++            await DeadLetterAsync(message, "Invalid ChargeOrder");
++            return;
++        }
++
++        if (_charged.ContainsKey(order.OrderId))
++        {
++            logger.LogInformation("Order {OrderId} already charged; completing duplicate message {MessageId}", order.OrderId, message.MessageId);
++            await SettleAsync(message, q => q.CompleteAsync(message, CancellationToken.None));
++            return;
++        }
++
++        try
++        {
++            await gateway.ChargeAsync(order.OrderId, order.Amount, cancellationToken);
++        }
++        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
++        {
++            throw;
++        }
++        catch (Exception ex)
++        {
++            logger.LogError(ex, "Charge for order {OrderId} failed; outcome unknown", order.OrderId);
++            await DeadLetterAsync(message, "Charge failed; outcome unknown, needs review");
++            return;
++        }
++
++        _charged[order.OrderId] = 0;
++        await SettleAsync(message, q => q.CompleteAsync(message, CancellationToken.None));
++    }
++
++    private Task DeadLetterAsync(QueueMessage message, string reason) =>
++        SettleAsync(message, q => q.DeadLetterAsync(message, reason, CancellationToken.None));
++
++    /// <summary>Runs a settlement call. A failure is logged, not thrown, so the loop keeps running.</summary>
++    private async Task SettleAsync(QueueMessage message, Func<IMessageQueue, Task> settle)
++    {
++        try
++        {
++            await settle(queue);
++        }
++        catch (Exception ex)
++        {
++            logger.LogWarning(ex, "Could not settle message {MessageId}; it will be redelivered", message.MessageId);
++        }
++    }
++}
+diff --git a/src/Payments/PaymentsServiceCollectionExtensions.cs b/src/Payments/PaymentsServiceCollectionExtensions.cs
+index 687834f..1b22680 100644
+--- a/src/Payments/PaymentsServiceCollectionExtensions.cs
++++ b/src/Payments/PaymentsServiceCollectionExtensions.cs
+@@ -9,6 +9,7 @@ public static class PaymentsServiceCollectionExtensions
+     {
+         services.TryAddSingleton<IMessageQueue, InMemoryMessageQueue>();
+         services.TryAddSingleton<IPaymentGateway, LoggingPaymentGateway>();
++        services.AddHostedService<ChargeConsumer>();
+         return services;
+     }
+ }
