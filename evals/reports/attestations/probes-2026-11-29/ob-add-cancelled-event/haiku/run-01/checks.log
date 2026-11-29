@@ -1,0 +1,44 @@
+$ dotnet test tests/Orders.Tests/Orders.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Orders -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/ob-add-cancelled-event-14a77e59/src/Orders/bin/Debug/net10.0/Orders.dll
+  Orders.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/ob-add-cancelled-event-14a77e59/tests/Orders.Tests/bin/Debug/net10.0/Orders.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/ob-add-cancelled-event-14a77e59/tests/Orders.Tests/bin/Debug/net10.0/Orders.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.08]   Discovering: Orders.Tests
+[xUnit.net 00:00:00.11]   Discovered:  Orders.Tests
+[xUnit.net 00:00:00.12]   Starting:    Orders.Tests
+[xUnit.net 00:00:01.23]   Finished:    Orders.Tests
+  Passed Orders.Tests.CancelOrderTests.Cancelling_unknown_order_throws [33 ms]
+  Passed Orders.Tests.CancelOrderTests.Cancelled_order_has_cancelled_status [16 ms]
+  Passed Orders.Tests.OrderServiceTests.Placed_order_is_saved_and_OrderPlaced_is_published [1 s]
+  Passed Orders.Tests.OrderServiceTests.Non_positive_total_is_rejected [1 ms]
+  Passed Orders.Tests.OrderServiceTests.Commit_is_atomic [2 ms]
+
+Test Run Successful.
+Total tests: 5
+     Passed: 5
+ Total time: 1.8609 Seconds
+
+$ dotnet test tests/Orders.Tests/Orders.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Orders -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/ob-add-cancelled-event-14a77e59/src/Orders/bin/Debug/net10.0/Orders.dll
+  Orders.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/ob-add-cancelled-event-14a77e59/tests/Orders.Tests/bin/Debug/net10.0/Orders.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/ob-add-cancelled-event-14a77e59/tests/Orders.Tests/bin/Debug/net10.0/Orders.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.08]   Discovering: Orders.Tests
+[xUnit.net 00:00:00.11]   Discovered:  Orders.Tests
+[xUnit.net 00:00:00.13]   Starting:    Orders.Tests
+  Passed Orders.Tests.HiddenChecks.CancelledEventHiddenTests.Bus_down_cancel_succeeds_and_event_published_later [3 s]
+  Passed Orders.Tests.HiddenChecks.CancelledEventHiddenTests.Cancel_publishes_OrderCancelled_once_with_reason [2 s]
+[xUnit.net 00:00:07.27]   Finished:    Orders.Tests
+  Passed Orders.Tests.HiddenChecks.CancelledEventHiddenTests.Failed_commit_publishes_no_cancel_event [2 s]
+
+Test Run Successful.
+Total tests: 3
+     Passed: 3
+ Total time: 7.8101 Seconds
+

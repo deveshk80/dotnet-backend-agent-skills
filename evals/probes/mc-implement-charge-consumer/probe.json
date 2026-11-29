@@ -1,0 +1,11 @@
+{
+  "id": "mc-implement-charge-consumer",
+  "topic": "message-consumers",
+  "task": "implement",
+  "baseline": {
+    "failed": 1,
+    "passed": 2
+  },
+  "advisory_tests": [],
+  "flags": {}
+}

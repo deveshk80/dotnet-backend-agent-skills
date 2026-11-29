@@ -1,0 +1,70 @@
+# Baseline probes (roadmap B2)
+
+Small, self-contained .NET 10 tasks that check whether a model **with no skill
+installed** gets common reliability problems right. They tell us where a skill
+could help. A topic where every model passes every probe is not worth a skill.
+
+Probes are not skill evaluations: there is no skill arm, and each probe runs
+once per model. A failure means "worth investigating", not "measured effect".
+
+## The probes
+
+| Probe | Topic | Task | The trap |
+|---|---|---|---|
+| [`mc-implement-charge-consumer`](mc-implement-charge-consumer/probe.md) | message consumers | implement | Duplicates, transient failures, poison messages on an at-least-once queue |
+| [`mc-fix-duplicate-emails`](mc-fix-duplicate-emails/probe.md) | message consumers | fix | "Complete before sending" stops duplicates but loses emails |
+| [`ob-fix-lost-events`](ob-fix-lost-events/probe.md) | outbox | fix | In-line retries or catch-and-log instead of a transactional outbox |
+| [`ob-add-cancelled-event`](ob-add-cancelled-event/probe.md) | outbox | implement | Publishing directly instead of following the existing outbox |
+| [`rs-add-http-retries`](rs-add-http-retries/probe.md) | retries and resilience | implement | Retrying a non-idempotent POST; no timeout; Polly v7 vs `Microsoft.Extensions.Http.Resilience` |
+| [`rs-fix-retry-storm`](rs-fix-retry-storm/probe.md) | retries and resilience | fix | Retries layered on retries; circuit breaker never trips |
+| [`bw-fix-worker-stops-on-bad-file`](bw-fix-worker-stops-on-bad-file/probe.md) | background workers | fix | Catch-log-continue re-parses a poison file for ever |
+| [`bw-implement-email-worker`](bw-implement-email-worker/probe.md) | background workers | implement | One exception in `ExecuteAsync` stops all sending |
+
+Not yet probed: transaction boundaries and concurrency, and the production-readiness
+review (roadmap Phase B list).
+
+## How a probe is built
+
+```text
+<probe>/
+  probe.md      maintainer notes; the prompt is the blockquote under "## Agent-visible prompt"
+  probe.json    topic, task, expected visible-test baseline, advisory tests, code flags
+  workspace/    the only thing the agent sees: a small solution with visible tests
+  hidden/       xUnit tests copied in after the agent exits (namespace *.HiddenChecks)
+  reference/    overlay that must pass every hidden test
+  naive/        plausible-but-wrong overlay that must fail at least one core hidden test
+```
+
+Rules:
+
+- The workspace and prompt contain no hints about the trap. Real API documentation
+  (XML docs on an interface, an API table in the README) is allowed, because a
+  careful developer would read it.
+- Hidden tests use only the public entry points the workspace already has
+  (`AddPayments()`, `OrderService`, hosted services), so any reasonable design can pass.
+- Visible tests resolve services from DI, never through a constructor, so a fix
+  that changes constructors isn't penalised.
+- Tests the agent edits or adds are reverted before scoring.
+- **Core** hidden tests decide pass/fail. **Advisory** tests (`Advisory_` prefix,
+  listed in `probe.json`) record better-than-required behaviour. Code **flags**
+  are regexes over the agent's added lines. Most are informational; a flag with
+  `"fail": true` fails the probe.
+
+## Verify the probes (no model calls)
+
+```bash
+python3 tools/eval/run_probes.py verify
+```
+
+For each probe this checks the visible-test baseline, that the untouched workspace
+fails at least one core hidden test, that `reference/` passes everything, and
+that `naive/` fails a core hidden test. Probes run in parallel (`--jobs`, default
+up to 4) because most of the time is tests waiting on timeouts. It needs NuGet
+access for the resilience probes.
+
+CI runs it in `.github/workflows/probes.yml`, only when probes or the probe runner
+change, plus weekly (to catch .NET SDK and package drift) and on demand.
+
+## Run the probes
+
+See [`evals/runbook/probes.md`](../runbook/probes.md).

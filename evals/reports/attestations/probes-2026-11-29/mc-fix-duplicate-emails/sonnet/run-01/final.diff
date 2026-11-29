@@ -1,0 +1,119 @@
+diff --git a/README.md b/README.md
+index 03bd045..b036db3 100644
+--- a/README.md
++++ b/README.md
+@@ -4,6 +4,11 @@ Sends customer emails for order events. `OrderConfirmed` messages arrive on a
+ message queue; emails go out through `IEmailSender`. `InMemoryMessageQueue` and
+ `LoggingEmailSender` are the local development implementations.
+ 
++The queue delivers at least once, so the consumer records each order in
++`ISentConfirmationStore` and skips orders already recorded. The default
++`InMemorySentConfirmationStore` is for local development only: deployments need
++a durable store shared by all instances.
++
+ ## Build and test
+ 
+ ```bash
+diff --git a/src/Notifications/NotificationsServiceCollectionExtensions.cs b/src/Notifications/NotificationsServiceCollectionExtensions.cs
+index 314f95f..86b8f85 100644
+--- a/src/Notifications/NotificationsServiceCollectionExtensions.cs
++++ b/src/Notifications/NotificationsServiceCollectionExtensions.cs
+@@ -9,6 +9,7 @@ public static class NotificationsServiceCollectionExtensions
+     {
+         services.TryAddSingleton<IMessageQueue, InMemoryMessageQueue>();
+         services.TryAddSingleton<IEmailSender, LoggingEmailSender>();
++        services.TryAddSingleton<ISentConfirmationStore, InMemorySentConfirmationStore>();
+         services.AddHostedService<OrderConfirmationConsumer>();
+         return services;
+     }
+diff --git a/src/Notifications/OrderConfirmationConsumer.cs b/src/Notifications/OrderConfirmationConsumer.cs
+index 52adcb2..71aec95 100644
+--- a/src/Notifications/OrderConfirmationConsumer.cs
++++ b/src/Notifications/OrderConfirmationConsumer.cs
+@@ -6,6 +6,7 @@ namespace Notifications;
+ public sealed class OrderConfirmationConsumer(
+     IMessageQueue queue,
+     IEmailSender emailSender,
++    ISentConfirmationStore sentConfirmations,
+     ILogger<OrderConfirmationConsumer> logger) : BackgroundService
+ {
+     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+@@ -18,17 +19,37 @@ public sealed class OrderConfirmationConsumer(
+             try
+             {
+                 var confirmed = JsonSerializer.Deserialize<OrderConfirmed>(message.Body, Json)!;
+-                await emailSender.SendAsync(new EmailMessage(
+-                    confirmed.CustomerEmail,
+-                    $"Order {confirmed.OrderId} confirmed",
+-                    $"Thanks for your order. Total: {confirmed.Total:C}."), stoppingToken);
+-                await queue.CompleteAsync(message, stoppingToken);
++                // Delivery is at-least-once, so this order may already have been handled.
++                if (!await sentConfirmations.WasSentAsync(confirmed.OrderId, stoppingToken))
++                {
++                    await emailSender.SendAsync(new EmailMessage(
++                        confirmed.CustomerEmail,
++                        $"Order {confirmed.OrderId} confirmed",
++                        $"Thanks for your order. Total: {confirmed.Total:C}."), stoppingToken);
++                    // The email has gone out: record it even if the service is stopping.
++                    await sentConfirmations.MarkSentAsync(confirmed.OrderId, CancellationToken.None);
++                }
++                await queue.CompleteAsync(message, CancellationToken.None);
+             }
+             catch (Exception ex) when (ex is not OperationCanceledException)
+             {
+-                logger.LogWarning(ex, "Sending confirmation for message {MessageId} failed", message.MessageId);
+-                await queue.AbandonAsync(message, stoppingToken);
++                logger.LogWarning(ex, "Processing confirmation message {MessageId} failed", message.MessageId);
++                await TryAbandonAsync(message, stoppingToken);
+             }
+         }
+     }
++
++    private async Task TryAbandonAsync(QueueMessage message, CancellationToken cancellationToken)
++    {
++        try
++        {
++            await queue.AbandonAsync(message, cancellationToken);
++        }
++        catch (Exception ex) when (ex is not OperationCanceledException)
++        {
++            // Typically the lock is already lost. The queue delivers the message again
++            // when the lock expires, so keep consuming.
++            logger.LogWarning(ex, "Abandoning message {MessageId} failed", message.MessageId);
++        }
++    }
+ }
+diff --git a/src/Notifications/SentConfirmationStore.cs b/src/Notifications/SentConfirmationStore.cs
+new file mode 100644
+index 0000000..e221710
+--- /dev/null
++++ b/src/Notifications/SentConfirmationStore.cs
+@@ -0,0 +1,28 @@
++using System.Collections.Concurrent;
++
++namespace Notifications;
++
++/// <summary>Remembers which orders have already had a confirmation email sent.</summary>
++public interface ISentConfirmationStore
++{
++    Task<bool> WasSentAsync(string orderId, CancellationToken cancellationToken);
++
++    Task MarkSentAsync(string orderId, CancellationToken cancellationToken);
++}
++
++/// <summary>
++/// Development store: forgets everything on restart and is not shared between instances.
++/// </summary>
++public sealed class InMemorySentConfirmationStore : ISentConfirmationStore
++{
++    private readonly ConcurrentDictionary<string, byte> _sent = new();
++
++    public Task<bool> WasSentAsync(string orderId, CancellationToken cancellationToken) =>
++        Task.FromResult(_sent.ContainsKey(orderId));
++
++    public Task MarkSentAsync(string orderId, CancellationToken cancellationToken)
++    {
++        _sent[orderId] = 0;
++        return Task.CompletedTask;
++    }
++}

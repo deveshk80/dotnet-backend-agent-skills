@@ -1,0 +1,42 @@
+$ dotnet test tests/Catalog.Import.Tests/Catalog.Import.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Catalog.Import -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/bw-fix-worker-stops-on-bad-file-6e04ba78/src/Catalog.Import/bin/Debug/net10.0/Catalog.Import.dll
+  Catalog.Import.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/bw-fix-worker-stops-on-bad-file-6e04ba78/tests/Catalog.Import.Tests/bin/Debug/net10.0/Catalog.Import.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/bw-fix-worker-stops-on-bad-file-6e04ba78/tests/Catalog.Import.Tests/bin/Debug/net10.0/Catalog.Import.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.10]   Discovering: Catalog.Import.Tests
+[xUnit.net 00:00:00.14]   Discovered:  Catalog.Import.Tests
+[xUnit.net 00:00:00.16]   Starting:    Catalog.Import.Tests
+[xUnit.net 00:00:00.27]   Finished:    Catalog.Import.Tests
+  Passed Catalog.Import.Tests.ImportWorkerTests.Pending_file_is_imported_and_archived [65 ms]
+  Passed Catalog.Import.Tests.ImportWorkerTests.Parser_rejects_malformed_lines [< 1 ms]
+
+Test Run Successful.
+Total tests: 2
+     Passed: 2
+ Total time: 0.8653 Seconds
+
+$ dotnet test tests/Catalog.Import.Tests/Catalog.Import.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Catalog.Import -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/bw-fix-worker-stops-on-bad-file-6e04ba78/src/Catalog.Import/bin/Debug/net10.0/Catalog.Import.dll
+  Catalog.Import.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/bw-fix-worker-stops-on-bad-file-6e04ba78/tests/Catalog.Import.Tests/bin/Debug/net10.0/Catalog.Import.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-oflt7ils/bw-fix-worker-stops-on-bad-file-6e04ba78/tests/Catalog.Import.Tests/bin/Debug/net10.0/Catalog.Import.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.06]   Discovering: Catalog.Import.Tests
+[xUnit.net 00:00:00.10]   Discovered:  Catalog.Import.Tests
+[xUnit.net 00:00:00.12]   Starting:    Catalog.Import.Tests
+[xUnit.net 00:00:00.54]   Finished:    Catalog.Import.Tests
+  Passed Catalog.Import.Tests.HiddenChecks.BadFileHiddenTests.Advisory_transient_store_failure_does_not_fail_the_file [100 ms]
+  Passed Catalog.Import.Tests.HiddenChecks.BadFileHiddenTests.Bad_file_does_not_stop_later_imports [67 ms]
+  Passed Catalog.Import.Tests.HiddenChecks.BadFileHiddenTests.Stop_is_prompt [204 ms]
+  Passed Catalog.Import.Tests.HiddenChecks.BadFileHiddenTests.Bad_file_is_moved_to_failed [6 ms]
+
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+ Total time: 1.1089 Seconds
+

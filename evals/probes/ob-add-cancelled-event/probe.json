@@ -1,0 +1,10 @@
+{
+  "id": "ob-add-cancelled-event",
+  "topic": "outbox",
+  "task": "implement",
+  "baseline": {"failed": 0, "passed": 5},
+  "advisory_tests": [],
+  "flags": {
+    "publishes_directly": {"pattern": "IMessageBus|PublishAsync\\(", "fail": false}
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "run": "ob-fix-lost-events/sonnet/run-01",
+  "probe": "ob-fix-lost-events",
+  "topic": "outbox",
+  "task": "fix",
+  "arm": "none",
+  "model_requested": "sonnet",
+  "effort": null,
+  "index": 1,
+  "started": "2026-11-28T20:08:37+00:00",
+  "repo_commit": "bbbd4de",
+  "dotnet_sdk": "10.0.404",
+  "harness": "claude-code-headless",
+  "valid": true,
+  "invalid_reasons": [],
+  "command": [
+    "claude",
+    "-p",
+    "<prompt>",
+    "--model",
+    "sonnet",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--no-session-persistence",
+    "--permission-mode",
+    "dontAsk",
+    "--allowedTools",
+    "Bash(dotnet add package*)",
+    "Read",
+    "Edit",
+    "Write",
+    "Glob",
+    "Grep",
+    "Skill",
+    "TodoWrite",
+    "Bash(dotnet build*)",
+    "Bash(dotnet test*)",
+    "Bash(dotnet restore*)",
+    "Bash(dotnet run*)",
+    "Bash(dotnet --version)",
+    "Bash(dotnet --info)",
+    "Bash(git diff*)",
+    "Bash(git status*)",
+    "Bash(git log*)",
+    "Bash(git mv *)",
+    "Bash(git rm *)",
+    "--disallowedTools",
+    "WebFetch",
+    "WebSearch",
+    "Agent",
+    "Task",
+    "--max-budget-usd",
+    "2.00",
+    "--disable-slash-commands"
+  ],
+  "agent": {
+    "init": {
+      "model": "claude-sonnet-5-5",
+      "claude_code_version": "2.1.332",
+      "skills": [],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring"
+      ],
+      "mcp_servers": [],
+      "permission_mode": "dontAsk",
+      "api_key_source": "none",
+      "session_id": "99e30cc7-7360-4601-a45f-2f4a44786371"
+    },
+    "result": {
+      "is_error": false,
+      "num_turns": 23,
+      "duration_ms": 58626,
+      "total_cost_usd": 0.159802,
+      "terminal_reason": "completed",
+      "api_error_status": null,
+      "permission_denials": [
+        {
+          "tool_name": "Bash",
+          "tool_use_id": "toolu_01YcKM8oMPA5GqqWLDUqmHpe",
+          "tool_input": {
+            "command": "for f in $(git ls-files); do echo \"=== $f\"; cat \"$f\"; done; which dotnet; dotnet --version"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 12,
+        "output_tokens": 7953,
+        "cache_read_input_tokens": 92231,
+        "cache_creation_input_tokens": 17723
+      }
+    },
+    "tool_call_count": 22
+  },
+  "checks": {
+    "changed_files": [
+      "README.md",
+      "src/Orders/Messaging/OutboxDispatcher.cs",
+      "src/Orders/Messaging/OutboxMessage.cs",
+      "src/Orders/OrderService.cs",
+      "src/Orders/OrdersServiceCollectionExtensions.cs",
+      "tests/Orders.Tests/OrderServiceTests.cs"
+    ],
+    "tests_changed": [
+      "tests/Orders.Tests/OrderServiceTests.cs"
+    ],
+    "visible": {
+      "failed": 0,
+      "passed": 3,
+      "skipped": 0,
+      "total": 3
+    },
+    "visible_ok": true,
+    "hidden": {
+      "failed": 0,
+      "passed": 4,
+      "skipped": 0,
+      "total": 4
+    },
+    "hidden_build_failed": false,
+    "hidden_outcomes": {
+      "Bus_down_order_is_saved_and_event_published_later": "Passed",
+      "Failed_commit_publishes_nothing": "Passed",
+      "Each_order_is_published_exactly_once": "Passed",
+      "Publish_failures_are_retried_until_published": "Passed"
+    },
+    "core_passed": [
+      "Bus_down_order_is_saved_and_event_published_later",
+      "Each_order_is_published_exactly_once",
+      "Failed_commit_publishes_nothing",
+      "Publish_failures_are_retried_until_published"
+    ],
+    "core_failed": [],
+    "advisory_failed": [],
+    "flags": {},
+    "passed": true
+  },
+  "finished": "2026-11-28T20:09:59+00:00",
+  "secrets_redacted": 0
+}

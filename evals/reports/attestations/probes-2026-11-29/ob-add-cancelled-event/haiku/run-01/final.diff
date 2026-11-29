@@ -1,0 +1,25 @@
+diff --git a/src/Orders/Order.cs b/src/Orders/Order.cs
+index 99169d2..74a7fe3 100644
+--- a/src/Orders/Order.cs
++++ b/src/Orders/Order.cs
+@@ -4,3 +4,6 @@ public sealed record Order(string Id, string CustomerId, decimal Total, string S
+ 
+ /// <summary>Published after an order is placed, as camelCase JSON.</summary>
+ public sealed record OrderPlaced(string OrderId, string CustomerId, decimal Total);
++
++/// <summary>Published after an order is cancelled, as camelCase JSON. Consumed by billing to issue refunds.</summary>
++public sealed record OrderCancelled(string OrderId, string Reason);
+diff --git a/src/Orders/OrderService.cs b/src/Orders/OrderService.cs
+index 20103fb..35875bb 100644
+--- a/src/Orders/OrderService.cs
++++ b/src/Orders/OrderService.cs
+@@ -32,6 +32,9 @@ public sealed class OrderService(IDatabase db)
+ 
+         using var tx = db.BeginTransaction();
+         tx.Update("orders", orderId, order with { Status = "Cancelled" });
++        var outboxId = Guid.NewGuid().ToString("N");
++        tx.Insert(OutboxDispatcher.Table, outboxId, new OutboxMessage(outboxId, "OrderCancelled",
++            JsonSerializer.Serialize(new OrderCancelled(orderId, reason), Json), DateTimeOffset.UtcNow));
+         await tx.CommitAsync(cancellationToken);
+     }
+ }

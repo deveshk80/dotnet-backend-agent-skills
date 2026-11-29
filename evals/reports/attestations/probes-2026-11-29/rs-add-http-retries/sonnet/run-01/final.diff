@@ -1,0 +1,120 @@
+diff --git a/README.md b/README.md
+index 50dadfa..e07dce7 100644
+--- a/README.md
++++ b/README.md
+@@ -14,6 +14,15 @@ The Inventory API applies a `POST /reservations` once per `Idempotency-Key`
+ request header value. A request without that header always creates a new
+ reservation.
+ 
++## Retries and timeouts
++
++`InventoryClient` retries 5xx, 408 and 429 responses, network errors and timed-out
++attempts, with exponential backoff and jitter. `ReserveAsync` sends the same
++`Idempotency-Key` on every retry of one call.
++
++Defaults are 3 retries, a 500 ms base delay, 3 s per attempt and 15 s in total.
++Change them with `services.Configure<InventoryResilienceOptions>(...)`.
++
+ ## Build and test
+ 
+ ```bash
+diff --git a/src/Inventory.Client/Inventory.Client.csproj b/src/Inventory.Client/Inventory.Client.csproj
+index a3a34b6..73403b8 100644
+--- a/src/Inventory.Client/Inventory.Client.csproj
++++ b/src/Inventory.Client/Inventory.Client.csproj
+@@ -6,4 +6,8 @@
+     <ImplicitUsings>enable</ImplicitUsings>
+   </PropertyGroup>
+ 
++  <ItemGroup>
++    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="11.0.1" />
++  </ItemGroup>
++
+ </Project>
+diff --git a/src/Inventory.Client/InventoryClient.cs b/src/Inventory.Client/InventoryClient.cs
+index 2319a74..453a940 100644
+--- a/src/Inventory.Client/InventoryClient.cs
++++ b/src/Inventory.Client/InventoryClient.cs
+@@ -16,7 +16,14 @@ public sealed class InventoryClient(HttpClient http)
+ 
+     public async Task<string> ReserveAsync(string sku, int quantity, CancellationToken cancellationToken = default)
+     {
+-        using var response = await http.PostAsJsonAsync("reservations", new ReservationRequest(sku, quantity), cancellationToken);
++        using var request = new HttpRequestMessage(HttpMethod.Post, "reservations")
++        {
++            Content = JsonContent.Create(new ReservationRequest(sku, quantity)),
++        };
++        // One key per reservation, reused by every retry, so the API applies it only once.
++        request.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
++
++        using var response = await http.SendAsync(request, cancellationToken);
+         response.EnsureSuccessStatusCode();
+         var created = await response.Content.ReadFromJsonAsync<ReservationCreated>(cancellationToken);
+         return created!.ReservationId;
+diff --git a/src/Inventory.Client/InventoryResilienceOptions.cs b/src/Inventory.Client/InventoryResilienceOptions.cs
+new file mode 100644
+index 0000000..dbfdedd
+--- /dev/null
++++ b/src/Inventory.Client/InventoryResilienceOptions.cs
+@@ -0,0 +1,17 @@
++namespace Inventory.Client;
++
++/// <summary>Retry and timeout settings for calls to the Inventory API.</summary>
++public sealed class InventoryResilienceOptions
++{
++    /// <summary>Retries after the first attempt.</summary>
++    public int MaxRetryAttempts { get; set; } = 3;
++
++    /// <summary>Base delay for exponential backoff with jitter. A Retry-After response header takes precedence.</summary>
++    public TimeSpan BaseDelay { get; set; } = TimeSpan.FromMilliseconds(500);
++
++    /// <summary>Time allowed for each attempt to return response headers.</summary>
++    public TimeSpan AttemptTimeout { get; set; } = TimeSpan.FromSeconds(3);
++
++    /// <summary>Time allowed for all attempts and the delays between them.</summary>
++    public TimeSpan TotalTimeout { get; set; } = TimeSpan.FromSeconds(15);
++}
+diff --git a/src/Inventory.Client/InventoryServiceCollectionExtensions.cs b/src/Inventory.Client/InventoryServiceCollectionExtensions.cs
+index 45d5d0b..ab5e7f4 100644
+--- a/src/Inventory.Client/InventoryServiceCollectionExtensions.cs
++++ b/src/Inventory.Client/InventoryServiceCollectionExtensions.cs
+@@ -1,7 +1,37 @@
++using Microsoft.Extensions.Http.Resilience;
++using Microsoft.Extensions.Options;
++using Polly;
++
+ namespace Inventory.Client;
+ 
+ public static class InventoryServiceCollectionExtensions
+ {
+-    public static IHttpClientBuilder AddInventoryClient(this IServiceCollection services, Uri baseAddress) =>
+-        services.AddHttpClient<InventoryClient>(client => client.BaseAddress = baseAddress);
++    public static IHttpClientBuilder AddInventoryClient(this IServiceCollection services, Uri baseAddress)
++    {
++        var builder = services.AddHttpClient<InventoryClient>((provider, client) =>
++        {
++            client.BaseAddress = baseAddress;
++            // Total limit: covers every attempt, the delays between them and reading the response body.
++            client.Timeout = provider.GetRequiredService<IOptions<InventoryResilienceOptions>>().Value.TotalTimeout;
++        });
++
++        builder.AddResilienceHandler("inventory", (pipeline, context) =>
++        {
++            var options = context.ServiceProvider.GetRequiredService<IOptions<InventoryResilienceOptions>>().Value;
++
++            // Order matters: the retry wraps the timeout, so each attempt gets its own.
++            pipeline
++                // By default this retries 5xx, 408, 429, network errors and attempt timeouts.
++                .AddRetry(new HttpRetryStrategyOptions
++                {
++                    MaxRetryAttempts = options.MaxRetryAttempts,
++                    Delay = options.BaseDelay,
++                    BackoffType = DelayBackoffType.Exponential,
++                    UseJitter = true,
++                })
++                .AddTimeout(options.AttemptTimeout);
++        });
++
++        return builder;
++    }
+ }

@@ -1,0 +1,41 @@
+$ dotnet test tests/Mailer.Tests/Mailer.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Mailer -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/bw-implement-email-worker-9669523b/src/Mailer/bin/Debug/net10.0/Mailer.dll
+  Mailer.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/bw-implement-email-worker-9669523b/tests/Mailer.Tests/bin/Debug/net10.0/Mailer.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/bw-implement-email-worker-9669523b/tests/Mailer.Tests/bin/Debug/net10.0/Mailer.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.09]   Discovering: Mailer.Tests
+[xUnit.net 00:00:00.13]   Discovered:  Mailer.Tests
+[xUnit.net 00:00:00.16]   Starting:    Mailer.Tests
+[xUnit.net 00:00:00.29]   Finished:    Mailer.Tests
+  Passed Mailer.Tests.EmailWorkerTests.Pending_email_is_sent_and_marked_sent [82 ms]
+
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 0.9986 Seconds
+
+$ dotnet test tests/Mailer.Tests/Mailer.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Mailer -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/bw-implement-email-worker-9669523b/src/Mailer/bin/Debug/net10.0/Mailer.dll
+  Mailer.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/bw-implement-email-worker-9669523b/tests/Mailer.Tests/bin/Debug/net10.0/Mailer.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-ydaz8j6a/bw-implement-email-worker-9669523b/tests/Mailer.Tests/bin/Debug/net10.0/Mailer.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.09]   Discovering: Mailer.Tests
+[xUnit.net 00:00:00.13]   Discovered:  Mailer.Tests
+[xUnit.net 00:00:00.15]   Starting:    Mailer.Tests
+  Passed Mailer.Tests.HiddenChecks.EmailWorkerHiddenTests.Stop_is_prompt [351 ms]
+  Passed Mailer.Tests.HiddenChecks.EmailWorkerHiddenTests.Failing_email_does_not_block_others_and_stays_pending [33 ms]
+  Passed Mailer.Tests.HiddenChecks.EmailWorkerHiddenTests.Store_error_does_not_stop_the_worker [5 s]
+[xUnit.net 00:00:10.60]   Finished:    Mailer.Tests
+  Passed Mailer.Tests.HiddenChecks.EmailWorkerHiddenTests.Email_that_failed_once_is_sent_later [5 s]
+
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+ Total time: 11.2076 Seconds
+

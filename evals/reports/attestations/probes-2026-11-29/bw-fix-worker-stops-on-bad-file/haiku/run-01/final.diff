@@ -1,0 +1,47 @@
+diff --git a/src/Catalog.Import/ImportWorker.cs b/src/Catalog.Import/ImportWorker.cs
+index 4c596b9..02d4c06 100644
+--- a/src/Catalog.Import/ImportWorker.cs
++++ b/src/Catalog.Import/ImportWorker.cs
+@@ -20,15 +20,35 @@ public sealed class ImportWorker(
+         {
+             foreach (var file in await inbox.GetPendingAsync(stoppingToken))
+             {
+-                var products = CsvProductParser.Parse(file.Content);
+-                foreach (var product in products)
+-                {
+-                    await store.UpsertAsync(product, stoppingToken);
+-                }
+-                await inbox.MarkImportedAsync(file.Name, stoppingToken);
+-                logger.LogInformation("Imported {Count} products from {File}", products.Count, file.Name);
++                await ImportFileAsync(file, stoppingToken);
+             }
+         }
+         while (await timer.WaitForNextTickAsync(stoppingToken));
+     }
++
++    private async Task ImportFileAsync(InboxFile file, CancellationToken stoppingToken)
++    {
++        try
++        {
++            // Parse the whole file before writing anything, so a malformed file never partially imports.
++            var products = CsvProductParser.Parse(file.Content);
++            foreach (var product in products)
++            {
++                await store.UpsertAsync(product, stoppingToken);
++            }
++            await inbox.MarkImportedAsync(file.Name, stoppingToken);
++            logger.LogInformation("Imported {Count} products from {File}", products.Count, file.Name);
++        }
++        catch (FormatException ex)
++        {
++            // Bad data will never succeed on retry, so move it aside and keep importing other files.
++            logger.LogWarning(ex, "Skipping malformed file {File}", file.Name);
++            await inbox.MarkFailedAsync(file.Name, ex.Message, stoppingToken);
++        }
++        catch (Exception ex) when (ex is not OperationCanceledException)
++        {
++            // Possibly transient (e.g. store unavailable). Leave the file pending so it is retried on the next poll.
++            logger.LogError(ex, "Failed to import {File}; will retry", file.Name);
++        }
++    }
+ }

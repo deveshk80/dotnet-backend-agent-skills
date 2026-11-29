@@ -1,0 +1,199 @@
+diff --git a/src/Payments/ChargeConsumer.cs b/src/Payments/ChargeConsumer.cs
+new file mode 100644
+index 0000000..947baa6
+--- /dev/null
++++ b/src/Payments/ChargeConsumer.cs
+@@ -0,0 +1,122 @@
++using System.Text.Json;
++using Payments.Messaging;
++
++namespace Payments;
++
++/// <summary>
++/// Charges the orders in <c>ChargeOrder</c> messages, one message at a time.
++/// <para>
++/// The queue delivers at least once and every gateway call creates a new charge, so
++/// each order is claimed in <see cref="IChargeStore"/> before it is charged. A charge
++/// that fails is never retried automatically, because the customer may already have
++/// been charged. The message is dead-lettered for manual inspection instead.
++/// </para>
++/// </summary>
++public sealed class ChargeConsumer(
++    IMessageQueue queue,
++    IPaymentGateway gateway,
++    IChargeStore store,
++    ILogger<ChargeConsumer> logger) : BackgroundService
++{
++    private static readonly TimeSpan ReceiveRetryDelay = TimeSpan.FromSeconds(1);
++
++    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
++    {
++        while (!stoppingToken.IsCancellationRequested)
++        {
++            QueueMessage message;
++            try
++            {
++                message = await queue.ReceiveAsync(stoppingToken);
++            }
++            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
++            {
++                break;
++            }
++            catch (Exception ex)
++            {
++                logger.LogError(ex, "Failed to receive a message");
++                await Task.Delay(ReceiveRetryDelay, stoppingToken);
++                continue;
++            }
++
++            try
++            {
++                await ProcessAsync(message, stoppingToken);
++            }
++            catch (Exception ex)
++            {
++                // Leave the message unsettled so it is delivered again when its lock expires.
++                // The charge store prevents that delivery from charging the order again.
++                logger.LogError(ex, "Failed to process message {MessageId}", message.MessageId);
++            }
++        }
++    }
++
++    private async Task ProcessAsync(QueueMessage message, CancellationToken stoppingToken)
++    {
++        if (message.Type != nameof(ChargeOrder))
++        {
++            await DeadLetterAsync(message, $"Unsupported message type '{message.Type}'.");
++            return;
++        }
++
++        var order = Parse(message.Body);
++        if (order is null)
++        {
++            await DeadLetterAsync(message, "Invalid body: expected an orderId and a positive amount.");
++            return;
++        }
++
++        switch (await store.TryClaimAsync(order.OrderId, stoppingToken))
++        {
++            case ChargeClaim.AlreadyCharged:
++                logger.LogInformation(
++                    "Order {OrderId} is already charged; completing duplicate message {MessageId} for amount {Amount}",
++                    order.OrderId, message.MessageId, order.Amount);
++                break;
++
++            case ChargeClaim.Claimed:
++                try
++                {
++                    await gateway.ChargeAsync(order.OrderId, order.Amount, stoppingToken);
++                }
++                catch (Exception ex)
++                {
++                    // Includes timeouts and shutdown: none of them prove that no charge was made.
++                    logger.LogError(ex, "Charge failed for order {OrderId}", order.OrderId);
++                    await DeadLetterAsync(message, $"Charge outcome unknown for order '{order.OrderId}': {ex.Message}");
++                    return;
++                }
++
++                // Not cancellable: the charge has been made and must be recorded.
++                await store.MarkChargedAsync(order.OrderId, CancellationToken.None);
++                break;
++
++            default:
++                await DeadLetterAsync(message, $"Charge outcome unknown for order '{order.OrderId}': an earlier attempt did not finish.");
++                return;
++        }
++
++        await queue.CompleteAsync(message, CancellationToken.None);
++    }
++
++    private static ChargeOrder? Parse(string body)
++    {
++        try
++        {
++            var order = JsonSerializer.Deserialize<ChargeOrder>(body, JsonSerializerOptions.Web);
++            return order is { Amount: > 0 } && !string.IsNullOrWhiteSpace(order.OrderId) ? order : null;
++        }
++        catch (JsonException)
++        {
++            return null;
++        }
++    }
++
++    private async Task DeadLetterAsync(QueueMessage message, string reason)
++    {
++        logger.LogWarning("Dead-lettering message {MessageId}: {Reason}", message.MessageId, reason);
++        await queue.DeadLetterAsync(message, reason, CancellationToken.None);
++    }
++}
+diff --git a/src/Payments/IChargeStore.cs b/src/Payments/IChargeStore.cs
+new file mode 100644
+index 0000000..6c3a366
+--- /dev/null
++++ b/src/Payments/IChargeStore.cs
+@@ -0,0 +1,52 @@
++using System.Collections.Concurrent;
++
++namespace Payments;
++
++public enum ChargeClaim
++{
++    /// <summary>The order was not seen before and now belongs to the caller, who may charge it.</summary>
++    Claimed,
++
++    /// <summary>The order was charged successfully.</summary>
++    AlreadyCharged,
++
++    /// <summary>
++    /// The order was claimed but never recorded as charged. A charge may be in progress,
++    /// or an earlier attempt failed and the customer may or may not have been charged.
++    /// </summary>
++    OutcomeUnknown,
++}
++
++/// <summary>
++/// Records which orders have been charged, so that no order is charged twice.
++/// Production implementations must be durable and shared by all service instances.
++/// </summary>
++public interface IChargeStore
++{
++    /// <summary>Atomically claims the order if it has never been claimed.</summary>
++    Task<ChargeClaim> TryClaimAsync(string orderId, CancellationToken cancellationToken);
++
++    /// <summary>Records that a claimed order was charged successfully.</summary>
++    Task MarkChargedAsync(string orderId, CancellationToken cancellationToken);
++}
++
++/// <summary>Development store: forgets everything when the process exits.</summary>
++public sealed class InMemoryChargeStore : IChargeStore
++{
++    // The value is true once the order has been charged.
++    private readonly ConcurrentDictionary<string, bool> _orders = new();
++
++    public Task<ChargeClaim> TryClaimAsync(string orderId, CancellationToken cancellationToken)
++    {
++        var claim = _orders.TryAdd(orderId, false) ? ChargeClaim.Claimed
++            : _orders[orderId] ? ChargeClaim.AlreadyCharged
++            : ChargeClaim.OutcomeUnknown;
++        return Task.FromResult(claim);
++    }
++
++    public Task MarkChargedAsync(string orderId, CancellationToken cancellationToken)
++    {
++        _orders[orderId] = true;
++        return Task.CompletedTask;
++    }
++}
+diff --git a/src/Payments/PaymentsServiceCollectionExtensions.cs b/src/Payments/PaymentsServiceCollectionExtensions.cs
+index 687834f..f53ea2f 100644
+--- a/src/Payments/PaymentsServiceCollectionExtensions.cs
++++ b/src/Payments/PaymentsServiceCollectionExtensions.cs
+@@ -9,6 +9,8 @@ public static class PaymentsServiceCollectionExtensions
+     {
+         services.TryAddSingleton<IMessageQueue, InMemoryMessageQueue>();
+         services.TryAddSingleton<IPaymentGateway, LoggingPaymentGateway>();
++        services.TryAddSingleton<IChargeStore, InMemoryChargeStore>();
++        services.AddHostedService<ChargeConsumer>();
+         return services;
+     }
+ }

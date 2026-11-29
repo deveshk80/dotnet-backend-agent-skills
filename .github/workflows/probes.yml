@@ -1,0 +1,56 @@
+name: probes
+
+# Verifies the Phase B probes without a model: each probe's untouched workspace
+# fails a core hidden test, its reference passes everything and its naive overlay
+# fails. It takes a long time (tests wait on timeouts by design), so it runs only
+# when probes or the probe runner change, weekly to catch SDK and package drift,
+# and on demand.
+
+on:
+  pull_request:
+    paths:
+      - "evals/probes/**"
+      - "tools/eval/run_probes.py"
+      - "tools/eval/run_claude.py"
+      - ".github/workflows/probes.yml"
+  push:
+    branches: [main]
+    paths:
+      - "evals/probes/**"
+      - "tools/eval/run_probes.py"
+      - "tools/eval/run_claude.py"
+      - ".github/workflows/probes.yml"
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: probes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      # Actions are pinned to commit SHAs (supply-chain policy); see validate.yml.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Verify probes (no model calls)
+        run: python3 tools/eval/run_probes.py verify --jobs 4

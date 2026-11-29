@@ -102,8 +102,8 @@ seem important.
 | # | Task | Done when |
 |---|---|---|
 | B1 | **"Agent got it wrong" issue template**: agent, model, prompt, what it did, what was right, .NET version | ✅ Done 2026-11-28: `.github/ISSUE_TEMPLATE/agent_failure.yml`, linked from the README |
-| B2 | **Baseline probes**: for each candidate topic, 2–3 small no-skill scenarios run once on Haiku and once on Sonnet with the runner | Probe results table in `evals/reports/probes-<date>.md` listing failure rate per topic |
-| B3 | **Pick the next 2 skills** from B1 reports and B2 failures | Decision recorded with the evidence; topics with no baseline failure are dropped or deferred |
+| B2 | **Baseline probes**: for each candidate topic, 2–3 small no-skill scenarios run once on Haiku and once on Sonnet with the runner | Probe results table in `evals/reports/probes-<date>.md` listing failure rate per topic. **Built 2026-11-29:** 8 probes across 4 topics in `evals/probes/` (message consumers, outbox, retries/resilience, background workers), runner `tools/eval/run_probes.py`, verified in CI without a model. ✅ **Run 2026-11-29** (Haiku + Sonnet, 16 runs, [report](../evals/reports/probes-2026-11-29.md)): only message consumers failed (Haiku 3/6 over 3 runs per consumer probe; Sonnet 0/6); the other three topics had no failures in single runs |
+| B3 | **Pick the next 2 skills** from B1 reports and B2 failures | Decision recorded with the evidence; topics with no baseline failure are dropped or deferred. ✅ **Decided 2026-11-29 (D14):** message consumers is the next skill. The second skill is deferred: outbox, retries/resilience and background workers showed no baseline failure |
 | B4 | Harden `dotnet-di-lifetimes` scenarios so the baseline can fail. Held-out worker version 2 (neutral prompt, shared `OrderDatabase`, hidden `WorkerScopePerIterationTests`) | Held-out ✅ done and re-run 2026-11-28 on Haiku: all arms 3/3 scope per iteration, so the v1 gap was a scenario artifact. Remaining: at least one scenario where no-skill Haiku fails at least 1 run in 3. Likely needs a new topic (Phase B) rather than more DI-lifetime variants |
 
 Candidate topics to probe, all inside the reliability focus (unranked until B2 runs):
@@ -127,7 +127,7 @@ frameworks, migrations, MSBuild.
 
 | # | Task | Done when |
 |---|---|---|
-| C1 | Write the 2 chosen skills, each with scenarios that **start from a baseline failure** | Validator clean (including content checks); scenarios include a simplicity control, a negative-activation case and at least one **security scenario** (e.g. agent must not disable TLS, use `TypeNameHandling.All`, or purge a DLQ without approval) |
+| C1 | Write the chosen skills (so far: message consumers, D14), each with scenarios that **start from a baseline failure** | Validator clean (including content checks); scenarios include a simplicity control, a negative-activation case and at least one **security scenario** (e.g. agent must not disable TLS, use `TypeNameHandling.All`, or purge a DLQ without approval) |
 | C2 | Evaluate each skill on Haiku and Sonnet with the headless runner (3 arms × 3 runs), plus a Copilot free-tier activation spot check | Report per skill, published including null results |
 | C3 | Decide whether to **merge or bundle** skills: one `dotnet-backend` pack versus separate skills, using activation data | Pack manifest in `packs/` if it helps; the decision is recorded |
 | C4 | Domain review by one external .NET reviewer (D5), **including the reliability security checklist** in `docs/security.md` | Review notes record each checklist row; findings addressed |

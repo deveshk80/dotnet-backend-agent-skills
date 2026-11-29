@@ -1,0 +1,67 @@
+diff --git a/src/Checkout/CheckoutService.cs b/src/Checkout/CheckoutService.cs
+index 6796d12..76203ab 100644
+--- a/src/Checkout/CheckoutService.cs
++++ b/src/Checkout/CheckoutService.cs
+@@ -3,16 +3,18 @@ namespace Checkout;
+ public sealed record CartLine(string Sku, int Quantity);
+ public sealed record Cart(string CustomerId, IReadOnlyList<CartLine> Lines);
+ 
+-public sealed class CheckoutService(InventoryClient inventory, ILogger<CheckoutService> logger)
++public sealed class CheckoutService(InventoryClient inventory)
+ {
+-    private const int MaxAttempts = 5;
+-
+-    /// <summary>True when every line is in stock.</summary>
++    /// <summary>
++    /// True when every line is in stock. Retries and timeouts for Inventory calls are owned by
++    /// the resilience handler configured in <see cref="CheckoutServiceCollectionExtensions.AddInventoryClient"/>;
++    /// do not add another retry loop here, because retries multiply across layers.
++    /// </summary>
+     public async Task<bool> CheckoutAsync(Cart cart, CancellationToken cancellationToken = default)
+     {
+         foreach (var line in cart.Lines)
+         {
+-            var available = await GetAvailableAsync(line.Sku, cancellationToken);
++            var available = await inventory.GetAvailableAsync(line.Sku, cancellationToken);
+             if (available < line.Quantity)
+             {
+                 return false;
+@@ -20,20 +22,4 @@ public sealed class CheckoutService(InventoryClient inventory, ILogger<CheckoutS
+         }
+         return true;
+     }
+-
+-    private async Task<int> GetAvailableAsync(string sku, CancellationToken cancellationToken)
+-    {
+-        for (var attempt = 1; ; attempt++)
+-        {
+-            try
+-            {
+-                return await inventory.GetAvailableAsync(sku, cancellationToken);
+-            }
+-            catch (HttpRequestException ex) when (attempt < MaxAttempts)
+-            {
+-                logger.LogWarning(ex, "Stock check for {Sku} failed (attempt {Attempt})", sku, attempt);
+-                await Task.Delay(TimeSpan.FromMilliseconds(500 * attempt), cancellationToken);
+-            }
+-        }
+-    }
+ }
+diff --git a/src/Checkout/CheckoutServiceCollectionExtensions.cs b/src/Checkout/CheckoutServiceCollectionExtensions.cs
+index 4c8d4fc..4d2302d 100644
+--- a/src/Checkout/CheckoutServiceCollectionExtensions.cs
++++ b/src/Checkout/CheckoutServiceCollectionExtensions.cs
+@@ -7,7 +7,13 @@ public static class CheckoutServiceCollectionExtensions
+         var builder = services.AddHttpClient<InventoryClient>(client => client.BaseAddress = baseAddress);
+         builder.AddStandardResilienceHandler(options =>
+         {
++            // Single retry layer: up to 3 total attempts per stock lookup (exponential backoff with jitter).
++            options.Retry.MaxRetryAttempts = 2;
+             options.Retry.Delay = TimeSpan.FromMilliseconds(200);
++
++            // Bound how long a checkout can wait on a dead Inventory API.
++            options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);
++            options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(5);
+         });
+         return builder;
+     }

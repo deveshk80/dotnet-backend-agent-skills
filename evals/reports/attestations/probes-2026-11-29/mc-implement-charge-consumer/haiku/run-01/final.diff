@@ -1,0 +1,123 @@
+diff --git a/src/Payments/ChargeConsumer.cs b/src/Payments/ChargeConsumer.cs
+new file mode 100644
+index 0000000..4c882cd
+--- /dev/null
++++ b/src/Payments/ChargeConsumer.cs
+@@ -0,0 +1,105 @@
++using System.Text.Json;
++using Microsoft.Extensions.Hosting;
++using Microsoft.Extensions.Logging;
++using Payments.Messaging;
++
++namespace Payments;
++
++/// <summary>
++/// Reads <c>ChargeOrder</c> messages from <see cref="IMessageQueue"/> and charges each order
++/// through <see cref="IPaymentGateway"/>. A message is completed only after its charge succeeds.
++/// </summary>
++public sealed class ChargeConsumer(
++    IMessageQueue queue,
++    IPaymentGateway gateway,
++    ILogger<ChargeConsumer> logger) : BackgroundService
++{
++    public const string MessageType = "ChargeOrder";
++
++    /// <summary>After this many deliveries a failing message is dead-lettered instead of retried.</summary>
++    public const int MaxDeliveryCount = 5;
++
++    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
++
++    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
++    {
++        while (!stoppingToken.IsCancellationRequested)
++        {
++            QueueMessage message;
++            try
++            {
++                message = await queue.ReceiveAsync(stoppingToken);
++            }
++            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
++            {
++                break;
++            }
++
++            try
++            {
++                await ProcessAsync(message, stoppingToken);
++            }
++            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
++            {
++                // Shutting down: the lock expires and the message is delivered again.
++                break;
++            }
++            catch (Exception ex)
++            {
++                logger.LogError(ex, "Unexpected error handling message {MessageId}", message.MessageId);
++            }
++        }
++    }
++
++    private async Task ProcessAsync(QueueMessage message, CancellationToken cancellationToken)
++    {
++        if (message.Type != MessageType)
++        {
++            await queue.DeadLetterAsync(message, $"Unexpected message type '{message.Type}'.", cancellationToken);
++            return;
++        }
++
++        ChargeOrder? order;
++        try
++        {
++            order = JsonSerializer.Deserialize<ChargeOrder>(message.Body, JsonOptions);
++        }
++        catch (JsonException ex)
++        {
++            await queue.DeadLetterAsync(message, $"Invalid JSON: {ex.Message}", cancellationToken);
++            return;
++        }
++
++        if (order is null || string.IsNullOrWhiteSpace(order.OrderId) || order.Amount <= 0)
++        {
++            await queue.DeadLetterAsync(message, "Missing orderId or non-positive amount.", cancellationToken);
++            return;
++        }
++
++        try
++        {
++            await gateway.ChargeAsync(order.OrderId, order.Amount, cancellationToken);
++        }
++        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
++        {
++            throw;
++        }
++        catch (Exception ex)
++        {
++            logger.LogWarning(ex, "Charge failed for order {OrderId} (delivery {DeliveryCount})",
++                order.OrderId, message.DeliveryCount);
++
++            if (message.DeliveryCount >= MaxDeliveryCount)
++            {
++                await queue.DeadLetterAsync(message, $"Charge failed after {message.DeliveryCount} deliveries: {ex.Message}", cancellationToken);
++            }
++            else
++            {
++                await queue.AbandonAsync(message, cancellationToken);
++            }
++            return;
++        }
++
++        await queue.CompleteAsync(message, cancellationToken);
++    }
++}
+diff --git a/src/Payments/PaymentsServiceCollectionExtensions.cs b/src/Payments/PaymentsServiceCollectionExtensions.cs
+index 687834f..e18c1fc 100644
+--- a/src/Payments/PaymentsServiceCollectionExtensions.cs
++++ b/src/Payments/PaymentsServiceCollectionExtensions.cs
+@@ -9,6 +9,7 @@ public static class PaymentsServiceCollectionExtensions
+     {
+         services.TryAddSingleton<IMessageQueue, InMemoryMessageQueue>();
+         services.TryAddSingleton<IPaymentGateway, LoggingPaymentGateway>();
++        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, ChargeConsumer>());
+         return services;
+     }
+ }
