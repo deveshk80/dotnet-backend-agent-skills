@@ -4,6 +4,14 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.2.0] - 2026-11-29
+
+Adds `dotnet-message-consumers` 0.1.0 (experimental) to the Claude Code plugin
+and the install guide. On two consumer tasks it took Haiku from 0/6 to 6/6 (a
+development result; see the report).
+
 ### Added
 
 - Skill `dotnet-message-consumers` 0.1.0 (experimental): deduplicate redelivered messages before side effects, and keep the receive loop alive through any single message's failure, including settlement errors such as a lost lock. Guardrails snippet and activation prompts included.
@@ -12,6 +20,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Changed
 
+- README, install guide and plugin manifest cover both skills; the plugin is pinned to `v0.2.0`.
 - Roadmap and compatibility record Phase A as done: v0.1.0 released, security gates S1–S4 on, and the Claude Code install tested from GitHub.
 
 ## [0.1.0] - 2026-11-29

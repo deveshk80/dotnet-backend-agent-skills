@@ -1,8 +1,8 @@
 # Install
 
 How to add the skills to your coding agent. Every path below installs from the
-**`v0.1.0` release tag**, never from `main`, so a later change can't reach you
-until you choose to update. These instructions work once v0.1.0 is released.
+**latest release tag (`v0.2.0`)**, never from `main`, so a later change can't reach you
+until you choose to update.
 
 ## Claude Code (plugin marketplace)
 
@@ -17,32 +17,35 @@ claude plugin install dotnet-reliability@dotnet-reliability-skills
 Or inside a session: `/plugin marketplace add deveshk80/dotnet-reliability-skills`,
 then `/plugin install dotnet-reliability@dotnet-reliability-skills`.
 
-The plugin pins its content to the `v0.1.0` tag. It adds about 165 tokens to
-every session (the skill's description) and about 4,000 when the skill is used.
+The plugin pins its content to the `v0.2.0` tag and installs both skills. Their
+descriptions add about 350 tokens to every session; a skill's full text loads only
+when it's used (about 2,100 tokens for message consumers, 4,100 for DI lifetimes).
 
 Remove it with `claude plugin uninstall dotnet-reliability@dotnet-reliability-skills`.
 
 ## Any agent (copy the skill folder)
 
-Get the release, then copy `skills/dotnet-di-lifetimes/` into your project's skill folder:
+Get the release, then copy the skill folders you want (`skills/dotnet-message-consumers/`,
+`skills/dotnet-di-lifetimes/`) into your project's skill folder:
 
 ```bash
-git clone --depth 1 --branch v0.1.0 https://github.com/deveshk80/dotnet-reliability-skills.git
+git clone --depth 1 --branch v0.2.0 https://github.com/deveshk80/dotnet-reliability-skills.git
 ```
 
 | Agent | Copy to | Tested |
 |---|---|---|
-| Claude Code | `.claude/skills/dotnet-di-lifetimes/` | Yes, 2026-11-28: discovered and used on task prompts (Claude Code 2.1.332) |
-| GitHub Copilot (VS Code) | `.github/skills/dotnet-di-lifetimes/` | Yes, 2026-11-28: discovered; used on 7 of 12 prompts where it should be (VS Code 1.147.0, Copilot Chat 0.75.0) |
-| OpenAI Codex | `.agents/skills/dotnet-di-lifetimes/` | No: documented path, not tested |
-| Cursor | `.cursor/skills/dotnet-di-lifetimes/` | No: documented path, not tested |
+| Claude Code | `.claude/skills/<skill>/` | Yes: both skills discovered and used on task prompts (Claude Code 2.1.332; DI 2026-11-28, consumers 2026-11-29) |
+| GitHub Copilot (VS Code) | `.github/skills/<skill>/` | `dotnet-di-lifetimes` only, 2026-11-28: discovered; used on 7 of 12 prompts where it should be (VS Code 1.147.0, Copilot Chat 0.75.0). Message consumers not tested |
+| OpenAI Codex | `.agents/skills/<skill>/` | No: documented path, not tested |
+| Cursor | `.cursor/skills/<skill>/` | No: documented path, not tested |
 
 Remove it by deleting that folder.
 
 ## Always-on rules (optional)
 
 Skills only load when the agent decides they're relevant, which doesn't always
-happen. For the rules that matter most, paste the snippet from
+happen. For the rules that matter most, paste the snippets from
+[`skills/dotnet-message-consumers/guardrails.md`](../skills/dotnet-message-consumers/guardrails.md) and
 [`skills/dotnet-di-lifetimes/guardrails.md`](../skills/dotnet-di-lifetimes/guardrails.md)
 into your agent's always-on instructions: `CLAUDE.md`, `AGENTS.md`, or
 `.github/copilot-instructions.md`. Remove it by deleting those lines.
