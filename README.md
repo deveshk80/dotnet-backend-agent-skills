@@ -5,10 +5,26 @@ Cursor) avoid reliability mistakes in .NET backend code.
 
 *Community project; not affiliated with or endorsed by Microsoft or the .NET Foundation.*
 
-**Status:** v0.1, one **experimental** skill. Results are published below,
-including where the skill didn't make a difference.
+**Status:** v0.2, two **experimental** skills. Results are published below,
+including where a skill didn't make a difference.
 
 ## What it prevents
+
+### Message consumers: `dotnet-message-consumers`
+
+For code that receives messages from Azure Service Bus, RabbitMQ, Amazon SQS,
+Kafka or an in-process queue. Most brokers deliver *at least once*, and the skill
+steers your agent away from the two mistakes we saw most:
+
+- Charging, emailing or writing again when a message is redelivered, instead of
+  deduplicating before the side effect.
+- Letting one message's failure (including a lost lock when completing it) end the
+  receive loop, so the consumer silently stops.
+
+It also covers settlement order (do the work, record it, then complete), when to
+dead-letter, non-idempotent calls after a timeout, and shutdown.
+
+### Dependency-injection lifetimes: `dotnet-di-lifetimes`
 
 `dotnet-di-lifetimes` covers dependency-injection lifetimes in ASP.NET Core,
 worker services and console hosts. It steers your agent away from fixes that
@@ -22,8 +38,7 @@ make an error go away without fixing the bug:
 - Making a `DbContext` a singleton, or resolving scoped services from the root provider.
 - Disposing services it didn't create.
 
-The skill loads when a task looks relevant. It explains when each lifetime fits,
-how to fix the common errors, and how to test lifetimes with validation turned on.
+Each skill loads when a task looks relevant.
 
 ## Install
 
@@ -38,21 +53,30 @@ claude plugin install dotnet-reliability@dotnet-reliability-skills
 ```
 
 **Copilot, Codex, Cursor, or Claude Code without the plugin:** copy
-`skills/dotnet-di-lifetimes/` into your project's skill folder. The
+`skills/dotnet-message-consumers/` and `skills/dotnet-di-lifetimes/` into your
+project's skill folder. The
 [install guide](adapters/README.md) has the exact folder for each agent, how to
 remove it, and which agents have been tested.
 
 **Optional always-on rules:** skills don't load on every question, so the most
 important rules are also available as a short snippet for `CLAUDE.md`,
-`AGENTS.md` or `.github/copilot-instructions.md`:
-[`guardrails.md`](skills/dotnet-di-lifetimes/guardrails.md).
+`AGENTS.md` or `.github/copilot-instructions.md`: message consumers
+([`guardrails.md`](skills/dotnet-message-consumers/guardrails.md)) and DI lifetimes
+([`guardrails.md`](skills/dotnet-di-lifetimes/guardrails.md)).
 
-Installs are pinned to the `v0.1.0` release, so new changes reach you only when you update.
+Installs are pinned to the `v0.2.0` release, so new changes reach you only when you update.
 
 ## Does it help? What we measured
 
-Honestly: **current models already get most DI-lifetime fixes right without
-it.** We ran the same tasks with no skill, a one-line hint, and the full skill:
+**Message consumers:** on two consumer tasks, Haiku failed **6 of 6** runs without
+the skill and passed **6 of 6** with it ([report](evals/reports/dotnet-message-consumers-2026-11-29.md)).
+That's a development result: the skill was written after seeing these failures and
+tested on the same tasks, so it likely overstates how well it generalizes. Sonnet
+didn't make these mistakes without a skill.
+
+**DI lifetimes:** honestly, **current models already get most DI-lifetime fixes
+right without it.** We ran the same tasks with no skill, a one-line hint, and the
+full skill:
 
 | Evaluation | Runs | Result |
 |---|---|---|
@@ -64,11 +88,10 @@ What it does give you: the same rules applied every time, a checklist for
 reviews, and the always-on snippet for questions where the skill doesn't load.
 It doesn't make a strong model smarter.
 
-**Where skills look more useful:** in no-skill probes across four reliability
-topics, the only consistent failures were in **message consumers**. Haiku charged a
-customer twice on a redelivered message, and let a lost message lock stop the
-consumer, in 3 of 6 runs ([probe report](evals/reports/probes-2026-11-29.md)).
-That's the next skill.
+**Where we looked and found nothing to fix:** no-skill probes on outbox, retries
+and resilience, background workers and common security issues found no failures
+from Haiku or Sonnet ([probes](evals/reports/probes-2026-11-29.md),
+[security](evals/reports/security-probes-2026-11-29.md)), so there are no skills for those.
 
 ## Your agent got something wrong?
 
@@ -78,7 +101,9 @@ comes next. Keep examples synthetic: no secrets, proprietary code or personal da
 
 ## Limits
 
-- One skill, labelled experimental: it hasn't had an outside .NET review yet.
+- Both skills are labelled experimental: neither has had an outside .NET review yet.
+- The message-consumer result comes from the tasks the skill was written against;
+  reports of real consumer bugs are the best way to test it further.
 - Tested on Claude Code and GitHub Copilot. Codex and Cursor use documented skill
   folders but haven't been tested ([compatibility](docs/compatibility.md)).
 - Skills guide an agent; they don't enforce anything. Keep your tests, analyzers and review.
