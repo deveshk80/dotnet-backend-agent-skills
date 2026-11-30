@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Changed (rename)
+
+- Repository renamed to `dotnet-backend-agent-skills` (D17); old URLs redirect. Install id is now `dotnet-reliability@dotnet-backend-agent-skills`; re-add the marketplace if you added it under the old name.
+
 ### Changed
 
 - Docs: roadmap status and compatibility matrix updated for v0.2.0 (GitHub install of both skills tested).

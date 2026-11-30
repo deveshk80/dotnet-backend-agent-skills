@@ -1,10 +1,10 @@
 # Decision Log
 
-**Project:** `dotnet-reliability-skills` (public name, D11; formerly the working name `engineering-agent-skills`)
+**Project:** `dotnet-backend-agent-skills` (public name, D17; previously `dotnet-reliability-skills` (D11) and the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 31 (D16: refocus on Phase A; evaluation tooling frozen; D15 deferred)
+**Opened:** 2026-11-11 · **Revision:** 32 (D17: repository renamed to `dotnet-backend-agent-skills`)
 **Decision owner:** Maintainer (identity not recorded — see D5)
-**Last updated:** 2026-11-29
+**Last updated:** 2026-11-30
 
 > Purpose: record every decision, assumption, deferral and open question so that no value (name, license, owner, version, benchmark result) is invented, and so a later reader can see why the repository looks the way it does.
 >
@@ -51,7 +51,8 @@
 | D8 | Evaluation protocol + cost cap | **DECIDED** | Phase 1 |
 | D9 | Distribution approach | **DECIDED** (Claude Code plugin marketplace + copy guides, pinned to tags) | Phase A (A2, A3) |
 | D10 | Release model | **DECIDED** (SemVer per skill + repository tags) | Phase A (A8) |
-| D11 | Public name + availability check | **DECIDED** (`dotnet-reliability-skills`) | Before public launch |
+| D11 | Public name + availability check | SUPERSEDED by D17 | Before public launch |
+| D17 | Rename to avoid a name clash | **DECIDED** (`dotnet-backend-agent-skills`) | Now |
 | Q1 | Agents available for testing | **ANSWERED** (revised 2026-11-28: Claude Code paid + free tiers) | Phase 1 |
 | Q2 | Maintainer capacity | OPEN | Planning |
 | Q3 | Repository access / delivery | **DECIDED** (local files only) | Phase 0 |
@@ -197,6 +198,13 @@
 - **Pre-publication check (2026-11-28):** full-history scan with the validator's secret patterns found no secrets; no tracked file contains a home-directory path.
 - **Already enabled while private:** Dependabot alerts and automated security fixes; `.github/dependabot.yml` for GitHub Actions.
 
+### D17 — Rename to `dotnet-backend-agent-skills` — DECIDED
+
+- **Decision (2026-11-30, maintainer):** the repository is renamed from `dotnet-reliability-skills` to **`dotnet-backend-agent-skills`**.
+- **Why:** `TheAngryByrd/dotnet-reliability-skills` (created 2026-09-23, 12 stars on 2026-11-30, "Agent skills for C# and F# reliability testing") already uses the name for an overlapping topic, so search results and links would be confused. D11's GitHub check on 2026-11-28 returned 0 repositories; that search apparently missed it.
+- **Availability check (2026-11-30):** GitHub search found no repository named `dotnet-backend-agent-skills` or close to it. Rejected: `claude-dotnet-skills` (taken), `agent-skills-dotnet` (crowded by demo repositories), `dotnet-ai-agent-skills` (close to `mirusser/dotnet-AI-agents-skills`).
+- **Done:** GitHub repository renamed (old URLs redirect); README, install guide, marketplace manifest, LICENSE holder and validator text updated. The plugin keeps the name `dotnet-reliability`; the marketplace name changes to `dotnet-backend-agent-skills`, so the install id is `dotnet-reliability@dotnet-backend-agent-skills`. Anyone who added the marketplace under the old name re-adds it. Historical reports, attestations and earlier log entries keep the old name.
+
 ### D16 — Refocus on Phase A; freeze evaluation tooling — DECIDED
 
 - **Decision (2026-11-29, maintainer):** stop extending evaluation and probing, and do Phase A (install path, README for users, v0.1 release, go public) before any new skill or topic.
@@ -264,7 +272,7 @@
 - **Recommendation:** SemVer per skill + repository tags; `experimental` label until review and eval report exist.
 - **Safe default:** SemVer in `metadata.version`; experimental labeling.
 
-### D11 — Public name and availability check — DECIDED
+### D11 — Public name and availability check — SUPERSEDED by D17 (2026-11-30)
 
 - **Decision (2026-11-28, maintainer):** public name **`dotnet-reliability-skills`**. Repository, README title and LICENSE holder use it. D1's restrictions on the working name are lifted; C6 is closed.
 - **Availability check (2026-11-28):** GitHub repository search for `dotnet-reliability-skills` returned 0 repositories. A NuGet search returned no package with that id. No trademark search was done; the name uses ".NET" descriptively as many community repositories do, and the README must not imply Microsoft endorsement.
@@ -437,3 +445,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-29 | 29 | D14 decided: next skill is message consumers (Haiku 3/6 baseline failures on the consumer probes, Sonnet 0/6; no failures in other topics); second B3 skill deferred | Agent, D14 decided by maintainer |
 | 2026-11-29 | 30 | D15 decided: .NET backend security in scope, probes first; five security probes and review-probe support (answer checks, shared workspaces) added to the probe runner | Agent, D15 decided by maintainer |
 | 2026-11-29 | 31 | D16 decided: refocus on Phase A, evaluation tooling frozen, D15 deferred; security proportionality review added (`docs/security-review-2026-11-29.md`) | Agent, D16 decided by maintainer |
+| 2026-11-30 | 32 | D17 decided: repository renamed to `dotnet-backend-agent-skills` after a name clash with `TheAngryByrd/dotnet-reliability-skills`; D11 superseded | Agent, D17 decided by maintainer |

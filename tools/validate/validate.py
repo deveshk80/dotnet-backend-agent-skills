@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repository validator for dotnet-reliability-skills.
+"""Repository validator for dotnet-backend-agent-skills.
 
 Runs locally and in CI. Never shipped inside a skill directory.
 
@@ -605,7 +605,7 @@ def collect_markdown(root: Path):
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Validate the dotnet-reliability-skills repository.")
+    parser = argparse.ArgumentParser(description="Validate the dotnet-backend-agent-skills repository.")
     parser.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
     parser.add_argument("--max-skill-lines", type=int, default=500)
     parser.add_argument("--stale-months", type=int, default=12)

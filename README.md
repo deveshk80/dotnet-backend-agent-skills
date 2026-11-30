@@ -1,7 +1,8 @@
-# dotnet-reliability-skills
+# dotnet-backend-agent-skills
 
 Agent skills that help AI coding agents (Claude Code, GitHub Copilot, Codex,
-Cursor) avoid reliability mistakes in .NET backend code.
+Cursor) avoid reliability mistakes in .NET and ASP.NET Core backend code:
+message consumers, worker services and dependency injection.
 
 *Community project; not affiliated with or endorsed by Microsoft or the .NET Foundation.*
 
@@ -45,11 +46,11 @@ Each skill loads when a task looks relevant.
 **Claude Code:**
 
 ```bash
-claude plugin marketplace add deveshk80/dotnet-reliability-skills
+claude plugin marketplace add deveshk80/dotnet-backend-agent-skills
 ```
 
 ```bash
-claude plugin install dotnet-reliability@dotnet-reliability-skills
+claude plugin install dotnet-reliability@dotnet-backend-agent-skills
 ```
 
 **Copilot, Codex, Cursor, or Claude Code without the plugin:** copy

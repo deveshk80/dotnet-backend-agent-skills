@@ -1,4 +1,4 @@
-# dotnet-reliability-skills — Phase-Wise Implementation Plan
+# dotnet-backend-agent-skills (formerly dotnet-reliability-skills) — Phase-Wise Implementation Plan
 
 **Document type:** Execution plan (agent-facing)
 **Derived from:** `engineering_agent_skills_project_plan_v2.md` and *Engineering Agent Skills: Implementation Brief for AI Agent* (PDF)
