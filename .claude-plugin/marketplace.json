@@ -1,9 +1,9 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "dotnet-reliability-skills",
+  "name": "dotnet-backend-agent-skills",
   "description": "Agent skills for .NET backend reliability: message consumers and dependency-injection lifetimes.",
   "owner": {
-    "name": "dotnet-reliability-skills contributors"
+    "name": "dotnet-backend-agent-skills contributors"
   },
   "plugins": [
     {
@@ -18,12 +18,14 @@
         "service-bus",
         "rabbitmq",
         "dependency-injection",
-        "reliability"
+        "reliability",
+        "agent-skills",
+        "aspnetcore"
       ],
-      "homepage": "https://github.com/deveshk80/dotnet-reliability-skills",
+      "homepage": "https://github.com/deveshk80/dotnet-backend-agent-skills",
       "source": {
         "source": "url",
-        "url": "https://github.com/deveshk80/dotnet-reliability-skills.git",
+        "url": "https://github.com/deveshk80/dotnet-backend-agent-skills.git",
         "ref": "v0.2.0"
       },
       "skills": [

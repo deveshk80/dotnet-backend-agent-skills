@@ -51,6 +51,8 @@ Distribution was decided as D9 (Claude Code plugin marketplace plus copy guides,
 
 ## Install paths
 
+Tests before 2026-11-30 used the old repository name `dotnet-reliability-skills`; GitHub redirects it to `dotnet-backend-agent-skills` (D17).
+
 | Path | Test | Date |
 |---|---|---|
 | Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) | `claude plugin validate --strict` passes; `marketplace add` and `install` from a local copy in a clean config (Claude Code 2.1.332) find `dotnet-di-lifetimes`. From GitHub: `marketplace add deveshk80/dotnet-reliability-skills` + `install` in a clean config installed 0.1.0 from the `v0.1.0` commit | 2026-11-29 |
