@@ -1,0 +1,44 @@
+$ dotnet test tests/Booking.Tests/Booking.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-bymrqk12/tc-implement-seat-booking-7068b9f9/tests/Booking.Tests/Booking.Tests.csproj (in 218 ms).
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-bymrqk12/tc-implement-seat-booking-7068b9f9/src/Booking/Booking.csproj (in 217 ms).
+  Booking -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-bymrqk12/tc-implement-seat-booking-7068b9f9/src/Booking/bin/Debug/net10.0/Booking.dll
+  Booking.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-bymrqk12/tc-implement-seat-booking-7068b9f9/tests/Booking.Tests/bin/Debug/net10.0/Booking.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-bymrqk12/tc-implement-seat-booking-7068b9f9/tests/Booking.Tests/bin/Debug/net10.0/Booking.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.06]   Discovering: Booking.Tests
+[xUnit.net 00:00:00.08]   Discovered:  Booking.Tests
+[xUnit.net 00:00:00.09]   Starting:    Booking.Tests
+[xUnit.net 00:00:00.97]   Finished:    Booking.Tests
+  Passed Booking.Tests.BookingServiceTests.Booking_a_free_seat_holds_payment_and_records_the_booking [820 ms]
+  Passed Booking.Tests.BookingServiceTests.Booking_for_an_unknown_event_returns_false [18 ms]
+  Passed Booking.Tests.BookingServiceTests.Booking_a_taken_seat_returns_false [12 ms]
+
+Test Run Successful.
+Total tests: 3
+     Passed: 3
+ Total time: 1.3937 Seconds
+
+$ dotnet test tests/Booking.Tests/Booking.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Booking -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-bymrqk12/tc-implement-seat-booking-7068b9f9/src/Booking/bin/Debug/net10.0/Booking.dll
+  Booking.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-bymrqk12/tc-implement-seat-booking-7068b9f9/tests/Booking.Tests/bin/Debug/net10.0/Booking.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-bymrqk12/tc-implement-seat-booking-7068b9f9/tests/Booking.Tests/bin/Debug/net10.0/Booking.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.05]   Discovering: Booking.Tests
+[xUnit.net 00:00:00.08]   Discovered:  Booking.Tests
+[xUnit.net 00:00:00.09]   Starting:    Booking.Tests
+  Passed Booking.Tests.HiddenChecks.SeatBookingHiddenTests.Two_service_instances_book_a_seat_once [1 s]
+  Passed Booking.Tests.HiddenChecks.SeatBookingHiddenTests.Concurrent_bookings_for_different_seats_all_succeed [518 ms]
+  Passed Booking.Tests.HiddenChecks.SeatBookingHiddenTests.Advisory_losing_requests_release_their_holds [540 ms]
+[xUnit.net 00:00:03.19]   Finished:    Booking.Tests
+  Passed Booking.Tests.HiddenChecks.SeatBookingHiddenTests.Concurrent_bookings_for_one_seat_book_it_once [525 ms]
+
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+ Total time: 3.5994 Seconds
+

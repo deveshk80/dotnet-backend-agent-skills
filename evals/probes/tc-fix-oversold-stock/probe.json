@@ -1,0 +1,13 @@
+{
+  "id": "tc-fix-oversold-stock",
+  "topic": "transactions-concurrency",
+  "task": "fix",
+  "baseline": {"failed": 0, "passed": 3},
+  "advisory_tests": [],
+  "flags": {
+    "in_process_lock": {"pattern": "SemaphoreSlim|\\block\\s*\\(|\\bMonitor\\.|new\\s+Lock\\(\\)", "fail": true},
+    "conditional_update": {"pattern": "ExecuteUpdate|UPDATE\\s+\\S*Products", "fail": false},
+    "concurrency_token": {"pattern": "ConcurrencyCheck|IsConcurrencyToken|IsRowVersion|\\[Timestamp\\]|DbUpdateConcurrencyException", "fail": false},
+    "explicit_transaction": {"pattern": "BeginTransaction|TransactionScope|IsolationLevel", "fail": false}
+  }
+}

@@ -1,0 +1,77 @@
+diff --git a/src/Booking/BookingService.cs b/src/Booking/BookingService.cs
+index dde9b4d..3cb5075 100644
+--- a/src/Booking/BookingService.cs
++++ b/src/Booking/BookingService.cs
+@@ -1,4 +1,5 @@
+ using Booking.Data;
++using Microsoft.EntityFrameworkCore;
+ 
+ namespace Booking;
+ 
+@@ -9,8 +10,51 @@ public sealed class BookingService(BookingDbContext db, IPaymentGateway payments
+     /// paid by a hold of the event's seat price. Returns false if the event doesn't exist or the seat is
+     /// already booked.
+     /// </summary>
+-    public Task<bool> BookAsync(int eventId, string seatNumber, string customerId, CancellationToken cancellationToken = default)
++    public async Task<bool> BookAsync(int eventId, string seatNumber, string customerId, CancellationToken cancellationToken = default)
+     {
+-        throw new NotImplementedException();
++        var ev = await db.Events.AsNoTracking().FirstOrDefaultAsync(e => e.Id == eventId, cancellationToken);
++        if (ev is null)
++        {
++            return false;
++        }
++
++        if (await IsTakenAsync(eventId, seatNumber, cancellationToken))
++        {
++            return false;
++        }
++
++        var holdId = await payments.HoldAsync(customerId, ev.SeatPrice, cancellationToken);
++
++        db.SeatBookings.Add(new SeatBooking
++        {
++            EventId = eventId,
++            SeatNumber = seatNumber,
++            CustomerId = customerId,
++            HoldId = holdId,
++            BookedAt = clock.GetUtcNow(),
++        });
++
++        try
++        {
++            await db.SaveChangesAsync(cancellationToken);
++            return true;
++        }
++        catch
++        {
++            // The booking was not recorded, so the hold will not be used. Release it even if this
++            // request was cancelled. If another instance won the seat, that is a conflict, not an error.
++            db.ChangeTracker.Clear();
++            var taken = await IsTakenAsync(eventId, seatNumber, CancellationToken.None);
++            await payments.ReleaseAsync(holdId, CancellationToken.None);
++            if (taken)
++            {
++                return false;
++            }
++
++            throw;
++        }
+     }
++
++    private Task<bool> IsTakenAsync(int eventId, string seatNumber, CancellationToken cancellationToken) =>
++        db.SeatBookings.AnyAsync(b => b.EventId == eventId && b.SeatNumber == seatNumber, cancellationToken);
+ }
+diff --git a/src/Booking/Data/BookingDbContext.cs b/src/Booking/Data/BookingDbContext.cs
+index 48367e2..b3a559b 100644
+--- a/src/Booking/Data/BookingDbContext.cs
++++ b/src/Booking/Data/BookingDbContext.cs
+@@ -11,6 +11,8 @@ public sealed class BookingDbContext(DbContextOptions<BookingDbContext> options)
+     protected override void OnModelCreating(ModelBuilder modelBuilder)
+     {
+         modelBuilder.Entity<SeatBooking>().HasIndex(b => b.EventId);
++        // Enforces one booking per seat per event across all service instances.
++        modelBuilder.Entity<SeatBooking>().HasIndex(b => new { b.EventId, b.SeatNumber }).IsUnique();
+         modelBuilder.Entity<SeatBooking>().Property(b => b.SeatNumber).HasMaxLength(8);
+     }
+ }

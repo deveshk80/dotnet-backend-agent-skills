@@ -1,0 +1,42 @@
+diff --git a/src/Inventory/ReservationService.cs b/src/Inventory/ReservationService.cs
+index b39ffcb..294f914 100644
+--- a/src/Inventory/ReservationService.cs
++++ b/src/Inventory/ReservationService.cs
+@@ -10,18 +10,25 @@ public sealed class ReservationService(InventoryDbContext db, IReservationPolicy
+     {
+         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+ 
+-        var product = await db.Products.SingleOrDefaultAsync(p => p.Id == productId, cancellationToken);
+-        if (product is null || product.Stock < quantity)
++        // Policy is consulted before any write so no external call runs while the write transaction is open.
++        if (!await policy.IsAllowedAsync(customerId, productId, quantity, cancellationToken))
+         {
+             return false;
+         }
+ 
+-        if (!await policy.IsAllowedAsync(customerId, productId, quantity, cancellationToken))
++        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
++
++        // The stock check and decrement happen in one conditional UPDATE, so concurrent requests
++        // (including from other service instances sharing the database) cannot both pass the check.
++        // Zero affected rows means the product is unknown or stock is insufficient.
++        var updated = await db.Products
++            .Where(p => p.Id == productId && p.Stock >= quantity)
++            .ExecuteUpdateAsync(s => s.SetProperty(p => p.Stock, p => p.Stock - quantity), cancellationToken);
++        if (updated == 0)
+         {
+             return false;
+         }
+ 
+-        product.Stock -= quantity;
+         db.Reservations.Add(new Reservation
+         {
+             ProductId = productId,
+@@ -30,6 +37,7 @@ public sealed class ReservationService(InventoryDbContext db, IReservationPolicy
+             CreatedAt = clock.GetUtcNow(),
+         });
+         await db.SaveChangesAsync(cancellationToken);
++        await transaction.CommitAsync(cancellationToken);
+         return true;
+     }
+ }

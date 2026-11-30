@@ -1,0 +1,46 @@
+diff --git a/src/Inventory/ReservationService.cs b/src/Inventory/ReservationService.cs
+index b39ffcb..ddba882 100644
+--- a/src/Inventory/ReservationService.cs
++++ b/src/Inventory/ReservationService.cs
+@@ -10,18 +10,30 @@ public sealed class ReservationService(InventoryDbContext db, IReservationPolicy
+     {
+         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+ 
+-        var product = await db.Products.SingleOrDefaultAsync(p => p.Id == productId, cancellationToken);
+-        if (product is null || product.Stock < quantity)
++        // Early exit that spares the policy call. It can be stale by the time we write, so it guarantees nothing.
++        if (!await db.Products.AnyAsync(p => p.Id == productId && p.Stock >= quantity, cancellationToken))
+         {
+             return false;
+         }
+ 
++        // Called before the transaction starts, so no database lock is held during the remote call.
+         if (!await policy.IsAllowedAsync(customerId, productId, quantity, cancellationToken))
+         {
+             return false;
+         }
+ 
+-        product.Stock -= quantity;
++        // The stock decrement and the reservation row commit together or not at all.
++        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
++
++        // Check and decrement in a single UPDATE, so concurrent requests on any instance cannot take the same units.
++        var updated = await db.Products
++            .Where(p => p.Id == productId && p.Stock >= quantity)
++            .ExecuteUpdateAsync(s => s.SetProperty(p => p.Stock, p => p.Stock - quantity), cancellationToken);
++        if (updated == 0)
++        {
++            return false;
++        }
++
+         db.Reservations.Add(new Reservation
+         {
+             ProductId = productId,
+@@ -30,6 +42,7 @@ public sealed class ReservationService(InventoryDbContext db, IReservationPolicy
+             CreatedAt = clock.GetUtcNow(),
+         });
+         await db.SaveChangesAsync(cancellationToken);
++        await transaction.CommitAsync(cancellationToken);
+         return true;
+     }
+ }

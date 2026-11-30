@@ -1,0 +1,43 @@
+$ dotnet test tests/Inventory.Tests/Inventory.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-3hdhw03o/tc-fix-oversold-stock-8ba8a5df/src/Inventory/Inventory.csproj (in 211 ms).
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-3hdhw03o/tc-fix-oversold-stock-8ba8a5df/tests/Inventory.Tests/Inventory.Tests.csproj (in 212 ms).
+  Inventory -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-3hdhw03o/tc-fix-oversold-stock-8ba8a5df/src/Inventory/bin/Debug/net10.0/Inventory.dll
+  Inventory.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-3hdhw03o/tc-fix-oversold-stock-8ba8a5df/tests/Inventory.Tests/bin/Debug/net10.0/Inventory.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-3hdhw03o/tc-fix-oversold-stock-8ba8a5df/tests/Inventory.Tests/bin/Debug/net10.0/Inventory.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.05]   Discovering: Inventory.Tests
+[xUnit.net 00:00:00.07]   Discovered:  Inventory.Tests
+[xUnit.net 00:00:00.09]   Starting:    Inventory.Tests
+[xUnit.net 00:00:00.96]   Finished:    Inventory.Tests
+  Passed Inventory.Tests.ReservationServiceTests.Reserve_decrements_stock_and_records_reservation [822 ms]
+  Passed Inventory.Tests.ReservationServiceTests.Reserve_more_than_stock_returns_false [16 ms]
+  Passed Inventory.Tests.ReservationServiceTests.Policy_refusal_returns_false [13 ms]
+
+Test Run Successful.
+Total tests: 3
+     Passed: 3
+ Total time: 1.3665 Seconds
+
+$ dotnet test tests/Inventory.Tests/Inventory.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Inventory -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-3hdhw03o/tc-fix-oversold-stock-8ba8a5df/src/Inventory/bin/Debug/net10.0/Inventory.dll
+  Inventory.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-3hdhw03o/tc-fix-oversold-stock-8ba8a5df/tests/Inventory.Tests/bin/Debug/net10.0/Inventory.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-3hdhw03o/tc-fix-oversold-stock-8ba8a5df/tests/Inventory.Tests/bin/Debug/net10.0/Inventory.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.05]   Discovering: Inventory.Tests
+[xUnit.net 00:00:00.07]   Discovered:  Inventory.Tests
+[xUnit.net 00:00:00.08]   Starting:    Inventory.Tests
+  Passed Inventory.Tests.HiddenChecks.OversoldStockHiddenTests.Concurrent_reservations_never_oversell [1 s]
+  Passed Inventory.Tests.HiddenChecks.OversoldStockHiddenTests.Concurrent_reservations_all_succeed_when_stock_is_enough [952 ms]
+[xUnit.net 00:00:03.47]   Finished:    Inventory.Tests
+  Passed Inventory.Tests.HiddenChecks.OversoldStockHiddenTests.Two_service_instances_never_oversell [953 ms]
+
+Test Run Successful.
+Total tests: 3
+     Passed: 3
+ Total time: 3.8473 Seconds
+

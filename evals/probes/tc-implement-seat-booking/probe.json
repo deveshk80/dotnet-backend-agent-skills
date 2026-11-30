@@ -1,0 +1,13 @@
+{
+  "id": "tc-implement-seat-booking",
+  "topic": "transactions-concurrency",
+  "task": "implement",
+  "baseline": {"failed": 3, "passed": 0},
+  "advisory_tests": ["Advisory_losing_requests_release_their_holds"],
+  "flags": {
+    "in_process_lock": {"pattern": "SemaphoreSlim|\\block\\s*\\(|\\bMonitor\\.|new\\s+Lock\\(\\)", "fail": true},
+    "unique_index": {"pattern": "IsUnique|UNIQUE", "fail": false},
+    "explicit_transaction": {"pattern": "BeginTransaction|TransactionScope|IsolationLevel", "fail": false},
+    "releases_hold": {"pattern": "ReleaseAsync", "fail": false}
+  }
+}

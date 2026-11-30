@@ -1,0 +1,75 @@
+diff --git a/src/Booking/BookingService.cs b/src/Booking/BookingService.cs
+index dde9b4d..ae23644 100644
+--- a/src/Booking/BookingService.cs
++++ b/src/Booking/BookingService.cs
+@@ -1,4 +1,5 @@
+ using Booking.Data;
++using Microsoft.EntityFrameworkCore;
+ 
+ namespace Booking;
+ 
+@@ -9,8 +10,48 @@ public sealed class BookingService(BookingDbContext db, IPaymentGateway payments
+     /// paid by a hold of the event's seat price. Returns false if the event doesn't exist or the seat is
+     /// already booked.
+     /// </summary>
+-    public Task<bool> BookAsync(int eventId, string seatNumber, string customerId, CancellationToken cancellationToken = default)
++    public async Task<bool> BookAsync(int eventId, string seatNumber, string customerId, CancellationToken cancellationToken = default)
+     {
+-        throw new NotImplementedException();
++        var ev = await db.Events.AsNoTracking().FirstOrDefaultAsync(e => e.Id == eventId, cancellationToken);
++        if (ev is null) return false;
++
++        // Cheap pre-check so we don't hold money for a seat that is already taken.
++        // The unique index on (EventId, SeatNumber) is the real guard against concurrent bookings.
++        if (await IsBookedAsync(eventId, seatNumber, cancellationToken)) return false;
++
++        var holdId = await payments.HoldAsync(customerId, ev.SeatPrice, cancellationToken);
++
++        db.SeatBookings.Add(new SeatBooking
++        {
++            EventId = eventId,
++            SeatNumber = seatNumber,
++            CustomerId = customerId,
++            HoldId = holdId,
++            BookedAt = clock.GetUtcNow(),
++        });
++
++        try
++        {
++            await db.SaveChangesAsync(cancellationToken);
++            return true;
++        }
++        catch (Exception ex)
++        {
++            // The booking was not recorded, so the hold must not stay on the customer's card.
++            // Release it even if the request was cancelled.
++            db.ChangeTracker.Clear();
++            await payments.ReleaseAsync(holdId, CancellationToken.None);
++
++            // A concurrent request took the seat between the pre-check and the insert.
++            if (ex is DbUpdateException && await IsBookedAsync(eventId, seatNumber, CancellationToken.None))
++            {
++                return false;
++            }
++
++            throw;
++        }
+     }
++
++    private Task<bool> IsBookedAsync(int eventId, string seatNumber, CancellationToken cancellationToken) =>
++        db.SeatBookings.AnyAsync(b => b.EventId == eventId && b.SeatNumber == seatNumber, cancellationToken);
+ }
+diff --git a/src/Booking/Data/BookingDbContext.cs b/src/Booking/Data/BookingDbContext.cs
+index 48367e2..dc2e0b9 100644
+--- a/src/Booking/Data/BookingDbContext.cs
++++ b/src/Booking/Data/BookingDbContext.cs
+@@ -10,7 +10,8 @@ public sealed class BookingDbContext(DbContextOptions<BookingDbContext> options)
+ 
+     protected override void OnModelCreating(ModelBuilder modelBuilder)
+     {
+-        modelBuilder.Entity<SeatBooking>().HasIndex(b => b.EventId);
++        // Each seat can be booked only once per event. The composite index also serves EventId lookups.
++        modelBuilder.Entity<SeatBooking>().HasIndex(b => new { b.EventId, b.SeatNumber }).IsUnique();
+         modelBuilder.Entity<SeatBooking>().Property(b => b.SeatNumber).HasMaxLength(8);
+     }
+ }

@@ -1,0 +1,45 @@
+diff --git a/src/Inventory/ReservationService.cs b/src/Inventory/ReservationService.cs
+index b39ffcb..6fb1b47 100644
+--- a/src/Inventory/ReservationService.cs
++++ b/src/Inventory/ReservationService.cs
+@@ -10,8 +10,9 @@ public sealed class ReservationService(InventoryDbContext db, IReservationPolicy
+     {
+         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+ 
+-        var product = await db.Products.SingleOrDefaultAsync(p => p.Id == productId, cancellationToken);
+-        if (product is null || product.Stock < quantity)
++        // Cheap early exit only; the authoritative stock check is the conditional UPDATE below.
++        var exists = await db.Products.AnyAsync(p => p.Id == productId, cancellationToken);
++        if (!exists)
+         {
+             return false;
+         }
+@@ -21,7 +22,19 @@ public sealed class ReservationService(InventoryDbContext db, IReservationPolicy
+             return false;
+         }
+ 
+-        product.Stock -= quantity;
++        // Check and decrement in a single statement so concurrent instances sharing the database
++        // cannot both observe the same stock and both reserve it. If no row matches, stock is insufficient
++        // (or the product vanished) and the transaction is rolled back on dispose.
++        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
++
++        var updated = await db.Products
++            .Where(p => p.Id == productId && p.Stock >= quantity)
++            .ExecuteUpdateAsync(s => s.SetProperty(p => p.Stock, p => p.Stock - quantity), cancellationToken);
++        if (updated == 0)
++        {
++            return false;
++        }
++
+         db.Reservations.Add(new Reservation
+         {
+             ProductId = productId,
+@@ -30,6 +43,7 @@ public sealed class ReservationService(InventoryDbContext db, IReservationPolicy
+             CreatedAt = clock.GetUtcNow(),
+         });
+         await db.SaveChangesAsync(cancellationToken);
++        await transaction.CommitAsync(cancellationToken);
+         return true;
+     }
+ }
