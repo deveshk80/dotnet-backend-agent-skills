@@ -15,6 +15,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
+- Before/after demo (A6): `examples/dotnet-message-consumers/charge-consumer/`, one prompt run on Haiku with and without `dotnet-message-consumers`, taken from the committed evaluation evidence; linked from the README.
 - Probes `tc-fix-oversold-stock` and `tc-implement-seat-booking` (transactions and concurrency, EF Core + SQLite) and their report: Haiku 0/6 and Sonnet 0/2 failures, so no skill for this topic.
 
 ## [0.2.0] - 2026-11-29

@@ -73,7 +73,10 @@ Installs are pinned to the `v0.2.0` release, so new changes reach you only when 
 the skill and passed **6 of 6** with it ([report](evals/reports/dotnet-message-consumers-2026-11-29.md)).
 That's a development result: the skill was written after seeing these failures and
 tested on the same tasks, so it likely overstates how well it generalizes. Sonnet
-didn't make these mistakes without a skill.
+didn't make these mistakes without a skill. See one
+[before/after pair](examples/dotnet-message-consumers/charge-consumer/README.md):
+the same prompt, where Haiku without the skill noted the double-charge risk and
+shipped it anyway, and with the skill deduplicated before charging.
 
 **DI lifetimes:** honestly, **current models already get most DI-lifetime fixes
 right without it.** We ran the same tasks with no skill, a one-line hint, and the
