@@ -77,7 +77,7 @@ A pack is a JSON file in `packs/`:
 }
 ```
 
-Rules enforced by the validator: file name equals `name`; `skills` is a non-empty list of existing skill directory names; no duplicates. No packs exist yet.
+Rules enforced by the validator: file name equals `name`; `skills` is a non-empty list of existing skill directory names; no duplicates. No packs exist (D18: the plugin is the bundle).
 
 ### Adapters are thin and generated from one source
 

@@ -2,9 +2,9 @@
 
 **Project:** `dotnet-backend-agent-skills` (public name, D17; previously `dotnet-reliability-skills` (D11) and the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 32 (D17: repository renamed to `dotnet-backend-agent-skills`)
+**Opened:** 2026-11-11 · **Revision:** 33 (D18: skills stay separate, no pack manifest)
 **Decision owner:** Maintainer (identity not recorded — see D5)
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-02
 
 > Purpose: record every decision, assumption, deferral and open question so that no value (name, license, owner, version, benchmark result) is invented, and so a later reader can see why the repository looks the way it does.
 >
@@ -53,6 +53,7 @@
 | D10 | Release model | **DECIDED** (SemVer per skill + repository tags) | Phase A (A8) |
 | D11 | Public name + availability check | SUPERSEDED by D17 | Before public launch |
 | D17 | Rename to avoid a name clash | **DECIDED** (`dotnet-backend-agent-skills`) | Now |
+| D18 | Bundle or merge skills (roadmap C3) | **DECIDED** (separate skills, no pack manifest) | Phase C |
 | Q1 | Agents available for testing | **ANSWERED** (revised 2026-11-28: Claude Code paid + free tiers) | Phase 1 |
 | Q2 | Maintainer capacity | OPEN | Planning |
 | Q3 | Repository access / delivery | **DECIDED** (local files only) | Phase 0 |
@@ -197,6 +198,17 @@
 - **Commit identity:** new commits in this repository use the GitHub noreply address (repo-local `git config user.email`). The 14 commits before this decision carry the maintainer's personal email; history is **not** rewritten, so that address becomes public with the repository. The maintainer accepted this.
 - **Pre-publication check (2026-11-28):** full-history scan with the validator's secret patterns found no secrets; no tracked file contains a home-directory path.
 - **Already enabled while private:** Dependabot alerts and automated security fixes; `.github/dependabot.yml` for GitHub Actions.
+
+### D18 — Bundle or merge skills (roadmap C3) — DECIDED
+
+- **Decision (2026-12-02, maintainer):** `dotnet-message-consumers` and `dotnet-di-lifetimes` stay **separate skills**, and **no pack manifest** is added to `packs/`.
+- **Why:**
+  - The `dotnet-reliability` plugin (`.claude-plugin/marketplace.json`, `plugin.json`) already installs both skills together. A `packs/*.json` listing the same two skills would repeat it and be one more file to keep in sync.
+  - The topics don't overlap, and each skill's `description` excludes the other's. A merged skill would need a longer, broader description; on Copilot, activation was already unreliable for conceptual prompts (D13: 7/12 should-activate).
+  - Activation evidence supports keeping them narrow: the consumer skill loaded in 6/6 runs on its own consumer tasks ([report](../evals/reports/dotnet-message-consumers-2026-11-29.md)) and in 0/3 runs on an unrelated edit inside consumer code ([C1 report](../evals/reports/dotnet-message-consumers-c1-2026-12-01.md)).
+- **Gap:** no run has installed both skills side by side, so cross-activation (one skill loading on the other's task) is untested. Each skill was evaluated alone.
+- **Revisit when:** the repository has 4 or more skills, a user asks to install a subset, or a report shows one skill loading on the other's task.
+- **Rejected:** a `packs/dotnet-backend.json` manifest (duplicates the plugin); merging into one `dotnet-backend` skill (broader activation, unrelated topics in one file, no evidence for it).
 
 ### D17 — Rename to `dotnet-backend-agent-skills` — DECIDED
 
@@ -446,3 +458,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-29 | 30 | D15 decided: .NET backend security in scope, probes first; five security probes and review-probe support (answer checks, shared workspaces) added to the probe runner | Agent, D15 decided by maintainer |
 | 2026-11-29 | 31 | D16 decided: refocus on Phase A, evaluation tooling frozen, D15 deferred; security proportionality review added (`docs/security-review-2026-11-29.md`) | Agent, D16 decided by maintainer |
 | 2026-11-30 | 32 | D17 decided: repository renamed to `dotnet-backend-agent-skills` after a name clash with `TheAngryByrd/dotnet-reliability-skills`; D11 superseded | Agent, D17 decided by maintainer |
+| 2026-12-02 | 33 | D18 decided (roadmap C3): skills stay separate, no pack manifest; the plugin is the bundle | Agent, D18 decided by maintainer |
