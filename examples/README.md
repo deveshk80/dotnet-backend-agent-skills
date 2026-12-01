@@ -25,5 +25,10 @@ examples/<skill-name>/<example-name>/
 
 ## Status
 
-`skills/dotnet-di-lifetimes/examples/` builds and runs in CI. No top-level
-example exists yet.
+`skills/dotnet-di-lifetimes/examples/` builds and runs in CI.
+
+Before/after transcripts (A6):
+
+- [`dotnet-message-consumers/charge-consumer/`](dotnet-message-consumers/charge-consumer/README.md):
+  Haiku, one prompt with and without the skill; double charge on redelivery
+  versus deduplication before the charge. Excerpts from committed evaluation evidence.
