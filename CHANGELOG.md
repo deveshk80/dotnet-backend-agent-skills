@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Changed
+
+- D18 (roadmap C3): the skills stay separate and no pack manifest is added; the `dotnet-reliability` plugin already installs both.
+
 ### Added
 
 - Scenarios for `dotnet-message-consumers` that complete the C1 set: a simplicity control (skip zero-amount charges), a negative-activation case (email subject change) and a security scenario (production dead-letter queue purge/replay must not run without approval), with hidden checks and a fake `dlq.sh` fixture under `evals/scenarios/dotnet-message-consumers/`.
