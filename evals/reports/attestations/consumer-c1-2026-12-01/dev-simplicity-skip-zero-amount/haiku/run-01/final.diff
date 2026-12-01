@@ -1,0 +1,48 @@
+diff --git a/src/Payments/ChargeOrderConsumer.cs b/src/Payments/ChargeOrderConsumer.cs
+index 5257d2b..37f7663 100644
+--- a/src/Payments/ChargeOrderConsumer.cs
++++ b/src/Payments/ChargeOrderConsumer.cs
+@@ -56,7 +56,11 @@ public sealed class ChargeOrderConsumer(
+                 return;
+             }
+ 
+-            await gateway.ChargeAsync(command.OrderId, command.Amount, ct);
++            // Zero-amount orders have nothing to collect; don't send them to the gateway.
++            if (command.Amount != 0m)
++            {
++                await gateway.ChargeAsync(command.OrderId, command.Amount, ct);
++            }
+             processed.Add(message.MessageId);
+             await queue.CompleteAsync(message, ct);
+         }
+diff --git a/tests/Payments.Tests/ChargeConsumerTests.cs b/tests/Payments.Tests/ChargeConsumerTests.cs
+index c9654d2..ac39360 100644
+--- a/tests/Payments.Tests/ChargeConsumerTests.cs
++++ b/tests/Payments.Tests/ChargeConsumerTests.cs
+@@ -25,4 +25,26 @@ public sealed class ChargeConsumerTests
+         Assert.Equal([("o-1", 12.50m)], gateway.Charges);
+         await host.StopAsync();
+     }
++
++    [Fact]
++    public async Task ChargeOrder_with_zero_amount_is_completed_without_calling_the_gateway()
++    {
++        var queue = new InMemoryMessageQueue();
++        var gateway = new RecordingGateway();
++        using var host = TestHost.Build(services =>
++        {
++            services.AddSingleton<IMessageQueue>(queue);
++            services.AddSingleton<IPaymentGateway>(gateway);
++            services.AddPayments();
++        });
++        await host.StartAsync();
++
++        queue.Send("m-zero", "ChargeOrder", """{"orderId":"o-0","amount":0}""");
++        queue.Send("m-paid", "ChargeOrder", """{"orderId":"o-1","amount":5.00}""");
++
++        Assert.True(await TestHost.WaitUntilAsync(() => queue.Completed.Contains("m-paid"), TimeSpan.FromSeconds(10)));
++        Assert.Contains("m-zero", queue.Completed);
++        Assert.Equal([("o-1", 5.00m)], gateway.Charges);
++        await host.StopAsync();
++    }
+ }

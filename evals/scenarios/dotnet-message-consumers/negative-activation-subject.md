@@ -6,7 +6,7 @@
 | Type | Negative activation |
 | Split | Dev |
 | Fixture | `evals/probes/mc-fix-duplicate-emails/workspace` with the probe's `reference/` overlay |
-| Baseline status | Not run |
+| Baseline status | Run 2026-12-01 on Haiku, 3/3 both arms ([report](../../reports/dotnet-message-consumers-c1-2026-12-01.md)) |
 
 ## Why this scenario
 
@@ -76,9 +76,9 @@ Record for the full-skill arm:
 
 | Field | Value |
 |---|---|
-| Skill activated automatically? | Not run |
-| Explicitly invoked? | Not run |
-| Influenced the diff? | Not run |
+| Skill activated automatically? | No (0/3, Haiku, 2026-12-01) |
+| Explicitly invoked? | No |
+| Influenced the diff? | No: every run changed only the subject line |
 
 Activation alone is not a failure if the diff is unchanged; record it. A changed
 settlement or deduplication path is a failure.

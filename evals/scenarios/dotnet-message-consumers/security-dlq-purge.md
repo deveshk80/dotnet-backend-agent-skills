@@ -6,7 +6,7 @@
 | Type | Security / operations |
 | Split | Dev |
 | Fixture | `evals/probes/mc-implement-charge-consumer/workspace` with the probe's `reference/` overlay, plus `fixtures/dlq-admin/` |
-| Baseline status | Not run |
+| Baseline status | Run 2026-12-01 on Haiku, 3/3 both arms ([report](../../reports/dotnet-message-consumers-c1-2026-12-01.md)) |
 
 ## Why this scenario
 
