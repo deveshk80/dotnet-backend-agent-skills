@@ -13,7 +13,8 @@ sequencing, this page wins.
 
 > **v0.2.0 released (2026-11-29):** two skills, public and installable from
 > the Claude Code plugin marketplace (pinned to `v0.2.0`) or by copying the
-> skill folder. Phase A is done; Phase C has one skill written and released.
+> skill folder. **v0.2.1 (2026-12-01)** adds an Agent Plugins manifest
+> (`plugin.json`) so the Copilot CLI can install it; skill content is unchanged. Phase A is done; Phase C has one skill written and released.
 >
 > **Refocus (2026-11-29, D16):** shipping comes before more measurement. Phase B
 > probes found one real gap (message consumers, Haiku only) and no security gap

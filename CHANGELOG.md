@@ -1,8 +1,12 @@
 # Changelog
 
-All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning policy is not yet decided (D10). No release exists.
+All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: SemVer per skill plus repository tags (D10).
 
 ## [Unreleased]
+
+## [0.2.1] - 2026-12-01
+
+Packaging release: GitHub Copilot CLI can install the plugin. Skill content is unchanged from 0.2.0, so the Claude Code marketplace stays pinned to `v0.2.0`.
 
 ### Changed (rename)
 
