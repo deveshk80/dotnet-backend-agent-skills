@@ -15,6 +15,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
+- Root `plugin.json` (Agent Plugins v1.0.0, plugin version 0.2.1) so GitHub Copilot CLI can install both skills and the repository can be submitted to `github/awesome-copilot`. Skill content is unchanged; Claude Code keeps using `.claude-plugin/marketplace.json` at `v0.2.0`.
 - Before/after demo (A6): `examples/dotnet-message-consumers/charge-consumer/`, one prompt run on Haiku with and without `dotnet-message-consumers`, taken from the committed evaluation evidence; linked from the README.
 - Probes `tc-fix-oversold-stock` and `tc-implement-seat-booking` (transactions and concurrency, EF Core + SQLite) and their report: Haiku 0/6 and Sonnet 0/2 failures, so no skill for this topic.
 
