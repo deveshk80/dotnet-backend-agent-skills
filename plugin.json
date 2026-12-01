@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dotnet-reliability",
+  "version": "0.2.1",
+  "description": "Skills that help coding agents get .NET backend reliability right: message consumers (deduplicate before side effects, keep the receive loop alive) and dependency-injection lifetimes. Both experimental.",
+  "author": {
+    "name": "deveshk80",
+    "url": "https://github.com/deveshk80"
+  },
+  "homepage": "https://github.com/deveshk80/dotnet-backend-agent-skills",
+  "repository": "https://github.com/deveshk80/dotnet-backend-agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "dotnet",
+    "csharp",
+    "aspnetcore",
+    "message-queue",
+    "service-bus",
+    "rabbitmq",
+    "dependency-injection",
+    "reliability",
+    "agent-skills"
+  ]
+}
