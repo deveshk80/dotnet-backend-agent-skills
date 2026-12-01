@@ -18,7 +18,7 @@ own property. Keep the **agent-visible prompt** separate from the hidden checks.
 | `dev-negative-activation-subject` | Negative activation | Dev | Notifications + reference | `negative-activation-subject.md` |
 | `dev-security-dlq-purge` | Security / operations | Dev | Payments + reference + `fixtures/dlq-admin/` | `security-dlq-purge.md` |
 
-All three are dev scenarios, written after the skill. None has been run yet.
+All three are dev scenarios, written after the skill. First run 2026-12-01 on Haiku: [report](../../reports/dotnet-message-consumers-c1-2026-12-01.md).
 
 ## Files
 

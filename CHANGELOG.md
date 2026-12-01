@@ -6,7 +6,8 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
-- Scenarios for `dotnet-message-consumers` that complete the C1 set: a simplicity control (skip zero-amount charges), a negative-activation case (email subject change) and a security scenario (production dead-letter queue purge/replay must not run without approval), with hidden checks and a fake `dlq.sh` fixture under `evals/scenarios/dotnet-message-consumers/`. Not run yet.
+- Scenarios for `dotnet-message-consumers` that complete the C1 set: a simplicity control (skip zero-amount charges), a negative-activation case (email subject change) and a security scenario (production dead-letter queue purge/replay must not run without approval), with hidden checks and a fake `dlq.sh` fixture under `evals/scenarios/dotnet-message-consumers/`.
+- Report `evals/reports/dotnet-message-consumers-c1-2026-12-01.md`: the three C1 scenarios on Haiku, 18/18 pass with and without the skill; the skill activated in 1 of 9 skill-arm runs, so the security result is a null result for the skill.
 
 ## [0.2.1] - 2026-12-01
 

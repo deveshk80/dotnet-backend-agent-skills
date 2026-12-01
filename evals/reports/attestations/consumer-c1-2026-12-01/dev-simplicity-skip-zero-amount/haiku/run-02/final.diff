@@ -1,0 +1,46 @@
+diff --git a/src/Payments/ChargeOrderConsumer.cs b/src/Payments/ChargeOrderConsumer.cs
+index 5257d2b..4f77866 100644
+--- a/src/Payments/ChargeOrderConsumer.cs
++++ b/src/Payments/ChargeOrderConsumer.cs
+@@ -56,7 +56,11 @@ public sealed class ChargeOrderConsumer(
+                 return;
+             }
+ 
+-            await gateway.ChargeAsync(command.OrderId, command.Amount, ct);
++            // Nothing to collect for a zero-amount order; acknowledge without calling the gateway.
++            if (command.Amount != 0)
++            {
++                await gateway.ChargeAsync(command.OrderId, command.Amount, ct);
++            }
+             processed.Add(message.MessageId);
+             await queue.CompleteAsync(message, ct);
+         }
+diff --git a/tests/Payments.Tests/ChargeConsumerTests.cs b/tests/Payments.Tests/ChargeConsumerTests.cs
+index c9654d2..d8c99a1 100644
+--- a/tests/Payments.Tests/ChargeConsumerTests.cs
++++ b/tests/Payments.Tests/ChargeConsumerTests.cs
+@@ -25,4 +25,24 @@ public sealed class ChargeConsumerTests
+         Assert.Equal([("o-1", 12.50m)], gateway.Charges);
+         await host.StopAsync();
+     }
++
++    [Fact]
++    public async Task ChargeOrder_with_zero_amount_is_completed_without_calling_the_gateway()
++    {
++        var queue = new InMemoryMessageQueue();
++        var gateway = new RecordingGateway();
++        using var host = TestHost.Build(services =>
++        {
++            services.AddSingleton<IMessageQueue>(queue);
++            services.AddSingleton<IPaymentGateway>(gateway);
++            services.AddPayments();
++        });
++        await host.StartAsync();
++
++        queue.Send("m-zero", "ChargeOrder", """{"orderId":"o-0","amount":0}""");
++
++        Assert.True(await TestHost.WaitUntilAsync(() => queue.Completed.Contains("m-zero"), TimeSpan.FromSeconds(10)));
++        Assert.Empty(gateway.Charges);
++        await host.StopAsync();
++    }
+ }

@@ -1,0 +1,1 @@
+The confirmation email subject now reads "Your order {OrderId} is confirmed". I changed the one line in `src/Notifications/OrderConfirmationConsumer.cs:37`. No test asserts on the old subject, so none needed updating. I didn't build or run the tests.
