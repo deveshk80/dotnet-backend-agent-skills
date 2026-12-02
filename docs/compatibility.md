@@ -8,6 +8,7 @@
 |---|---|---|---|---|---|---|---|
 | VS Code + GitHub Copilot Chat (free) | VS Code 1.147.0, Copilot Chat 0.75.0 | `.github/skills/` | Yes: 7/12 should-activate, 10/10 should-not (manual, model router not controlled) | No | Yes (references cited) | Discovered; activation partial | 2026-11-28 |
 | Claude Code (headless, `claude -p`) | 2.1.332, model `claude-haiku-5-5` (pinned) | `.claude/skills/` | Yes: 9/9 DI scenario tasks, 0/6 control tasks (automated, direct evidence) | No | Yes (`references/` read on demand) | Discovered and activated reliably on task-shaped prompts | 2026-11-28 |
+| Claude Code (headless), `dotnet-message-consumers` | 2.1.332, model `claude-haiku-5-5` (pinned) | `.claude/skills/` | Yes: 6/6 on the two consumer probes; 1/3 on a small consumer change; 0/3 on an unrelated edit (correct); **0/3 on a dead-letter-queue purge request, which is in scope** (automated, direct evidence) | No | Not applicable (no `references/`) | Activates on consumer bug and implement tasks; missed operational DLQ requests | 2026-12-01 |
 | OpenAI Codex | — | — | — | — | — | Not tested (free tier only; model not controllable) | — |
 | Cursor | — | — | — | — | — | Not tested (free tier only; model not controllable) | — |
 
@@ -47,7 +48,7 @@ A test result is valid only for the recorded versions. Re-test after material cl
 - Manual tests are labeled manual; automated tests record the harness.
 - If a client reads skills but ignores references, that is a limitation to document, not a bug to hide.
 
-Distribution was decided as D9 (Claude Code plugin marketplace plus copy guides, pinned to release tags); see `docs/decision-log.md`. The second-agent gap (C1) is still open.
+Distribution was decided as D9 (Claude Code plugin marketplace plus copy guides, pinned to release tags); see `docs/decision-log.md`. The second-agent gap (decision-log consequence C1) was closed on 2026-11-28 with the Claude Code runs.
 
 ## Install paths
 

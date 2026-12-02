@@ -14,7 +14,7 @@ sequencing, this page wins.
 > **v0.2.0 released (2026-11-29):** two skills, public and installable from
 > the Claude Code plugin marketplace (pinned to `v0.2.0`) or by copying the
 > skill folder. **v0.2.1 (2026-12-01)** adds an Agent Plugins manifest
-> (`plugin.json`) so the Copilot CLI can install it; skill content is unchanged. Phase A is done; Phase C has one skill written and released.
+> (`plugin.json`) so the Copilot CLI can install it; skill content is unchanged. Phase A is done. In Phase C, C1 and C3 are done for `dotnet-message-consumers` (2026-12-02); C2 (Sonnet, Copilot spot check) and C4 (external review, blocked on D5) remain.
 >
 > **Refocus (2026-11-29, D16):** shipping comes before more measurement. Phase B
 > probes found one real gap (message consumers, Haiku only) and no security gap
@@ -24,7 +24,12 @@ sequencing, this page wins.
 - **`dotnet-message-consumers` 0.1.0** (experimental): Haiku went from 0/6 to
   6/6 on the two consumer probes with the skill loaded. This is a development
   result: the skill was written against those same probes
-  ([report](../evals/reports/dotnet-message-consumers-2026-11-29.md)).
+  ([report](../evals/reports/dotnet-message-consumers-2026-11-29.md)). The C1
+  scenarios (simplicity control, negative activation, security) passed 18/18 with
+  and without the skill; the skill did no harm but was read in only 1 of 9 runs
+  ([report](../evals/reports/dotnet-message-consumers-c1-2026-12-01.md)).
+- **Packaging (D18):** the two skills stay separate; the `dotnet-reliability`
+  plugin is the bundle, so there is no pack manifest.
 - **`dotnet-di-lifetimes` 0.1.1** (experimental): the guidance is solid, but no
   scenario separates the arms; current models already handle DI lifetimes
   (Phase 1 report, Claude Code Haiku matrix, held-out version 2 all 3/3).

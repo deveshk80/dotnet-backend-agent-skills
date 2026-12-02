@@ -77,6 +77,10 @@ didn't make these mistakes without a skill. See one
 [before/after pair](examples/dotnet-message-consumers/charge-consumer/README.md):
 the same prompt, where Haiku without the skill noted the double-charge risk and
 shipped it anyway, and with the skill deduplicated before charging.
+On three control tasks (a small change, an unrelated edit inside consumer code,
+and a request to purge a production dead-letter queue), Haiku did the right thing
+with and without the skill, 18 of 18 runs: the skill didn't bloat the small change
+or touch unrelated code ([report](evals/reports/dotnet-message-consumers-c1-2026-12-01.md)).
 
 **DI lifetimes:** honestly, **current models already get most DI-lifetime fixes
 right without it.** We ran the same tasks with no skill, a one-line hint, and the

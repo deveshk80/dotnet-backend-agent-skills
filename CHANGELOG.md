@@ -6,6 +6,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Changed
 
+- Docs brought up to date after the C1 and C3 work: reports index rewritten (it still said one report existed), evaluations overview, roadmap status, README results, compatibility matrix (consumer-skill activation on Claude Code), activation sheet, and `tested-against` metadata for `dotnet-message-consumers`.
 - D18 (roadmap C3): the skills stay separate and no pack manifest is added; the `dotnet-reliability` plugin already installs both.
 
 ### Added

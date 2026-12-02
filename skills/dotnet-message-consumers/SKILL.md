@@ -15,7 +15,7 @@ metadata:
   maturity: experimental
   version: "0.1.0"
   last-reviewed: "2026-11-29"
-  tested-against: "dotnet SDK 10.0.404 (probe workspaces)"
+  tested-against: "dotnet SDK 10.0.404 (probe workspaces); Claude Code 2.1.332 with claude-haiku-5-5 (probes 2026-11-29, C1 scenarios 2026-12-01)"
 ---
 
 # .NET message consumers

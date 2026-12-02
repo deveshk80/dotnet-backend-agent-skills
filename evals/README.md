@@ -11,8 +11,13 @@ were verified locally on .NET SDK 10.0.404. The first evaluation report,
 covers 45 scenario runs and 24 activation prompts on VS Code Copilot Chat. The
 second, [`reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md`](reports/dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md),
 repeats the 45-run matrix on Claude Code with a pinned Haiku model and publishes
-all run evidence. Neither found a measurable correctness lift. No effectiveness
-claim is made.
+all run evidence. Neither found a measurable correctness lift for DI lifetimes.
+
+Phase B added no-skill **probes** (`probes/`) across five reliability topics and
+security; only message consumers failed. `dotnet-message-consumers` was then
+evaluated on those probes (Haiku 0/6 → 6/6, a development result) and on three
+C1 control scenarios (18/18 in both arms). Every report is listed in
+[`reports/README.md`](reports/README.md). Evaluation tooling is frozen (D16).
 
 See `benchmark/VERIFICATION.md` for what was actually executed.
 
@@ -21,6 +26,7 @@ See `benchmark/VERIFICATION.md` for what was actually executed.
 | Path | Contents |
 |---|---|
 | `benchmark/` | A deliberately flawed reference application with seeded defects |
+| `probes/` | No-skill baseline probes per topic, with hidden tests and reference/naive overlays |
 | `scenarios/` | Per-skill scenarios; dev and held-out sets separated |
 | `activation/` | `<skill-name>.md` with `## Should activate` and `## Should not activate` prompts |
 | `runbook/` | `<skill-name>.md` run plans and `phase-<n>-testing.md` checklists |

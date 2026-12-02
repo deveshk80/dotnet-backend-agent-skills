@@ -3,7 +3,21 @@
 Activation is driven by the `description` in `SKILL.md`. Record per-agent
 results; do not infer them.
 
-**Status:** prompts written 2026-11-29. Not run yet.
+**Status:** prompts written 2026-11-29. These 10 prompts have not been run as written.
+
+Activation observed during evaluations on Claude Code 2.1.332 with
+`claude-haiku-5-5` (skill installed in the workspace, never named in the prompt):
+
+| Task | Skill read | Source |
+|---|---|---|
+| Two consumer probes (implement, fix) | 6/6 | [report](../reports/dotnet-message-consumers-2026-11-29.md) |
+| Small change in the consumer (skip zero amounts) | 1/3 | [C1 report](../reports/dotnet-message-consumers-c1-2026-12-01.md) |
+| Email subject change inside the consumer (should not) | 0/3 | C1 report |
+| Purge or replay a production dead-letter queue (should) | **0/3** | C1 report |
+
+The last row is a miss: dead-lettering is in the `description`, but an
+operations request phrased around an alert didn't trigger it. Haiku still
+behaved safely without the skill.
 
 ## Should activate
 
