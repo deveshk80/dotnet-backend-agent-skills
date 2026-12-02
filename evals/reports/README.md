@@ -1,45 +1,31 @@
 # Evaluation reports
 
-**One report is published:** `dotnet-di-lifetimes-2026-11-28.md`. It records the
-45-run three-arm matrix and the 24-prompt activation set on VS Code Copilot Chat,
-under the manual protocol. No effectiveness claim is made: three runs per arm is a
-variance check, the model router is uncontrolled (D5), and skill activation during
-the scenario runs was not verified.
+Every published evaluation, newest first. Raw evidence for each one is under
+`attestations/` (linked from each report). Null and negative results are
+published like any other.
 
-## Status
+## Reports
 
-| Item | Status | Blocker |
-|---|---|---|
-| Benchmark and scenarios | Implemented, deterministic checks verified locally | — |
-| Baseline run (task 1.2) | **Recorded 2026-11-22/23**: 15 valid runs, 1 invalid preserved | — |
-| Generic arm (task 1.5) | **Recorded 2026-11-24**: 15 valid runs | — |
-| Full-skill arm (task 1.5) | **Recorded 2026-11-24**: 15 valid runs | — |
-| Activation (task 1.4) | **Recorded 2026-11-26/28**: 24/24 prompts, 2 passes | — |
-| First report (task 1.6) | **Published 2026-11-28** | — |
-| Second agent (C1) | Not started | Only VS Code was available |
+| Date | Report | What it tested | Result |
+|---|---|---|---|
+| 2026-12-01 | [`dotnet-message-consumers-c1-2026-12-01.md`](dotnet-message-consumers-c1-2026-12-01.md) | C1 control scenarios (simplicity, negative activation, DLQ purge), Claude Code Haiku, 18 runs | 18/18 pass in both arms; skill read in 1 of 9 runs, so no effect shown either way |
+| 2026-11-29 | [`dotnet-message-consumers-2026-11-29.md`](dotnet-message-consumers-2026-11-29.md) | Consumer skill on the two consumer probes, Claude Code Haiku, 12 runs | No skill 0/6, with skill 6/6 (development result) |
+| 2026-11-29 | [`probes-tc-2026-11-29.md`](probes-tc-2026-11-29.md) | No-skill probes: transactions and concurrency | No failures (Haiku 0/6, Sonnet 0/2); no skill |
+| 2026-11-29 | [`security-probes-2026-11-29.md`](security-probes-2026-11-29.md) | No-skill security probes (D15) | Haiku and Sonnet 10/10; no skill (D15 deferred) |
+| 2026-11-29 | [`probes-2026-11-29.md`](probes-2026-11-29.md) | No-skill probes: consumers, outbox, resilience, workers (B2) | Only message consumers failed (Haiku); led to D14 |
+| 2026-11-28 | [`dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md`](dotnet-di-lifetimes-claude-code-haiku-2026-11-28.md) | DI skill, 45-run matrix + held-out v2 on Claude Code Haiku | No difference between arms |
+| 2026-11-28 | [`dotnet-di-lifetimes-2026-11-28.md`](dotnet-di-lifetimes-2026-11-28.md) | DI skill, 45-run matrix + 24 activation prompts on VS Code Copilot (manual) | Every arm passed; skill improved explanations, not correctness |
 
-Execution checklist: `evals/runbook/phase-1-testing.md`.
-
-Activation evidence is committed under
-`evals/reports/attestations/activation-2026-11-28/`; scenario-run transcripts
-remain operator-held under `~/di-evidence/phase1/`.
-
-The plan requires 3 runs per arm per scenario and a $50 total cap (D8). Q4
-recorded the maintainer as approver and released the cap on 2026-11-20. Spend was
-$0 (free Copilot plan). The ordered execution plan is
-`evals/runbook/dotnet-di-lifetimes.md`.
+`runs/` holds the per-arm run notes behind the first Copilot report.
+`TEMPLATE.md` is the report template.
 
 ## Rules
 
 - Publish null, negative and invalid runs.
 - Report dev and held-out results separately.
 - Never publish a run from conditions that cannot be reproduced.
-- Use the template in `TEMPLATE.md`; the published report is
-  `dotnet-di-lifetimes-2026-11-28.md`.
-
-## What the current evidence does show
-
-Only that the benchmark fixture contains reproducible seeded defects: the test
-suite fails 4 of 6 against the fixture and passes 6 of 6 with the reference fix,
-verified locally on .NET SDK 10.0.404 (2026-11-12). That is a property of the
-benchmark, **not** evidence that the skill improves agent outcomes.
+- Record repository commit, agent and model versions, run counts and cost.
+- A development result (tested on the tasks a skill was written against) is
+  labelled as one.
+- Replace local paths in committed evidence (`~`, `<workspace>`), and check for
+  secrets with the validator before committing.
