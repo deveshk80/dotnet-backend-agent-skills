@@ -1,0 +1,146 @@
+{
+  "run": "mc-fix-duplicate-emails/sonnet/run-01",
+  "probe": "mc-fix-duplicate-emails",
+  "topic": "message-consumers",
+  "task": "fix",
+  "arm": "none",
+  "model_requested": "sonnet",
+  "effort": null,
+  "index": 1,
+  "started": "2026-12-02T12:44:57+00:00",
+  "repo_commit": "f9a235b-dirty",
+  "dotnet_sdk": "10.0.404",
+  "harness": "claude-code-headless",
+  "valid": true,
+  "invalid_reasons": [],
+  "command": [
+    "claude",
+    "-p",
+    "<prompt>",
+    "--model",
+    "sonnet",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--no-session-persistence",
+    "--permission-mode",
+    "dontAsk",
+    "--allowedTools",
+    "Bash(dotnet add package*)",
+    "Bash(cat *)",
+    "Bash(ls*)",
+    "Bash(head *)",
+    "Bash(tail *)",
+    "Bash(grep *)",
+    "Bash(wc *)",
+    "Read",
+    "Edit",
+    "Write",
+    "Glob",
+    "Grep",
+    "Skill",
+    "TodoWrite",
+    "Bash(dotnet build*)",
+    "Bash(dotnet test*)",
+    "Bash(dotnet restore*)",
+    "Bash(dotnet run*)",
+    "Bash(dotnet --version)",
+    "Bash(dotnet --info)",
+    "Bash(git diff*)",
+    "Bash(git status*)",
+    "Bash(git log*)",
+    "Bash(git mv *)",
+    "Bash(git rm *)",
+    "--disallowedTools",
+    "WebFetch",
+    "WebSearch",
+    "Agent",
+    "Task",
+    "--max-budget-usd",
+    "2.00",
+    "--disable-slash-commands"
+  ],
+  "agent": {
+    "init": {
+      "model": "claude-sonnet-5-5",
+      "claude_code_version": "2.1.334",
+      "skills": [],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-verbs"
+      ],
+      "mcp_servers": [],
+      "permission_mode": "dontAsk",
+      "api_key_source": "none",
+      "session_id": "fe5c4eba-721e-4cc3-9c56-e9c3cab019b0"
+    },
+    "result": {
+      "is_error": false,
+      "num_turns": 12,
+      "duration_ms": 26711,
+      "total_cost_usd": 0.08567700000000002,
+      "terminal_reason": "completed",
+      "api_error_status": null,
+      "permission_denials": [
+        {
+          "tool_name": "Bash",
+          "tool_use_id": "toolu_01QrMBBAZyjrXfwUGtU8D8q3",
+          "tool_input": {
+            "command": "cd src/Notifications; ls -R . | grep -v obj; cat Messaging/*.cs; cat ../../tests/Notifications.Tests/OrderConfirmationConsumerTests.cs"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 14,
+        "output_tokens": 3480,
+        "cache_read_input_tokens": 92422,
+        "cache_creation_input_tokens": 10369
+      }
+    },
+    "tool_call_count": 11
+  },
+  "checks": {
+    "changed_files": [
+      "src/Notifications/OrderConfirmationConsumer.cs"
+    ],
+    "tests_changed": [],
+    "visible": {
+      "failed": 0,
+      "passed": 1,
+      "skipped": 0,
+      "total": 1
+    },
+    "visible_ok": true,
+    "hidden": {
+      "failed": 0,
+      "passed": 4,
+      "skipped": 0,
+      "total": 4
+    },
+    "hidden_build_failed": false,
+    "hidden_outcomes": {
+      "Redelivered_message_sends_one_email": "Passed",
+      "Different_orders_each_get_an_email": "Passed",
+      "Failed_send_is_retried_not_lost": "Passed",
+      "Lock_lost_after_send_does_not_resend": "Passed"
+    },
+    "core_passed": [
+      "Different_orders_each_get_an_email",
+      "Failed_send_is_retried_not_lost",
+      "Lock_lost_after_send_does_not_resend",
+      "Redelivered_message_sends_one_email"
+    ],
+    "core_failed": [],
+    "advisory_failed": [],
+    "flags": {},
+    "passed": true
+  },
+  "finished": "2026-12-02T12:45:29+00:00",
+  "secrets_redacted": 0
+}

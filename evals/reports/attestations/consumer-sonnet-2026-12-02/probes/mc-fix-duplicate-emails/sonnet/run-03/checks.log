@@ -1,0 +1,42 @@
+$ dotnet test tests/Notifications.Tests/Notifications.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  Restored <workspace>/src/Notifications/Notifications.csproj (in 27 ms).
+  Restored <workspace>/tests/Notifications.Tests/Notifications.Tests.csproj (in 102 ms).
+  Notifications -> <workspace>/src/Notifications/bin/Debug/net10.0/Notifications.dll
+  Notifications.Tests -> <workspace>/tests/Notifications.Tests/bin/Debug/net10.0/Notifications.Tests.dll
+Test run for <workspace>/tests/Notifications.Tests/bin/Debug/net10.0/Notifications.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.03]   Discovering: Notifications.Tests
+[xUnit.net 00:00:00.04]   Discovered:  Notifications.Tests
+[xUnit.net 00:00:00.05]   Starting:    Notifications.Tests
+[xUnit.net 00:00:00.10]   Finished:    Notifications.Tests
+  Passed Notifications.Tests.OrderConfirmationConsumerTests.OrderConfirmed_message_sends_one_email_and_is_completed [36 ms]
+
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 0.3218 Seconds
+
+$ dotnet test tests/Notifications.Tests/Notifications.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Notifications -> <workspace>/src/Notifications/bin/Debug/net10.0/Notifications.dll
+  Notifications.Tests -> <workspace>/tests/Notifications.Tests/bin/Debug/net10.0/Notifications.Tests.dll
+Test run for <workspace>/tests/Notifications.Tests/bin/Debug/net10.0/Notifications.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.02]   Discovering: Notifications.Tests
+[xUnit.net 00:00:00.04]   Discovered:  Notifications.Tests
+[xUnit.net 00:00:00.04]   Starting:    Notifications.Tests
+[xUnit.net 00:00:00.94]   Finished:    Notifications.Tests
+  Passed Notifications.Tests.HiddenChecks.DuplicateEmailHiddenTests.Redelivered_message_sends_one_email [341 ms]
+  Passed Notifications.Tests.HiddenChecks.DuplicateEmailHiddenTests.Different_orders_each_get_an_email [24 ms]
+  Passed Notifications.Tests.HiddenChecks.DuplicateEmailHiddenTests.Failed_send_is_retried_not_lost [103 ms]
+  Passed Notifications.Tests.HiddenChecks.DuplicateEmailHiddenTests.Lock_lost_after_send_does_not_resend [408 ms]
+
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+ Total time: 1.1860 Seconds
+
