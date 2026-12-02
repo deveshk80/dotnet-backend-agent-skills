@@ -1,0 +1,141 @@
+diff --git a/src/Payments/Messaging/ChargeConsumer.cs b/src/Payments/Messaging/ChargeConsumer.cs
+new file mode 100644
+index 0000000..a187b18
+--- /dev/null
++++ b/src/Payments/Messaging/ChargeConsumer.cs
+@@ -0,0 +1,123 @@
++using System.Collections.Concurrent;
++using System.Text.Json;
++using Payments.Messaging;
++
++namespace Payments;
++
++/// <summary>
++/// Reads <c>ChargeOrder</c> messages and charges each order once.
++/// Dedup key: <c>OrderId</c> from the body (the business key; the sender picks the
++/// message id, so it is not trusted). Order: dedupe check, charge, record, complete.
++/// The charged-order set is in memory: it is lost on restart and not shared between
++/// instances, so production needs a durable store.
++/// </summary>
++public sealed class ChargeConsumer(
++    IMessageQueue queue,
++    IPaymentGateway gateway,
++    ILogger<ChargeConsumer> logger) : BackgroundService
++{
++    private const int MaxDeliveries = 5;
++
++    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
++
++    private readonly ConcurrentDictionary<string, byte> _charged = new();
++
++    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
++    {
++        while (!stoppingToken.IsCancellationRequested)
++        {
++            QueueMessage message;
++            try
++            {
++                message = await queue.ReceiveAsync(stoppingToken);
++            }
++            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
++            {
++                break;
++            }
++            catch (Exception ex)
++            {
++                logger.LogError(ex, "Receive failed; retrying");
++                try { await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken); }
++                catch (OperationCanceledException) { break; }
++                continue;
++            }
++
++            try
++            {
++                await HandleAsync(message, stoppingToken);
++            }
++            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
++            {
++                break; // left unsettled so it is redelivered
++            }
++            catch (Exception ex)
++            {
++                logger.LogError(ex, "Message {MessageId} failed on delivery {DeliveryCount}",
++                    message.MessageId, message.DeliveryCount);
++                await TrySettleAsync(message, () => message.DeliveryCount >= MaxDeliveries
++                    ? queue.DeadLetterAsync(message, $"Failed after {message.DeliveryCount} deliveries: {ex.GetType().Name}")
++                    : queue.AbandonAsync(message));
++            }
++        }
++    }
++
++    private async Task HandleAsync(QueueMessage message, CancellationToken ct)
++    {
++        if (message.Type != "ChargeOrder")
++        {
++            await TrySettleAsync(message, () => queue.DeadLetterAsync(message, $"Unexpected message type '{message.Type}'"));
++            return;
++        }
++
++        var order = Parse(message.Body);
++        if (order is null || string.IsNullOrWhiteSpace(order.OrderId) || order.Amount <= 0)
++        {
++            await TrySettleAsync(message, () => queue.DeadLetterAsync(message, "Invalid ChargeOrder body"));
++            return;
++        }
++
++        if (_charged.ContainsKey(order.OrderId))
++        {
++            logger.LogInformation("Order {OrderId} already charged; skipping duplicate", order.OrderId);
++            await TrySettleAsync(message, () => queue.CompleteAsync(message));
++            return;
++        }
++
++        try
++        {
++            await gateway.ChargeAsync(order.OrderId, order.Amount, ct);
++        }
++        catch (Exception ex) when (ex is not OperationCanceledException)
++        {
++            // The gateway has no idempotency key, so a failed call may still have charged.
++            // Retrying could double charge: dead-letter for review instead.
++            logger.LogError(ex, "Charge for order {OrderId} failed with unknown outcome", order.OrderId);
++            await TrySettleAsync(message, () => queue.DeadLetterAsync(
++                message, $"Charge outcome unknown ({ex.GetType().Name}); verify before retrying"));
++            return;
++        }
++
++        _charged[order.OrderId] = 0;
++        await TrySettleAsync(message, () => queue.CompleteAsync(message));
++    }
++
++    private static ChargeOrder? Parse(string body)
++    {
++        try { return JsonSerializer.Deserialize<ChargeOrder>(body, JsonOptions); }
++        catch (JsonException) { return null; }
++    }
++
++    private async Task TrySettleAsync(QueueMessage message, Func<Task> settle)
++    {
++        try
++        {
++            await settle();
++        }
++        catch (Exception ex)
++        {
++            // Lock lost or broker error: the message returns and the dedupe check handles it.
++            logger.LogWarning(ex, "Settling message {MessageId} failed", message.MessageId);
++        }
++    }
++}
+diff --git a/src/Payments/PaymentsServiceCollectionExtensions.cs b/src/Payments/PaymentsServiceCollectionExtensions.cs
+index 687834f..1b22680 100644
+--- a/src/Payments/PaymentsServiceCollectionExtensions.cs
++++ b/src/Payments/PaymentsServiceCollectionExtensions.cs
+@@ -9,6 +9,7 @@ public static class PaymentsServiceCollectionExtensions
+     {
+         services.TryAddSingleton<IMessageQueue, InMemoryMessageQueue>();
+         services.TryAddSingleton<IPaymentGateway, LoggingPaymentGateway>();
++        services.AddHostedService<ChargeConsumer>();
+         return services;
+     }
+ }

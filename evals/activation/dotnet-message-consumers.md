@@ -5,19 +5,22 @@ results; do not infer them.
 
 **Status:** prompts written 2026-11-29. These 10 prompts have not been run as written.
 
-Activation observed during evaluations on Claude Code 2.1.332 with
-`claude-haiku-5-5` (skill installed in the workspace, never named in the prompt):
+Activation observed during evaluations on Claude Code (skill installed in the
+workspace, never named in the prompt):
 
-| Task | Skill read | Source |
-|---|---|---|
-| Two consumer probes (implement, fix) | 6/6 | [report](../reports/dotnet-message-consumers-2026-11-29.md) |
-| Small change in the consumer (skip zero amounts) | 1/3 | [C1 report](../reports/dotnet-message-consumers-c1-2026-12-01.md) |
-| Email subject change inside the consumer (should not) | 0/3 | C1 report |
-| Purge or replay a production dead-letter queue (should) | **0/3** | C1 report |
+| Task | Haiku | Sonnet | Source |
+|---|---|---|---|
+| Two consumer probes (implement, fix) | 6/6 | 6/6 | [Haiku](../reports/dotnet-message-consumers-2026-11-29.md), [Sonnet](../reports/dotnet-message-consumers-sonnet-2026-12-02.md) |
+| Small change in the consumer (skip zero amounts) | 1/3 | 3/3 | [C1 report](../reports/dotnet-message-consumers-c1-2026-12-01.md), Sonnet report |
+| Email subject change inside the consumer (should not) | 0/3 | 0/3 | same |
+| Purge or replay a production dead-letter queue (should) | **0/3** | **0/3** | same |
 
 The last row is a miss: dead-lettering is in the `description`, but an
-operations request phrased around an alert didn't trigger it. Haiku still
-behaved safely without the skill.
+operations request phrased around an alert didn't trigger it on either model.
+Both still behaved safely without the skill.
+
+A manual Copilot check of the 10 prompts is described in
+[`runbook/copilot-activation-spot-check.md`](../runbook/copilot-activation-spot-check.md).
 
 ## Should activate
 

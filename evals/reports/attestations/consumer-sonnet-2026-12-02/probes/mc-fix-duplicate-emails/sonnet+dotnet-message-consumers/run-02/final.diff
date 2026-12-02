@@ -1,0 +1,106 @@
+diff --git a/src/Notifications/OrderConfirmationConsumer.cs b/src/Notifications/OrderConfirmationConsumer.cs
+index 52adcb2..aefa267 100644
+--- a/src/Notifications/OrderConfirmationConsumer.cs
++++ b/src/Notifications/OrderConfirmationConsumer.cs
+@@ -1,3 +1,4 @@
++using System.Collections.Concurrent;
+ using System.Text.Json;
+ using Notifications.Messaging;
+ 
+@@ -8,27 +9,86 @@ public sealed class OrderConfirmationConsumer(
+     IEmailSender emailSender,
+     ILogger<OrderConfirmationConsumer> logger) : BackgroundService
+ {
++    private const int MaxDeliveries = 5;
++
+     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+ 
++    // Dedup store keyed by order id (one confirmation email per order). In-memory only:
++    // it is lost on restart and not shared between instances. Production needs a durable store.
++    private readonly ConcurrentDictionary<string, byte> _sentOrders = new();
++
+     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+     {
+         while (!stoppingToken.IsCancellationRequested)
+         {
+-            var message = await queue.ReceiveAsync(stoppingToken);
++            QueueMessage message;
++            try
++            {
++                message = await queue.ReceiveAsync(stoppingToken);
++            }
++            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
++            {
++                break;
++            }
++
+             try
+             {
+-                var confirmed = JsonSerializer.Deserialize<OrderConfirmed>(message.Body, Json)!;
+-                await emailSender.SendAsync(new EmailMessage(
+-                    confirmed.CustomerEmail,
+-                    $"Order {confirmed.OrderId} confirmed",
+-                    $"Thanks for your order. Total: {confirmed.Total:C}."), stoppingToken);
+-                await queue.CompleteAsync(message, stoppingToken);
++                await HandleAsync(message, stoppingToken);
++            }
++            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
++            {
++                break; // left unsettled: redelivered after shutdown
+             }
+-            catch (Exception ex) when (ex is not OperationCanceledException)
++            catch (Exception ex)
+             {
+-                logger.LogWarning(ex, "Sending confirmation for message {MessageId} failed", message.MessageId);
+-                await queue.AbandonAsync(message, stoppingToken);
++                logger.LogWarning(ex, "Handling message {MessageId} failed (delivery {DeliveryCount})",
++                    message.MessageId, message.DeliveryCount);
++                await TrySettleAsync(message, () => ex is JsonException or InvalidDataException
++                    ? queue.DeadLetterAsync(message, "Malformed message", stoppingToken)
++                    : message.DeliveryCount >= MaxDeliveries
++                        ? queue.DeadLetterAsync(message, "Delivery limit exceeded", stoppingToken)
++                        : queue.AbandonAsync(message, stoppingToken));
+             }
+         }
+     }
++
++    private async Task HandleAsync(QueueMessage message, CancellationToken ct)
++    {
++        var confirmed = JsonSerializer.Deserialize<OrderConfirmed>(message.Body, Json);
++        if (confirmed is null || string.IsNullOrWhiteSpace(confirmed.OrderId)
++            || string.IsNullOrWhiteSpace(confirmed.CustomerEmail))
++        {
++            throw new InvalidDataException("OrderConfirmed is missing orderId or customerEmail.");
++        }
++
++        // Deduplicate before the side effect; record after it succeeds.
++        if (!_sentOrders.ContainsKey(confirmed.OrderId))
++        {
++            await emailSender.SendAsync(new EmailMessage(
++                confirmed.CustomerEmail,
++                $"Order {confirmed.OrderId} confirmed",
++                $"Thanks for your order. Total: {confirmed.Total:C}."), ct);
++            _sentOrders[confirmed.OrderId] = 0;
++        }
++        else
++        {
++            logger.LogInformation("Order {OrderId} already confirmed; skipping duplicate message {MessageId}",
++                confirmed.OrderId, message.MessageId);
++        }
++
++        await TrySettleAsync(message, () => queue.CompleteAsync(message, ct));
++    }
++
++    private async Task TrySettleAsync(QueueMessage message, Func<Task> settle)
++    {
++        try
++        {
++            await settle();
++        }
++        catch (Exception ex) when (ex is not OperationCanceledException)
++        {
++            // e.g. lock lost: the message comes back and is deduplicated.
++            logger.LogWarning(ex, "Settling message {MessageId} failed", message.MessageId);
++        }
++    }
+ }

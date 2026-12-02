@@ -8,6 +8,7 @@ published like any other.
 
 | Date | Report | What it tested | Result |
 |---|---|---|---|
+| 2026-12-02 | [`dotnet-message-consumers-sonnet-2026-12-02.md`](dotnet-message-consumers-sonnet-2026-12-02.md) | Consumer skill on Sonnet: both probes + the three C1 scenarios, 30 runs (C2) | 15/15 in both arms; Sonnet doesn't need the skill; skill read 9/15, never on the DLQ request |
 | 2026-12-01 | [`dotnet-message-consumers-c1-2026-12-01.md`](dotnet-message-consumers-c1-2026-12-01.md) | C1 control scenarios (simplicity, negative activation, DLQ purge), Claude Code Haiku, 18 runs | 18/18 pass in both arms; skill read in 1 of 9 runs, so no effect shown either way |
 | 2026-11-29 | [`dotnet-message-consumers-2026-11-29.md`](dotnet-message-consumers-2026-11-29.md) | Consumer skill on the two consumer probes, Claude Code Haiku, 12 runs | No skill 0/6, with skill 6/6 (development result) |
 | 2026-11-29 | [`probes-tc-2026-11-29.md`](probes-tc-2026-11-29.md) | No-skill probes: transactions and concurrency | No failures (Haiku 0/6, Sonnet 0/2); no skill |

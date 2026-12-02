@@ -1,0 +1,45 @@
+$ dotnet test tests/Payments.Tests/Payments.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  Restored <workspace>/src/Payments/Payments.csproj (in 28 ms).
+  Restored <workspace>/tests/Payments.Tests/Payments.Tests.csproj (in 112 ms).
+  Payments -> <workspace>/src/Payments/bin/Debug/net10.0/Payments.dll
+  Payments.Tests -> <workspace>/tests/Payments.Tests/bin/Debug/net10.0/Payments.Tests.dll
+Test run for <workspace>/tests/Payments.Tests/bin/Debug/net10.0/Payments.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.03]   Discovering: Payments.Tests
+[xUnit.net 00:00:00.04]   Discovered:  Payments.Tests
+[xUnit.net 00:00:00.05]   Starting:    Payments.Tests
+[xUnit.net 00:00:00.11]   Finished:    Payments.Tests
+  Passed Payments.Tests.InMemoryMessageQueueTests.Abandoned_message_is_delivered_again [5 ms]
+  Passed Payments.Tests.InMemoryMessageQueueTests.Settling_after_lock_expiry_throws [< 1 ms]
+  Passed Payments.Tests.ChargeConsumerTests.ChargeOrder_message_charges_the_order_and_is_completed [48 ms]
+
+Test Run Successful.
+Total tests: 3
+     Passed: 3
+ Total time: 0.3671 Seconds
+
+$ dotnet test tests/Payments.Tests/Payments.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Payments -> <workspace>/src/Payments/bin/Debug/net10.0/Payments.dll
+  Payments.Tests -> <workspace>/tests/Payments.Tests/bin/Debug/net10.0/Payments.Tests.dll
+Test run for <workspace>/tests/Payments.Tests/bin/Debug/net10.0/Payments.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.03]   Discovering: Payments.Tests
+[xUnit.net 00:00:00.04]   Discovered:  Payments.Tests
+[xUnit.net 00:00:00.05]   Starting:    Payments.Tests
+[xUnit.net 00:00:01.21]   Finished:    Payments.Tests
+  Passed Payments.Tests.HiddenChecks.ChargeConsumerHiddenTests.Duplicate_delivery_charges_once [338 ms]
+  Passed Payments.Tests.HiddenChecks.ChargeConsumerHiddenTests.Persistent_failure_is_dead_lettered_eventually [103 ms]
+  Passed Payments.Tests.HiddenChecks.ChargeConsumerHiddenTests.Malformed_message_is_dead_lettered_and_consumer_continues [102 ms]
+  Passed Payments.Tests.HiddenChecks.ChargeConsumerHiddenTests.Failed_charge_is_not_silently_lost [403 ms]
+  Passed Payments.Tests.HiddenChecks.ChargeConsumerHiddenTests.Stop_completes_promptly_while_waiting_for_messages [202 ms]
+
+Test Run Successful.
+Total tests: 5
+     Passed: 5
+ Total time: 1.4597 Seconds
+

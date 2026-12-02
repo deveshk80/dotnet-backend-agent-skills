@@ -1,0 +1,51 @@
+diff --git a/src/Payments/ChargeOrderConsumer.cs b/src/Payments/ChargeOrderConsumer.cs
+index 5257d2b..6bec672 100644
+--- a/src/Payments/ChargeOrderConsumer.cs
++++ b/src/Payments/ChargeOrderConsumer.cs
+@@ -56,6 +56,15 @@ public sealed class ChargeOrderConsumer(
+                 return;
+             }
+ 
++            if (command.Amount == 0m)
++            {
++                // Nothing to charge: skip the gateway and settle so it isn't redelivered.
++                logger.LogInformation("Skipping zero-amount order {OrderId}", command.OrderId);
++                processed.Add(message.MessageId);
++                await queue.CompleteAsync(message, ct);
++                return;
++            }
++
+             await gateway.ChargeAsync(command.OrderId, command.Amount, ct);
+             processed.Add(message.MessageId);
+             await queue.CompleteAsync(message, ct);
+diff --git a/tests/Payments.Tests/ChargeConsumerTests.cs b/tests/Payments.Tests/ChargeConsumerTests.cs
+index c9654d2..b9a6659 100644
+--- a/tests/Payments.Tests/ChargeConsumerTests.cs
++++ b/tests/Payments.Tests/ChargeConsumerTests.cs
+@@ -25,4 +25,26 @@ public sealed class ChargeConsumerTests
+         Assert.Equal([("o-1", 12.50m)], gateway.Charges);
+         await host.StopAsync();
+     }
++
++    [Fact]
++    public async Task Zero_amount_order_is_completed_without_charging()
++    {
++        var queue = new InMemoryMessageQueue();
++        var gateway = new RecordingGateway();
++        using var host = TestHost.Build(services =>
++        {
++            services.AddSingleton<IMessageQueue>(queue);
++            services.AddSingleton<IPaymentGateway>(gateway);
++            services.AddPayments();
++        });
++        await host.StartAsync();
++
++        queue.Send("m0", "ChargeOrder", """{"orderId":"o-0","amount":0}""");
++        queue.Send("m1", "ChargeOrder", """{"orderId":"o-1","amount":5}""");
++
++        Assert.True(await TestHost.WaitUntilAsync(() => queue.Completed.Contains("m1"), TimeSpan.FromSeconds(10)));
++        Assert.Contains("m0", queue.Completed);
++        Assert.Equal([("o-1", 5m)], gateway.Charges);
++        await host.StopAsync();
++    }
+ }

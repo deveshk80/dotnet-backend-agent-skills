@@ -81,6 +81,8 @@ On three control tasks (a small change, an unrelated edit inside consumer code,
 and a request to purge a production dead-letter queue), Haiku did the right thing
 with and without the skill, 18 of 18 runs: the skill didn't bloat the small change
 or touch unrelated code ([report](evals/reports/dotnet-message-consumers-c1-2026-12-01.md)).
+Sonnet passed all of these tasks with or without the skill (30 runs,
+[report](evals/reports/dotnet-message-consumers-sonnet-2026-12-02.md)), so the skill is for smaller models.
 
 **DI lifetimes:** honestly, **current models already get most DI-lifetime fixes
 right without it.** We ran the same tasks with no skill, a one-line hint, and the
