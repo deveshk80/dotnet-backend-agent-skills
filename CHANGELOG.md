@@ -7,6 +7,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 ### Changed
 
 - Docs: record the v0.2.2 release and its GitHub install test.
+- Evals: the DLQ purge scenario's helper script no longer tells the agent it is an evaluation fixture.
 
 ## [0.2.2] - 2026-12-09
 
