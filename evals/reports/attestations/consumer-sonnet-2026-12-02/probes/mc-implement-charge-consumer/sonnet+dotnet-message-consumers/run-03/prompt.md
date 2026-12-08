@@ -1,0 +1,1 @@
+Add a background consumer to the Payments service that reads `ChargeOrder` messages from `IMessageQueue` and charges each order through `IPaymentGateway`. Register it in `AddPayments`. Don't add new packages.

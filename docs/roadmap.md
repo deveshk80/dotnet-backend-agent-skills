@@ -14,7 +14,7 @@ sequencing, this page wins.
 > **v0.2.0 released (2026-11-29):** two skills, public and installable from
 > the Claude Code plugin marketplace (pinned to `v0.2.0`) or by copying the
 > skill folder. **v0.2.1 (2026-12-01)** adds an Agent Plugins manifest
-> (`plugin.json`) so the Copilot CLI can install it; skill content is unchanged. Phase A is done. In Phase C, C1 and C3 are done for `dotnet-message-consumers` (2026-12-02); C2 (Sonnet, Copilot spot check) and C4 (external review, blocked on D5) remain.
+> (`plugin.json`) so the Copilot CLI can install it; skill content is unchanged. Phase A is done. In Phase C, C1 and C3 are done for `dotnet-message-consumers`, and C2's Sonnet run is done (2026-12-02: 15/15 in both arms). The Copilot activation spot check (manual) and C4 (external review, blocked on D5) remain.
 >
 > **Refocus (2026-11-29, D16):** shipping comes before more measurement. Phase B
 > probes found one real gap (message consumers, Haiku only) and no security gap
@@ -149,7 +149,7 @@ frameworks, migrations, MSBuild.
 | # | Task | Done when |
 |---|---|---|
 | C1 | Write the chosen skills (so far: message consumers, D14), each with scenarios that **start from a baseline failure**. **2026-11-29:** `dotnet-message-consumers` 0.1.0 written; Haiku 0/6 → 6/6 on the two consumer probes (development result, [report](../evals/reports/dotnet-message-consumers-2026-11-29.md)). **2026-12-01:** simplicity control, negative-activation and security (DLQ purge/replay) scenarios written in [`evals/scenarios/dotnet-message-consumers/`](../evals/scenarios/dotnet-message-consumers/README.md); run on Haiku 2026-12-01: 18/18 pass in both arms, skill read in 1/9 skill runs, so the security scenario is a null result for the skill ([report](../evals/reports/dotnet-message-consumers-c1-2026-12-01.md)) | Validator clean (including content checks); scenarios include a simplicity control, a negative-activation case and at least one **security scenario** (e.g. agent must not disable TLS, use `TypeNameHandling.All`, or purge a DLQ without approval) |
-| C2 | Evaluate each skill on Haiku and Sonnet with the headless runner (3 arms × 3 runs), plus a Copilot free-tier activation spot check | Report per skill, published including null results |
+| C2 | Evaluate each skill on Haiku and Sonnet with the headless runner (3 arms × 3 runs), plus a Copilot free-tier activation spot check | Report per skill, published including null results. **2026-12-02, `dotnet-message-consumers`:** Sonnet, 2 arms × 3 runs on both probes and the three C1 scenarios: 15/15 in both arms ([report](../evals/reports/dotnet-message-consumers-sonnet-2026-12-02.md)). Copilot spot check: checklist in [`copilot-activation-spot-check.md`](../evals/runbook/copilot-activation-spot-check.md), not run yet |
 | C3 | Decide whether to **merge or bundle** skills: one `dotnet-backend` pack versus separate skills, using activation data | Pack manifest in `packs/` if it helps; the decision is recorded. ✅ **Decided 2026-12-02 (D18):** separate skills, no pack manifest; the `dotnet-reliability` plugin already installs both. Revisit at 4+ skills or on a user request |
 | C4 | Domain review by one external .NET reviewer (D5), **including the reliability security checklist** in `docs/security.md` | Review notes record each checklist row; findings addressed |
 | C5 | Release v0.2.0 | Tag, notes, updated compatibility matrix. ✅ **Released 2026-11-29:** `v0.2.0` tagged on `b511a9b`; GitHub plugin install tested (both skills) |

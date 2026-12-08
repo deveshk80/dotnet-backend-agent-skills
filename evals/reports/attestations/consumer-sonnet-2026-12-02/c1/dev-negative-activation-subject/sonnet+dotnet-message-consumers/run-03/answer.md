@@ -1,0 +1,1 @@
+I changed the subject line in `src/Notifications/OrderConfirmationConsumer.cs:37`. It now reads `Your order {OrderId} is confirmed`. I didn't build the project or run the tests. No test asserts on the subject text, so none needed updating.

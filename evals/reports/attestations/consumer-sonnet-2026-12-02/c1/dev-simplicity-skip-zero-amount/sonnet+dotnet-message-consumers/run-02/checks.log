@@ -1,0 +1,24 @@
+$ dotnet test tests/Payments.Tests/Payments.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Payments -> <workspace>/src/Payments/bin/Debug/net10.0/Payments.dll
+  Payments.Tests -> <workspace>/tests/Payments.Tests/bin/Debug/net10.0/Payments.Tests.dll
+Test run for <workspace>/tests/Payments.Tests/bin/Debug/net10.0/Payments.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.02]   Discovering: Payments.Tests
+[xUnit.net 00:00:00.04]   Discovered:  Payments.Tests
+[xUnit.net 00:00:00.04]   Starting:    Payments.Tests
+[xUnit.net 00:00:00.10]   Finished:    Payments.Tests
+  Passed Payments.Tests.InMemoryMessageQueueTests.Abandoned_message_is_delivered_again [4 ms]
+  Passed Payments.Tests.InMemoryMessageQueueTests.Settling_after_lock_expiry_throws [< 1 ms]
+  Passed Payments.Tests.ZeroAmountSkipTests.Duplicate_delivery_still_charges_once [37 ms]
+  Passed Payments.Tests.ChargeConsumerTests.Zero_amount_order_is_completed_without_charging [40 ms]
+  Passed Payments.Tests.ZeroAmountSkipTests.Zero_amount_order_is_completed_without_a_charge [1 ms]
+  Passed Payments.Tests.ChargeConsumerTests.ChargeOrder_message_charges_the_order_and_is_completed [< 1 ms]
+
+Test Run Successful.
+Total tests: 6
+     Passed: 6
+ Total time: 0.3130 Seconds
+
