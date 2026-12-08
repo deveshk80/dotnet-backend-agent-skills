@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Changed
+
+- Docs: record the v0.2.2 release and its GitHub install test.
+
 ## [0.2.2] - 2026-12-09
 
 Ships `dotnet-message-consumers` 0.1.1. The Claude Code marketplace pin moves from `v0.2.0` to `v0.2.2`, and `plugin.json` (Copilot CLI) to 0.2.2. Also includes the Phase C evaluations (C1 scenarios, Sonnet) and decision D18.
