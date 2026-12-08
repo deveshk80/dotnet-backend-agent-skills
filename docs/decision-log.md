@@ -2,7 +2,7 @@
 
 **Project:** `dotnet-backend-agent-skills` (public name, D17; previously `dotnet-reliability-skills` (D11) and the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 34 (D19: roadmap B4 closed)
+**Opened:** 2026-11-11 · **Revision:** 35 (Q2 answered: no capacity limit)
 **Decision owner:** Maintainer (identity not recorded — see D5)
 **Last updated:** 2026-12-09
 
@@ -56,7 +56,7 @@
 | D18 | Bundle or merge skills (roadmap C3) | **DECIDED** (separate skills, no pack manifest) | Phase C |
 | D19 | Close roadmap B4 (DI-lifetime baseline failure) | **DECIDED** (closed; reopen on a user report) | — |
 | Q1 | Agents available for testing | **ANSWERED** (revised 2026-11-28: Claude Code paid + free tiers) | Phase 1 |
-| Q2 | Maintainer capacity | OPEN | Planning |
+| Q2 | Maintainer capacity | **ANSWERED** (no limit; 2026-12-09) | Planning |
 | Q3 | Repository access / delivery | **DECIDED** (local files only) | Phase 0 |
 | Q4 | Model-run budget approver | **ANSWERED** (approved 2026-11-20) | Phase 1 |
 | Q5 | Second-language example | **DECIDED** (.NET-only statement) | Phase 2 |
@@ -316,7 +316,7 @@
 | ID | Question | Status | Answer / note |
 |---|---|---|---|
 | Q1 | Which agents can you test? | ANSWERED | VS Code agent only (see Q1 entry) |
-| Q2 | What weekly capacity should planning assume (~8–10 h/week)? | OPEN | Needed for realistic phase durations |
+| Q2 | What weekly capacity should planning assume (~8–10 h/week)? | ANSWERED | 2026-12-09, maintainer: no time limit. Capacity is no longer what sets the pace; user reports (D2), reviewers (D5) and the D16 evaluation freeze are. It does not lift D16 |
 | Q3 | Repo access and delivery method? | ANSWERED | Local files only |
 | Q4 | Model-run budget and who approves spend? | ANSWERED | Maintainer approves; $50 cap released for the 45-run Phase 1 matrix (2026-11-20) |
 | Q5 | Second-language example? | ANSWERED | .NET-only; state it in README |
@@ -324,10 +324,9 @@
 
 **Remaining asks for the maintainer:**
 
-1. Q2 — weekly capacity.
-2. D5 — who owns/reviews `.NET`, distributed systems and security claims (or "not yet identified").
-3. D2 — license decision, or confirmation that it stays `TODO(D2)` through Phase 0.
-4. D4 — confirm the spec pinning method and limits in R1.
+1. D5 — who reviews `.NET`, distributed systems and security claims (roadmap C4).
+
+(Q2 answered and D2 decided; D4 stays PROPOSED with no work blocked on it.)
 
 ---
 
@@ -471,3 +470,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-30 | 32 | D17 decided: repository renamed to `dotnet-backend-agent-skills` after a name clash with `TheAngryByrd/dotnet-reliability-skills`; D11 superseded | Agent, D17 decided by maintainer |
 | 2026-12-02 | 33 | D18 decided (roadmap C3): skills stay separate, no pack manifest; the plugin is the bundle | Agent, D18 decided by maintainer |
 | 2026-12-09 | 34 | D19 decided: roadmap B4 closed; `dotnet-di-lifetimes` stays experimental with no claimed effect; reopen on a user report | Agent, D19 decided by maintainer |
+| 2026-12-09 | 35 | Q2 answered: no maintainer time limit; roadmap capacity constraint updated (pace now set by user reports, reviewers and D16, not time); remaining-asks list trimmed to D5 | Agent, Q2 answered by maintainer |
