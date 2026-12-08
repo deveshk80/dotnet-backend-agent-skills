@@ -1,7 +1,7 @@
 # Install
 
 How to add the skills to your coding agent. Every path below installs from the
-**latest release tag (`v0.2.0`)**, never from `main`, so a later change can't reach you
+**latest release tag (`v0.2.2`)**, never from `main`, so a later change can't reach you
 until you choose to update.
 
 ## Claude Code (plugin marketplace)
@@ -17,7 +17,7 @@ claude plugin install dotnet-reliability@dotnet-backend-agent-skills
 Or inside a session: `/plugin marketplace add deveshk80/dotnet-backend-agent-skills`,
 then `/plugin install dotnet-reliability@dotnet-backend-agent-skills`.
 
-The plugin pins its content to the `v0.2.0` tag and installs both skills. Their
+The plugin pins its content to the `v0.2.2` tag and installs both skills. Their
 descriptions add about 350 tokens to every session; a skill's full text loads only
 when it's used (about 2,100 tokens for message consumers, 4,100 for DI lifetimes).
 
@@ -29,12 +29,12 @@ Get the release, then copy the skill folders you want (`skills/dotnet-message-co
 `skills/dotnet-di-lifetimes/`) into your project's skill folder:
 
 ```bash
-git clone --depth 1 --branch v0.2.0 https://github.com/deveshk80/dotnet-backend-agent-skills.git
+git clone --depth 1 --branch v0.2.2 https://github.com/deveshk80/dotnet-backend-agent-skills.git
 ```
 
 | Agent | Copy to | Tested |
 |---|---|---|
-| Claude Code | `.claude/skills/<skill>/` | Yes: both skills discovered and used on task prompts (Claude Code 2.1.332; DI 2026-11-28, consumers 2026-11-29) |
+| Claude Code | `.claude/skills/<skill>/` | Yes: both skills discovered and used on task prompts (Claude Code 2.1.332–2.1.334; DI 2026-11-28 on Haiku, consumers 2026-11-29 to 2026-12-08 on Haiku and Sonnet) |
 | GitHub Copilot (VS Code) | `.github/skills/<skill>/` | `dotnet-di-lifetimes` only, 2026-11-28: discovered; used on 7 of 12 prompts where it should be (VS Code 1.147.0, Copilot Chat 0.75.0). Message consumers not tested |
 | OpenAI Codex | `.agents/skills/<skill>/` | No: documented path, not tested |
 | Cursor | `.cursor/skills/<skill>/` | No: documented path, not tested |

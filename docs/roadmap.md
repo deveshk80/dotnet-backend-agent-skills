@@ -14,7 +14,7 @@ sequencing, this page wins.
 > **v0.2.0 released (2026-11-29):** two skills, public and installable from
 > the Claude Code plugin marketplace (pinned to `v0.2.0`) or by copying the
 > skill folder. **v0.2.1 (2026-12-01)** adds an Agent Plugins manifest
-> (`plugin.json`) so the Copilot CLI can install it; skill content is unchanged. Phase A is done. In Phase C, C1 and C3 are done for `dotnet-message-consumers`, and C2's Sonnet run is done (2026-12-02: 15/15 in both arms). The Copilot activation spot check (manual) and C4 (external review, blocked on D5) remain.
+> (`plugin.json`) so the Copilot CLI can install it; skill content is unchanged. **v0.2.2 (2026-12-09)** ships `dotnet-message-consumers` 0.1.1 (description now covers dead-letter-queue requests) and moves the Claude Code marketplace pin to `v0.2.2`. Phase A is done. In Phase C, C1 and C3 are done for `dotnet-message-consumers`, and C2's Sonnet run is done (2026-12-02: 15/15 in both arms). The Copilot activation spot check (manual) and C4 (external review, blocked on D5) remain.
 >
 > **Refocus (2026-11-29, D16):** shipping comes before more measurement. Phase B
 > probes found one real gap (message consumers, Haiku only) and no security gap

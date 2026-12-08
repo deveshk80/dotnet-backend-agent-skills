@@ -4,10 +4,14 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-09
+
+Ships `dotnet-message-consumers` 0.1.1. The Claude Code marketplace pin moves from `v0.2.0` to `v0.2.2`, and `plugin.json` (Copilot CLI) to 0.2.2. Also includes the Phase C evaluations (C1 scenarios, Sonnet) and decision D18.
+
 ### Changed
 
+- Plugin version 0.2.2: `.claude-plugin/marketplace.json` pinned to `v0.2.2`; `plugin.json` 0.2.2; install guide and README point at `v0.2.2`.
 - `dotnet-message-consumers` 0.1.0 → 0.1.1: the `description` now names purging, replaying or clearing a dead-letter queue, because the skill never loaded on that in-scope request (0/6 across Haiku and Sonnet). After the change it loads on Sonnet 3/3, Haiku is unchanged (0/3), and there were no false loads (report `evals/reports/dotnet-message-consumers-0.1.1-activation-2026-12-08.md`). Guidance is otherwise unchanged.
-
 - Docs brought up to date after the C1 and C3 work: reports index rewritten (it still said one report existed), evaluations overview, roadmap status, README results, compatibility matrix (consumer-skill activation on Claude Code), activation sheet, and `tested-against` metadata for `dotnet-message-consumers`.
 - D18 (roadmap C3): the skills stay separate and no pack manifest is added; the `dotnet-reliability` plugin already installs both.
 
