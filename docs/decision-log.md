@@ -2,9 +2,9 @@
 
 **Project:** `dotnet-backend-agent-skills` (public name, D17; previously `dotnet-reliability-skills` (D11) and the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 33 (D18: skills stay separate, no pack manifest)
+**Opened:** 2026-11-11 · **Revision:** 34 (D19: roadmap B4 closed)
 **Decision owner:** Maintainer (identity not recorded — see D5)
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-09
 
 > Purpose: record every decision, assumption, deferral and open question so that no value (name, license, owner, version, benchmark result) is invented, and so a later reader can see why the repository looks the way it does.
 >
@@ -54,6 +54,7 @@
 | D11 | Public name + availability check | SUPERSEDED by D17 | Before public launch |
 | D17 | Rename to avoid a name clash | **DECIDED** (`dotnet-backend-agent-skills`) | Now |
 | D18 | Bundle or merge skills (roadmap C3) | **DECIDED** (separate skills, no pack manifest) | Phase C |
+| D19 | Close roadmap B4 (DI-lifetime baseline failure) | **DECIDED** (closed; reopen on a user report) | — |
 | Q1 | Agents available for testing | **ANSWERED** (revised 2026-11-28: Claude Code paid + free tiers) | Phase 1 |
 | Q2 | Maintainer capacity | OPEN | Planning |
 | Q3 | Repository access / delivery | **DECIDED** (local files only) | Phase 0 |
@@ -198,6 +199,16 @@
 - **Commit identity:** new commits in this repository use the GitHub noreply address (repo-local `git config user.email`). The 14 commits before this decision carry the maintainer's personal email; history is **not** rewritten, so that address becomes public with the repository. The maintainer accepted this.
 - **Pre-publication check (2026-11-28):** full-history scan with the validator's secret patterns found no secrets; no tracked file contains a home-directory path.
 - **Already enabled while private:** Dependabot alerts and automated security fixes; `.github/dependabot.yml` for GitHub Actions.
+
+### D19 — Close roadmap B4 — DECIDED
+
+- **Decision (2026-12-09, maintainer):** roadmap B4 (find a `dotnet-di-lifetimes` scenario where no-skill Haiku fails at least 1 run in 3) is **closed**. No new DI-lifetime scenarios will be built to look for a failure.
+- **Why:**
+  - Every evaluation passed without the skill: Phase 1 Copilot (45 runs), the Claude Code Haiku matrix (45 runs), and held-out version 2 (9 runs, all arms 3/3). The version 1 held-out gap was a scenario artifact (revision 27).
+  - More variants would be the measurement loop D16 stopped, and the roadmap's own B4 note already expected a new topic rather than another DI variant. Phase B probes then found no gap outside message consumers.
+- **What stays:** `dotnet-di-lifetimes` remains in the plugin at `maturity: experimental`, with no claimed effect. The guidance is correct and did no harm in any run, and its `guardrails.md` is useful on its own. The README already says current models handle most DI-lifetime fixes.
+- **Reopen when:** a user report (B1 issue template) shows an agent making a real DI-lifetime mistake. That report becomes the scenario.
+- **Rejected:** building more DI scenarios now (lifts the D16 freeze for an expected null result); dropping the skill (no evidence of harm, no cost to keep).
 
 ### D18 — Bundle or merge skills (roadmap C3) — DECIDED
 
@@ -459,3 +470,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-11-29 | 31 | D16 decided: refocus on Phase A, evaluation tooling frozen, D15 deferred; security proportionality review added (`docs/security-review-2026-11-29.md`) | Agent, D16 decided by maintainer |
 | 2026-11-30 | 32 | D17 decided: repository renamed to `dotnet-backend-agent-skills` after a name clash with `TheAngryByrd/dotnet-reliability-skills`; D11 superseded | Agent, D17 decided by maintainer |
 | 2026-12-02 | 33 | D18 decided (roadmap C3): skills stay separate, no pack manifest; the plugin is the bundle | Agent, D18 decided by maintainer |
+| 2026-12-09 | 34 | D19 decided: roadmap B4 closed; `dotnet-di-lifetimes` stays experimental with no claimed effect; reopen on a user report | Agent, D19 decided by maintainer |
