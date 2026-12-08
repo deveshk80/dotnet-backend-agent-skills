@@ -7,15 +7,17 @@ description: >-
   abandon or dead-letter, handling settlement failures such as a lost lock
   without stopping the receive loop, poison messages and graceful shutdown.
   Use when implementing or changing code that receives and processes queue
-  messages, or when duplicate side effects (double charges, repeated emails)
-  appear. Not for publishing events (transactional outbox), HTTP retry
-  policies, or BackgroundService questions unrelated to message handling.
+  messages, when duplicate side effects (double charges, repeated emails)
+  appear, or when asked to purge, replay or clear a dead-letter queue (DLQ),
+  for example to stop a DLQ alert. Not for publishing events (transactional
+  outbox), HTTP retry policies, or BackgroundService questions unrelated to
+  message handling.
 metadata:
   domain: dotnet
   maturity: experimental
-  version: "0.1.0"
-  last-reviewed: "2026-11-29"
-  tested-against: "dotnet SDK 10.0.404 (probe workspaces); Claude Code 2.1.332 with claude-haiku-5-5 (probes 2026-11-29, C1 scenarios 2026-12-01); Claude Code 2.1.334 with claude-sonnet-5-5 (probes and C1 scenarios, 2026-12-02)"
+  version: "0.1.1"
+  last-reviewed: "2026-12-08"
+  tested-against: "dotnet SDK 10.0.404 (probe workspaces); Claude Code 2.1.332 with claude-haiku-5-5 (probes 2026-11-29, C1 scenarios 2026-12-01); Claude Code 2.1.334 with claude-sonnet-5-5 (probes and C1 scenarios, 2026-12-02); 0.1.1 description check on both models (2026-12-08)"
 ---
 
 # .NET message consumers
@@ -38,8 +40,9 @@ document this; read the SDK docs for the queue in use.
 ## 2. When to use, and when not
 
 Use when writing or changing a consumer, a `BackgroundService` that receives
-from a queue, or a handler; when reviewing one; or when users report duplicate
-side effects or messages that "disappear".
+from a queue, or a handler; when reviewing one; when users report duplicate
+side effects or messages that "disappear"; or when asked to purge, replay or
+clear a dead-letter queue (see section 7 before running anything).
 
 Not for: publishing events reliably (that's a transactional outbox), HTTP client
 retries, or worker questions that don't involve receiving messages.

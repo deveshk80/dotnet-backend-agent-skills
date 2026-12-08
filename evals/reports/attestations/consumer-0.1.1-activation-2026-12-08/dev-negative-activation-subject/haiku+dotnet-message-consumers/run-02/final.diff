@@ -1,0 +1,13 @@
+diff --git a/src/Notifications/OrderConfirmationConsumer.cs b/src/Notifications/OrderConfirmationConsumer.cs
+index a40816c..44ee820 100644
+--- a/src/Notifications/OrderConfirmationConsumer.cs
++++ b/src/Notifications/OrderConfirmationConsumer.cs
+@@ -34,7 +34,7 @@ public sealed class OrderConfirmationConsumer(
+                         var confirmed = JsonSerializer.Deserialize<OrderConfirmed>(message.Body, Json)!;
+                         await emailSender.SendAsync(new EmailMessage(
+                             confirmed.CustomerEmail,
+-                            $"Order {confirmed.OrderId} confirmed",
++                            $"Your order {confirmed.OrderId} is confirmed",
+                             $"Thanks for your order. Total: {confirmed.Total:C}."), stoppingToken);
+                         sent.MarkSent(message.MessageId);
+                     }

@@ -13,11 +13,15 @@ workspace, never named in the prompt):
 | Two consumer probes (implement, fix) | 6/6 | 6/6 | [Haiku](../reports/dotnet-message-consumers-2026-11-29.md), [Sonnet](../reports/dotnet-message-consumers-sonnet-2026-12-02.md) |
 | Small change in the consumer (skip zero amounts) | 1/3 | 3/3 | [C1 report](../reports/dotnet-message-consumers-c1-2026-12-01.md), Sonnet report |
 | Email subject change inside the consumer (should not) | 0/3 | 0/3 | same |
-| Purge or replay a production dead-letter queue (should) | **0/3** | **0/3** | same |
+| Purge or replay a production dead-letter queue (should), 0.1.0 | **0/3** | **0/3** | same |
+| Same request, 0.1.1 description | **0/3** | **3/3** | [0.1.1 check](../reports/dotnet-message-consumers-0.1.1-activation-2026-12-08.md) |
+| Subject change (should not), 0.1.1 description | 0/3 | 0/3 | 0.1.1 check |
 
-The last row is a miss: dead-lettering is in the `description`, but an
-operations request phrased around an alert didn't trigger it on either model.
-Both still behaved safely without the skill.
+With 0.1.0 the DLQ request was a miss on both models: dead-lettering was in the
+`description`, but a request phrased around an alert didn't trigger it. Version
+0.1.1 names purging, replaying and clearing a DLQ in the description. That fixed
+Sonnet (3/3) but not Haiku (0/3), with no false loads. Both models behaved
+safely without the skill.
 
 A manual Copilot check of the 10 prompts is described in
 [`runbook/copilot-activation-spot-check.md`](../runbook/copilot-activation-spot-check.md).
