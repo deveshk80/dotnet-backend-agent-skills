@@ -183,8 +183,10 @@ Stars and download counts are tracked but are not success criteria.
   and labelled.
 - **Usage**: headless runs use plan limits, so the runner caps itself (15 runs
   and $15 notional per invocation by default).
-- **Capacity**: single maintainer (Q2 open). The plan favours fewer, better
-  skills and a feedback loop over breadth.
+- **Capacity**: single maintainer with no time limit (Q2, answered
+  2026-12-09). Time is not the bottleneck: new skills wait for user reports
+  (D2), C4 waits for a reviewer (D5), and evaluation stays frozen (D16). The plan
+  still favours fewer, better skills and a feedback loop over breadth.
 
 ## Decisions needed from the maintainer
 
@@ -192,7 +194,7 @@ Stars and download counts are tracked but are not success criteria.
 |---|---|---|
 | — | ~~D9 distribution~~ **decided 2026-11-28: Claude Code plugin marketplace + copy guides, pinned to release tags** | A2, A3 |
 | — | ~~D10 release model~~ **decided 2026-11-28: SemVer per skill + repository tags** | A8 |
-| Q2 | Weekly capacity | Phase dates |
+| — | ~~Q2 weekly capacity~~ **answered 2026-12-09: no time limit** | Phase dates |
 | — | ~~Allow `guardrails.md` snippets~~ **approved 2026-11-28 (D13)** | A4 |
 
 ## Explicit non-goals for now

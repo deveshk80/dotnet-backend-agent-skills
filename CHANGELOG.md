@@ -9,6 +9,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 - Docs: record the v0.2.2 release and its GitHub install test.
 - Evals: the DLQ purge scenario's helper script no longer tells the agent it is an evaluation fixture.
 - Docs: close roadmap B4 (D19); `dotnet-di-lifetimes` stays experimental with no claimed effect.
+- Docs: record Q2 (maintainer capacity: no time limit).
 
 ## [0.2.2] - 2026-12-09
 
