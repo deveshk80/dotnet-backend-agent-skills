@@ -9,7 +9,7 @@
     {
       "name": "dotnet-reliability",
       "description": "Skills that help coding agents get .NET backend reliability right: dotnet-message-consumers and dotnet-di-lifetimes (both experimental).",
-      "version": "0.2.0",
+      "version": "0.2.2",
       "category": "development",
       "keywords": [
         "dotnet",
@@ -26,7 +26,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/deveshk80/dotnet-backend-agent-skills.git",
-        "ref": "v0.2.0"
+        "ref": "v0.2.2"
       },
       "skills": [
         "./skills/dotnet-message-consumers",

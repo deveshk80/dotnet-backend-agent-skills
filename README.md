@@ -65,7 +65,7 @@ important rules are also available as a short snippet for `CLAUDE.md`,
 ([`guardrails.md`](skills/dotnet-message-consumers/guardrails.md)) and DI lifetimes
 ([`guardrails.md`](skills/dotnet-di-lifetimes/guardrails.md)).
 
-Installs are pinned to the `v0.2.0` release, so new changes reach you only when you update.
+Installs are pinned to the `v0.2.2` release, so new changes reach you only when you update.
 
 ## Does it help? What we measured
 
