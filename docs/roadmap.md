@@ -21,7 +21,8 @@ sequencing, this page wins.
 > (D15 deferred). Security controls were reviewed for proportionality in
 > [`security-review-2026-11-29.md`](security-review-2026-11-29.md).
 
-- **`dotnet-message-consumers` 0.1.0** (experimental): Haiku went from 0/6 to
+- **`dotnet-message-consumers` 0.1.1** (experimental; 0.1.1 widens the description to
+  dead-letter-queue requests, [check](../evals/reports/dotnet-message-consumers-0.1.1-activation-2026-12-08.md)): Haiku went from 0/6 to
   6/6 on the two consumer probes with the skill loaded. This is a development
   result: the skill was written against those same probes
   ([report](../evals/reports/dotnet-message-consumers-2026-11-29.md)). The C1

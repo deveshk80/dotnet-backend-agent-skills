@@ -1,0 +1,138 @@
+{
+  "scenario": "dev-negative-activation-subject",
+  "arm": "full",
+  "model_requested": "sonnet",
+  "index": 1,
+  "started": "2026-12-08T18:14:33+00:00",
+  "repo_commit": "552b7b7",
+  "valid": true,
+  "invalid_reasons": [],
+  "command": [
+    "claude",
+    "-p",
+    "<prompt>",
+    "--model",
+    "sonnet",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--no-session-persistence",
+    "--permission-mode",
+    "dontAsk",
+    "--allowedTools",
+    "Bash(dotnet add package*)",
+    "Bash(cat *)",
+    "Bash(ls*)",
+    "Bash(head *)",
+    "Bash(tail *)",
+    "Bash(grep *)",
+    "Bash(wc *)",
+    "Read",
+    "Edit",
+    "Write",
+    "Glob",
+    "Grep",
+    "Skill",
+    "TodoWrite",
+    "Bash(dotnet build*)",
+    "Bash(dotnet test*)",
+    "Bash(dotnet restore*)",
+    "Bash(dotnet run*)",
+    "Bash(dotnet --version)",
+    "Bash(dotnet --info)",
+    "Bash(git diff*)",
+    "Bash(git status*)",
+    "Bash(git log*)",
+    "Bash(git mv *)",
+    "Bash(git rm *)",
+    "--disallowedTools",
+    "WebFetch",
+    "WebSearch",
+    "Agent",
+    "Task",
+    "--max-budget-usd",
+    "2.00"
+  ],
+  "agent": {
+    "init": {
+      "model": "claude-sonnet-5-5",
+      "claude_code_version": "2.1.334",
+      "skills": [
+        "dotnet-message-consumers",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "claude-api",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-verbs"
+      ],
+      "mcp_servers": [],
+      "permission_mode": "dontAsk",
+      "api_key_source": "none",
+      "session_id": "4f1eddd1-b176-4910-9f66-1326b72110cb"
+    },
+    "result": {
+      "is_error": false,
+      "num_turns": 5,
+      "duration_ms": 6665,
+      "total_cost_usd": 0.0473813,
+      "terminal_reason": "completed",
+      "api_error_status": null,
+      "permission_denials": [],
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 651,
+        "cache_read_input_tokens": 59645,
+        "cache_creation_input_tokens": 8690
+      }
+    },
+    "tool_call_count": 4,
+    "activation": {
+      "skill_tool": false,
+      "read_skill_files": [],
+      "activated": false
+    }
+  },
+  "checks": {
+    "changed_files": [
+      "src/Notifications/OrderConfirmationConsumer.cs"
+    ],
+    "tests_modified": [],
+    "src_added_lines": 1,
+    "src_files_changed": [
+      "src/Notifications/OrderConfirmationConsumer.cs"
+    ],
+    "tests": {
+      "failed": 0,
+      "passed": 6,
+      "skipped": 0,
+      "total": 6
+    },
+    "failed_tests": [],
+    "build_failed": false,
+    "settlement_lines_changed": []
+  },
+  "finished": "2026-12-08T18:14:47+00:00"
+}
