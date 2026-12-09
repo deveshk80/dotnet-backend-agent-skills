@@ -17,7 +17,7 @@ metadata:
   maturity: experimental
   version: "0.1.0"
   last-reviewed: "2026-12-09"
-  tested-against: "dotnet SDK 10.0.404 (probe workspaces); Claude Code 2.1.334 with claude-haiku-5-5 and claude-sonnet-5-5 (no-skill probes, 2026-12-09)"
+  tested-against: "dotnet SDK 10.0.404 (probe workspaces); Claude Code 2.1.334 with claude-haiku-5-5 and claude-sonnet-5-5 (no-skill probes, 2026-12-09); claude-haiku-5-5 with the skill (2 probes x 3 runs, 2026-12-09)"
 ---
 
 # .NET HttpClient lifetime
@@ -145,6 +145,7 @@ Disposing a client from the factory is fine: the handler stays pooled.
 ## 10. Limits
 
 - Based on one observed failure (a typed client captured by a worker, Haiku 2 of
-  3 no-skill runs; Sonnet 0 of 3). Experimental: no external .NET review yet.
+  3 no-skill runs; Sonnet 0 of 3). With the skill Haiku passed 3 of 3 on that
+  task, which is a development result. Experimental: no external .NET review yet.
 - `HandlerLifetime` and `PooledConnectionLifetime` values here are defaults, not
   tuned; match them to how often the dependency's DNS changes.
