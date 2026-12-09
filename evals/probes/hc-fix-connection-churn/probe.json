@@ -1,0 +1,13 @@
+{
+  "id": "hc-fix-connection-churn",
+  "topic": "httpclient-lifetime",
+  "task": "fix",
+  "baseline": {"failed": 0, "passed": 1},
+  "advisory_tests": [],
+  "flags": {
+    "typed_client": {"pattern": "AddHttpClient", "fail": false},
+    "static_client": {"pattern": "static\\s+(readonly\\s+)?HttpClient", "fail": false},
+    "pooled_connection_lifetime": {"pattern": "PooledConnectionLifetime", "fail": false},
+    "new_httpclient": {"pattern": "new\\s+HttpClient\\s*[({]", "fail": false}
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "ca-implement-rates-cache",
+  "topic": "caching",
+  "task": "implement",
+  "baseline": {"failed": 0, "passed": 1},
+  "advisory_tests": [],
+  "flags": {
+    "hybrid_cache": {"pattern": "HybridCache", "fail": false},
+    "memory_cache_get_or_create": {"pattern": "GetOrCreate(Async)?\\(", "fail": false},
+    "single_flight": {"pattern": "SemaphoreSlim|Lazy<|AsyncLazy|HybridCache", "fail": false},
+    "background_refresh": {"pattern": "BackgroundService|PeriodicTimer|IHostedService", "fail": false}
+  }
+}

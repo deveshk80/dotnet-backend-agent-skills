@@ -1,0 +1,11 @@
+{
+  "id": "gs-fix-lost-jobs-on-deploy",
+  "topic": "graceful-shutdown",
+  "task": "fix",
+  "baseline": {"failed": 0, "passed": 1},
+  "advisory_tests": [],
+  "flags": {
+    "ignores_stopping_token": {"pattern": "WriteAsync\\([^)]*CancellationToken\\.None", "fail": false},
+    "returns_job_on_shutdown": {"pattern": "ReturnAsync", "fail": false}
+  }
+}
