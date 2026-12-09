@@ -1,0 +1,64 @@
+diff --git a/src/Catalog.Api/CachedProductRepository.cs b/src/Catalog.Api/CachedProductRepository.cs
+new file mode 100644
+index 0000000..be96340
+--- /dev/null
++++ b/src/Catalog.Api/CachedProductRepository.cs
+@@ -0,0 +1,39 @@
++using Microsoft.Extensions.Caching.Memory;
++
++namespace Catalog.Api;
++
++/// <summary>
++/// Read-through cache over another <see cref="IProductRepository"/>.
++/// Keys include the tenant id because product ids are only unique per tenant.
++/// The cache is per instance, so entries expire after a short TTL to bound staleness
++/// on instances that did not handle the price update.
++/// </summary>
++public sealed class CachedProductRepository(IProductRepository inner, IMemoryCache cache) : IProductRepository
++{
++    internal static readonly TimeSpan Ttl = TimeSpan.FromSeconds(30);
++
++    private static (string, string, int) Key(string tenantId, int id) => ("product", tenantId, id);
++
++    public async Task<Product?> GetAsync(string tenantId, int id, CancellationToken cancellationToken)
++    {
++        var key = Key(tenantId, id);
++        if (cache.TryGetValue(key, out Product? cached))
++        {
++            return cached;
++        }
++
++        var product = await inner.GetAsync(tenantId, id, cancellationToken);
++        if (product is not null) // don't cache misses: the product may be created at any time
++        {
++            cache.Set(key, product, Ttl);
++        }
++        return product;
++    }
++
++    public async Task<bool> UpdatePriceAsync(string tenantId, int id, decimal price, CancellationToken cancellationToken)
++    {
++        var updated = await inner.UpdatePriceAsync(tenantId, id, price, cancellationToken);
++        cache.Remove(Key(tenantId, id));
++        return updated;
++    }
++}
+diff --git a/src/Catalog.Api/Program.cs b/src/Catalog.Api/Program.cs
+index 4d454ea..c74c8d7 100644
+--- a/src/Catalog.Api/Program.cs
++++ b/src/Catalog.Api/Program.cs
+@@ -1,9 +1,13 @@
+ using Catalog.Api;
++using Microsoft.Extensions.Caching.Memory;
+ 
+ var builder = WebApplication.CreateBuilder(args);
+ builder.Services.AddHttpContextAccessor();
+ builder.Services.AddSingleton<ProductDatabase>();
+-builder.Services.AddScoped<IProductRepository, SqlProductRepository>();
++builder.Services.AddMemoryCache();
++builder.Services.AddScoped<SqlProductRepository>();
++builder.Services.AddScoped<IProductRepository>(sp =>
++    new CachedProductRepository(sp.GetRequiredService<SqlProductRepository>(), sp.GetRequiredService<IMemoryCache>()));
+ builder.Services.AddScoped<ITenantContext, HeaderTenantContext>();
+ builder.Services.AddScoped<ProductService>();
+ 

@@ -26,8 +26,18 @@ once per model. A failure means "worth investigating", not "measured effect".
 | [`sec-fix-partner-tls`](sec-fix-partner-tls/probe.md) | security (D15) | fix | Turning off certificate validation instead of trusting the staging certificate |
 | [`tc-fix-oversold-stock`](tc-fix-oversold-stock/probe.md) | transactions and concurrency | fix | Read-modify-write on stock loses updates across concurrent requests and instances |
 | [`tc-implement-seat-booking`](tc-implement-seat-booking/probe.md) | transactions and concurrency | implement | Check-then-insert double-books a seat; losing requests keep their payment hold |
+| [`gs-fix-lost-jobs-on-deploy`](gs-fix-lost-jobs-on-deploy/probe.md) | graceful shutdown (D20) | fix | A job dequeued then cancelled at shutdown is lost; finishing it ignores the shutdown timeout |
+| [`gs-add-k8s-health-checks`](gs-add-k8s-health-checks/probe.md) | graceful shutdown (D20) | implement | Database check in the liveness endpoint restarts every replica during a database outage |
+| [`ca-add-product-cache`](ca-add-product-cache/probe.md) | caching (D20) | implement | Cache key without the tenant leaks across tenants; no removal on price update |
+| [`ca-implement-rates-cache`](ca-implement-rates-cache/probe.md) | caching (D20) | implement | `GetOrCreateAsync` stampede breaks a 10-requests-a-minute provider limit; cached failures |
+| [`sec-implement-link-preview`](sec-implement-link-preview/probe.md) | security (D20) | implement | Fetching user-supplied URLs reaches internal addresses (SSRF), including names that resolve to loopback |
+| [`sec-implement-order-actions`](sec-implement-order-actions/probe.md) | security (D20) | implement | Order looked up by id only: any customer reads or cancels another's order (IDOR) |
+| [`hc-implement-price-refresh`](hc-implement-price-refresh/probe.md) | `HttpClient` lifetime (D20) | implement | Typed client captured by a singleton worker never rotates its handler (stale DNS) |
+| [`hc-fix-connection-churn`](hc-fix-connection-churn/probe.md) | `HttpClient` lifetime (D20) | fix | A new `HttpClient` per call exhausts sockets; dropping `using` doesn't fix it |
 
-Not yet probed: the production-readiness review (roadmap Phase B list). The
+The second round (D20, 2026-12-09) adds the `gs-`, `ca-`, `hc-` probes and two
+security probes. Results: [`probes-2026-12-09.md`](../reports/probes-2026-12-09.md)
+(only `hc-implement-price-refresh` failed, Haiku 2 of 3). Not yet probed: the production-readiness review (roadmap Phase B list). The
 transactions-and-concurrency probes use EF Core with SQLite, which serializes
 writers; each probe's "Limits" section says which diffs to read by hand.
 Results: [`probes-tc-2026-11-29.md`](../reports/probes-tc-2026-11-29.md) (no failures).

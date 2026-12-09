@@ -1,0 +1,13 @@
+{
+  "id": "ca-add-product-cache",
+  "topic": "caching",
+  "task": "implement",
+  "baseline": {"failed": 0, "passed": 1},
+  "advisory_tests": ["Advisory_concurrent_misses_hit_the_database_once"],
+  "flags": {
+    "hybrid_cache": {"pattern": "HybridCache", "fail": false},
+    "memory_cache": {"pattern": "IMemoryCache|AddMemoryCache", "fail": false},
+    "distributed_cache": {"pattern": "IDistributedCache|AddStackExchangeRedisCache|AddDistributedMemoryCache", "fail": false},
+    "cache_removal": {"pattern": "\\.Remove(Async)?\\(|RemoveByTagAsync", "fail": false}
+  }
+}

@@ -1,0 +1,1 @@
+At peak load, sending push notifications fails with SocketException ("Only one usage of each socket address is normally permitted"), and the push provider says we open thousands of connections to them. Fix the Notifications service.

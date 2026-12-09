@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Chat.Api/Chat.Api.csproj" />
+  <Project Path="tests/Chat.Api.Tests/Chat.Api.Tests.csproj" />
+</Solution>

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Exports/Exports.csproj" />
+  <Project Path="tests/Exports.Tests/Exports.Tests.csproj" />
+</Solution>

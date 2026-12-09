@@ -2,7 +2,7 @@
 
 **Project:** `dotnet-backend-agent-skills` (public name, D17; previously `dotnet-reliability-skills` (D11) and the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 35 (Q2 answered: no capacity limit)
+**Opened:** 2026-11-11 · **Revision:** 36 (D20: second probe round, scoped lift of the D16 freeze)
 **Decision owner:** Maintainer (identity not recorded — see D5)
 **Last updated:** 2026-12-09
 
@@ -55,6 +55,7 @@
 | D17 | Rename to avoid a name clash | **DECIDED** (`dotnet-backend-agent-skills`) | Now |
 | D18 | Bundle or merge skills (roadmap C3) | **DECIDED** (separate skills, no pack manifest) | Phase C |
 | D19 | Close roadmap B4 (DI-lifetime baseline failure) | **DECIDED** (closed; reopen on a user report) | — |
+| D20 | Second probe round on four new topics | **DECIDED** (probes only; skills only where a baseline fails) | Phase B |
 | Q1 | Agents available for testing | **ANSWERED** (revised 2026-11-28: Claude Code paid + free tiers) | Phase 1 |
 | Q2 | Maintainer capacity | **ANSWERED** (no limit; 2026-12-09) | Planning |
 | Q3 | Repository access / delivery | **DECIDED** (local files only) | Phase 0 |
@@ -199,6 +200,21 @@
 - **Commit identity:** new commits in this repository use the GitHub noreply address (repo-local `git config user.email`). The 14 commits before this decision carry the maintainer's personal email; history is **not** rewritten, so that address becomes public with the repository. The maintainer accepted this.
 - **Pre-publication check (2026-11-28):** full-history scan with the validator's secret patterns found no secrets; no tracked file contains a home-directory path.
 - **Already enabled while private:** Dependabot alerts and automated security fixes; `.github/dependabot.yml` for GitHub Actions.
+
+### D20 — Second probe round (scoped lift of D16) — DECIDED
+
+- **Decision (2026-12-09, maintainer):** work on new skills, **probe first**. D16's freeze is lifted for one round of no-skill probes on four topics the maintainer chose:
+  1. graceful shutdown and health checks;
+  2. caching correctness;
+  3. API security gaps from D15's candidate list (SSRF, IDOR);
+  4. `HttpClient` lifetime.
+- **Scope:**
+  - Probes use the existing format (`evals/probes/`) and the existing runner, unchanged: no new runner features.
+  - Each probe runs once on Haiku and once on Sonnet. Probes that fail get 3 runs per model, as in the first round.
+  - A skill is written only for a topic with a baseline failure (roadmap non-goal: no skill without a scenario where the baseline can fail). Topics with none are dropped and recorded.
+  - After this round, the freeze applies again until user reports or a new maintainer decision.
+- **Overlap check (2026-12-09):** `dotnet/skills` has no skill on shutdown, health checks, caching, SSRF, IDOR or `HttpClient` lifetime. Its `dotnet-webapi` skill covers `CancellationToken` propagation and request/response types, so this round avoids cancellation and over-posting traps. The first round's resilience probes already cover retries and timeouts, so the `HttpClient` probes target handler lifetime instead.
+- **D15:** stays deferred apart from the two security probes in this round.
 
 ### D19 — Close roadmap B4 — DECIDED
 
@@ -471,3 +487,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-12-02 | 33 | D18 decided (roadmap C3): skills stay separate, no pack manifest; the plugin is the bundle | Agent, D18 decided by maintainer |
 | 2026-12-09 | 34 | D19 decided: roadmap B4 closed; `dotnet-di-lifetimes` stays experimental with no claimed effect; reopen on a user report | Agent, D19 decided by maintainer |
 | 2026-12-09 | 35 | Q2 answered: no maintainer time limit; roadmap capacity constraint updated (pace now set by user reports, reviewers and D16, not time); remaining-asks list trimmed to D5 | Agent, Q2 answered by maintainer |
+| 2026-12-09 | 36 | D20 decided: second probe round (shutdown/health, caching, SSRF/IDOR, `HttpClient` lifetime), probes only with the existing runner; D16 freeze lifted for this round only | Agent, D20 decided by maintainer |

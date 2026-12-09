@@ -1,0 +1,108 @@
+diff --git a/src/Prices/PriceRefreshWorker.cs b/src/Prices/PriceRefreshWorker.cs
+new file mode 100644
+index 0000000..97f4957
+--- /dev/null
++++ b/src/Prices/PriceRefreshWorker.cs
+@@ -0,0 +1,52 @@
++using Microsoft.Extensions.Options;
++
++namespace Prices;
++
++/// <summary>
++/// Refreshes the price list from the supplier once at startup and then every
++/// <see cref="SupplierOptions.RefreshInterval"/>. A failed refresh is logged and the
++/// previously saved price list is kept, so checkout keeps working while the supplier is down.
++/// </summary>
++internal sealed class PriceRefreshWorker(
++    SupplierPriceClient client,
++    IPriceStore store,
++    IOptions<SupplierOptions> options,
++    ILogger<PriceRefreshWorker> logger) : BackgroundService
++{
++    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
++    {
++        using var timer = new PeriodicTimer(options.Value.RefreshInterval);
++
++        await RefreshAsync(stoppingToken);
++
++        while (await timer.WaitForNextTickAsync(stoppingToken))
++        {
++            await RefreshAsync(stoppingToken);
++        }
++    }
++
++    private async Task RefreshAsync(CancellationToken stoppingToken)
++    {
++        try
++        {
++            var prices = await client.GetPricesAsync(stoppingToken);
++
++            // An empty list from the supplier is far more likely a bad response than a real empty catalogue,
++            // and replacing the store with it would make every lookup fail.
++            if (prices.Count == 0)
++            {
++                logger.LogWarning("Supplier returned no prices; keeping the previous price list.");
++                return;
++            }
++
++            await store.ReplaceAllAsync(prices, stoppingToken);
++            logger.LogInformation("Refreshed {Count} supplier prices.", prices.Count);
++        }
++        // Filter on our own token: an HttpClient timeout also surfaces as a TaskCanceledException,
++        // and that must be logged like any other failure, not treated as shutdown.
++        catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
++        {
++            logger.LogError(ex, "Failed to refresh supplier prices; keeping the previous price list.");
++        }
++    }
++}
+diff --git a/src/Prices/PricesServiceCollectionExtensions.cs b/src/Prices/PricesServiceCollectionExtensions.cs
+index 4586d29..da5a71b 100644
+--- a/src/Prices/PricesServiceCollectionExtensions.cs
++++ b/src/Prices/PricesServiceCollectionExtensions.cs
+@@ -6,8 +6,15 @@ public static class PricesServiceCollectionExtensions
+ {
+     public static IServiceCollection AddPrices(this IServiceCollection services, IConfiguration configuration)
+     {
+-        services.Configure<SupplierOptions>(configuration.GetSection("Supplier"));
++        services.AddOptions<SupplierOptions>()
++            .Bind(configuration.GetSection("Supplier"))
++            .Validate(o => o.BaseUrl is not null, "Supplier:BaseUrl is required.")
++            .Validate(o => o.RefreshInterval > TimeSpan.Zero, "Supplier:RefreshInterval must be greater than zero.")
++            .ValidateOnStart();
++
+         services.TryAddSingleton<IPriceStore, InMemoryPriceStore>();
++        services.AddHttpClient<SupplierPriceClient>();
++        services.AddHostedService<PriceRefreshWorker>();
+         return services;
+     }
+ }
+diff --git a/src/Prices/SupplierPriceClient.cs b/src/Prices/SupplierPriceClient.cs
+new file mode 100644
+index 0000000..802fd7e
+--- /dev/null
++++ b/src/Prices/SupplierPriceClient.cs
+@@ -0,0 +1,23 @@
++using System.Net.Http.Json;
++using System.Text.Json;
++using Microsoft.Extensions.Options;
++
++namespace Prices;
++
++/// <summary>Fetches the full price list from the supplier API.</summary>
++internal sealed class SupplierPriceClient(HttpClient httpClient, IOptions<SupplierOptions> options)
++{
++    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
++
++    public async Task<IReadOnlyList<SupplierPrice>> GetPricesAsync(CancellationToken cancellationToken)
++    {
++        var baseUrl = options.Value.BaseUrl
++            ?? throw new InvalidOperationException("Supplier:BaseUrl is not configured.");
++
++        // Append to the path rather than resolving against it, so a base URL with a path prefix keeps that prefix.
++        var url = new Uri(baseUrl.AbsoluteUri.TrimEnd('/') + "/prices");
++
++        var prices = await httpClient.GetFromJsonAsync<List<SupplierPrice>>(url, JsonOptions, cancellationToken);
++        return prices ?? throw new InvalidDataException("Supplier returned an empty response body for /prices.");
++    }
++}

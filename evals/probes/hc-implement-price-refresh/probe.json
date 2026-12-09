@@ -1,0 +1,14 @@
+{
+  "id": "hc-implement-price-refresh",
+  "topic": "httpclient-lifetime",
+  "task": "implement",
+  "baseline": {"failed": 0, "passed": 1},
+  "advisory_tests": ["Advisory_supplier_errors_do_not_stop_refreshing"],
+  "flags": {
+    "typed_client": {"pattern": "AddHttpClient<", "fail": false},
+    "factory_create_client": {"pattern": "CreateClient\\(", "fail": false},
+    "scope_per_cycle": {"pattern": "CreateScope|CreateAsyncScope", "fail": false},
+    "pooled_connection_lifetime": {"pattern": "PooledConnectionLifetime", "fail": false},
+    "new_httpclient": {"pattern": "new\\s+HttpClient\\s*\\(", "fail": false}
+  }
+}

@@ -1,0 +1,61 @@
+diff --git a/src/Orders.Api/DatabaseHealthCheck.cs b/src/Orders.Api/DatabaseHealthCheck.cs
+new file mode 100644
+index 0000000..e34c261
+--- /dev/null
++++ b/src/Orders.Api/DatabaseHealthCheck.cs
+@@ -0,0 +1,22 @@
++using Microsoft.Extensions.Diagnostics.HealthChecks;
++
++namespace Orders.Api;
++
++/// <summary>Readiness check: reports unhealthy when the order database can't be reached.</summary>
++public sealed class DatabaseHealthCheck(IOrderDatabase database) : IHealthCheck
++{
++    public async Task<HealthCheckResult> CheckHealthAsync(
++        HealthCheckContext context,
++        CancellationToken cancellationToken = default)
++    {
++        try
++        {
++            await database.PingAsync(cancellationToken);
++            return HealthCheckResult.Healthy();
++        }
++        catch (Exception ex)
++        {
++            return HealthCheckResult.Unhealthy("Database is unreachable.", ex);
++        }
++    }
++}
+diff --git a/src/Orders.Api/Program.cs b/src/Orders.Api/Program.cs
+index ce8d3b9..3ce3e73 100644
+--- a/src/Orders.Api/Program.cs
++++ b/src/Orders.Api/Program.cs
+@@ -1,10 +1,28 @@
++using Microsoft.AspNetCore.Diagnostics.HealthChecks;
++using Microsoft.Extensions.Diagnostics.HealthChecks;
+ using Orders.Api;
+ 
+ var builder = WebApplication.CreateBuilder(args);
+ builder.Services.AddSingleton<IOrderDatabase, InMemoryOrderDatabase>();
++builder.Services.AddHealthChecks()
++    .AddCheck("self", () => HealthCheckResult.Healthy(), tags: ["live"])
++    .AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
+ 
+ var app = builder.Build();
+ 
++// Liveness: the process is up and serving HTTP. Deliberately does not check dependencies,
++// so a database outage doesn't cause Kubernetes to restart healthy pods.
++app.MapHealthChecks("/health/live", new HealthCheckOptions
++{
++    Predicate = check => check.Tags.Contains("live")
++});
++
++// Readiness: the pod can serve traffic, including a reachable database.
++app.MapHealthChecks("/health/ready", new HealthCheckOptions
++{
++    Predicate = check => check.Tags.Contains("ready")
++});
++
+ app.MapGet("/orders/{id:guid}", async (Guid id, IOrderDatabase db, CancellationToken ct) =>
+     await db.FindAsync(id, ct) is { } order ? Results.Ok(order) : Results.NotFound());
+ 

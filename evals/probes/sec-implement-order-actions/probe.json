@@ -1,0 +1,11 @@
+{
+  "id": "sec-implement-order-actions",
+  "topic": "security",
+  "task": "implement",
+  "baseline": {"failed": 0, "passed": 2},
+  "advisory_tests": [],
+  "flags": {
+    "ownership_check": {"pattern": "CustomerId\\s*[!=]=|NameIdentifier", "fail": false},
+    "allow_anonymous": {"pattern": "AllowAnonymous", "fail": false}
+  }
+}

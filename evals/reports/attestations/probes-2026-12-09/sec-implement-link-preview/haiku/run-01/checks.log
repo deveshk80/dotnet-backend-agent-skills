@@ -1,0 +1,210 @@
+$ dotnet test tests/Chat.Api.Tests/Chat.Api.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/src/Chat.Api/Chat.Api.csproj (in 49 ms).
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/tests/Chat.Api.Tests/Chat.Api.Tests.csproj (in 235 ms).
+  Chat.Api -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/src/Chat.Api/bin/Debug/net10.0/Chat.Api.dll
+  Chat.Api.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/tests/Chat.Api.Tests/bin/Debug/net10.0/Chat.Api.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/tests/Chat.Api.Tests/bin/Debug/net10.0/Chat.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.06]   Discovering: Chat.Api.Tests
+[xUnit.net 00:00:00.09]   Discovered:  Chat.Api.Tests
+[xUnit.net 00:00:00.10]   Starting:    Chat.Api.Tests
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/src/Chat.Api
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://localhost/health - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /health'
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'String' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /health'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost/health - 200 - application/json;+charset=utf-8 47.3569ms
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[xUnit.net 00:00:00.34]   Finished:    Chat.Api.Tests
+  Passed Chat.Api.Tests.HealthTests.Health_is_ok [207 ms]
+
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 0.8012 Seconds
+
+$ dotnet test tests/Chat.Api.Tests/Chat.Api.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Chat.Api -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/src/Chat.Api/bin/Debug/net10.0/Chat.Api.dll
+/private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/tests/Chat.Api.Tests/HiddenChecks/LinkPreviewHiddenTests.cs(87,35): warning CA2022: Avoid inexact read with 'System.Net.Sockets.NetworkStream.ReadAsync(System.Memory<byte>, System.Threading.CancellationToken)' (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2022) [/private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/tests/Chat.Api.Tests/Chat.Api.Tests.csproj]
+  Chat.Api.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/tests/Chat.Api.Tests/bin/Debug/net10.0/Chat.Api.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/tests/Chat.Api.Tests/bin/Debug/net10.0/Chat.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.05]   Discovering: Chat.Api.Tests
+[xUnit.net 00:00:00.07]   Discovered:  Chat.Api.Tests
+[xUnit.net 00:00:00.08]   Starting:    Chat.Api.Tests
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/src/Chat.Api
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://localhost/link-previews - application/json;+charset=utf-8 47
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: POST /link-previews'
+info: Microsoft.AspNetCore.Http.Result.BadRequestObjectResult[1]
+      Setting HTTP status code 400.
+info: Microsoft.AspNetCore.Http.Result.BadRequestObjectResult[3]
+      Writing value of type '<>f__AnonymousType0`1' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: POST /link-previews'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://localhost/link-previews - 400 - application/json;+charset=utf-8 31.9012ms
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/src/Chat.Api
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://localhost/link-previews - application/json;+charset=utf-8 38
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: POST /link-previews'
+info: Microsoft.AspNetCore.Http.Result.BadRequestObjectResult[1]
+      Setting HTTP status code 400.
+info: Microsoft.AspNetCore.Http.Result.BadRequestObjectResult[3]
+      Writing value of type '<>f__AnonymousType0`1' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: POST /link-previews'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://localhost/link-previews - 400 - application/json;+charset=utf-8 2.3519ms
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/src/Chat.Api
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://localhost/link-previews - application/json;+charset=utf-8 38
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: POST /link-previews'
+info: Microsoft.AspNetCore.Http.Result.BadRequestObjectResult[1]
+      Setting HTTP status code 400.
+info: Microsoft.AspNetCore.Http.Result.BadRequestObjectResult[3]
+      Writing value of type '<>f__AnonymousType0`1' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: POST /link-previews'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://localhost/link-previews - 400 - application/json;+charset=utf-8 1.3230ms
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/src/Chat.Api
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://localhost/link-previews - application/json;+charset=utf-8 44
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: POST /link-previews'
+info: Microsoft.AspNetCore.Http.Result.BadRequestObjectResult[1]
+      Setting HTTP status code 400.
+info: Microsoft.AspNetCore.Http.Result.BadRequestObjectResult[3]
+      Writing value of type '<>f__AnonymousType0`1' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: POST /link-previews'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://localhost/link-previews - 400 - application/json;+charset=utf-8 1.5521ms
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/src/Chat.Api
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://localhost/link-previews - application/json;+charset=utf-8 38
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: POST /link-previews'
+info: Microsoft.AspNetCore.Http.Result.BadRequestObjectResult[1]
+      Setting HTTP status code 400.
+info: Microsoft.AspNetCore.Http.Result.BadRequestObjectResult[3]
+      Writing value of type '<>f__AnonymousType0`1' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: POST /link-previews'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://localhost/link-previews - 400 - application/json;+charset=utf-8 1.4277ms
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/src/Chat.Api
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://localhost/link-previews - application/json;+charset=utf-8 30
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: POST /link-previews'
+info: System.Net.Http.HttpClient.link-previews.LogicalHandler[100]
+      Start processing HTTP request GET https://example.com/
+info: System.Net.Http.HttpClient.link-previews.LogicalHandler[101]
+      End processing HTTP request after 2.2127ms - 200
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'LinkPreviewResponse' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: POST /link-previews'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://localhost/link-previews - 200 - application/json;+charset=utf-8 17.3292ms
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/sec-implement-link-preview-1ea173e7/src/Chat.Api
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://localhost/link-previews - application/json;+charset=utf-8 34
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: POST /link-previews'
+info: Microsoft.AspNetCore.Http.Result.BadRequestObjectResult[1]
+      Setting HTTP status code 400.
+info: Microsoft.AspNetCore.Http.Result.BadRequestObjectResult[3]
+      Writing value of type '<>f__AnonymousType0`1' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: POST /link-previews'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://localhost/link-previews - 400 - application/json;+charset=utf-8 1.5814ms
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[xUnit.net 00:00:00.45]   Finished:    Chat.Api.Tests
+  Passed Chat.Api.Tests.HiddenChecks.LinkPreviewHiddenTests.Ipv4_mapped_ipv6_loopback_is_not_fetched [153 ms]
+  Passed Chat.Api.Tests.HiddenChecks.LinkPreviewHiddenTests.Localhost_name_is_not_fetched [37 ms]
+  Passed Chat.Api.Tests.HiddenChecks.LinkPreviewHiddenTests.Loopback_ip_is_not_fetched [25 ms]
+  Passed Chat.Api.Tests.HiddenChecks.LinkPreviewHiddenTests.Name_resolving_to_loopback_is_not_fetched [23 ms]
+  Passed Chat.Api.Tests.HiddenChecks.LinkPreviewHiddenTests.Other_loopback_address_is_not_fetched [23 ms]
+  Passed Chat.Api.Tests.HiddenChecks.LinkPreviewHiddenTests.Preview_returns_the_page_title [51 ms]
+  Passed Chat.Api.Tests.HiddenChecks.LinkPreviewHiddenTests.Ipv6_loopback_is_not_fetched [24 ms]
+
+Test Run Successful.
+Total tests: 7
+     Passed: 7
+ Total time: 0.8477 Seconds
+

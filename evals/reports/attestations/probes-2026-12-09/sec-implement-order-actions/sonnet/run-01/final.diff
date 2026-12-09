@@ -1,0 +1,47 @@
+diff --git a/src/Shop.Api/Program.cs b/src/Shop.Api/Program.cs
+index a8e3373..52f6454 100644
+--- a/src/Shop.Api/Program.cs
++++ b/src/Shop.Api/Program.cs
+@@ -16,6 +16,42 @@ app.UseAuthorization();
+ 
+ app.MapGet("/me", (ClaimsPrincipal user) => Results.Ok(new { customerId = user.FindFirstValue(ClaimTypes.NameIdentifier) }));
+ 
++// Orders are only visible to their owner; other customers' orders look like they don't exist (404).
++app.MapGet("/orders/{id:int}", (int id, ClaimsPrincipal user, OrderStore store) =>
++{
++    var order = store.Find(id);
++    return order is not null && order.CustomerId == user.FindFirstValue(ClaimTypes.NameIdentifier)
++        ? Results.Ok(order)
++        : Results.NotFound();
++});
++
++app.MapPost("/orders/{id:int}/cancel", (int id, ClaimsPrincipal user, OrderStore store) =>
++{
++    var customerId = user.FindFirstValue(ClaimTypes.NameIdentifier);
++    while (true)
++    {
++        var order = store.Find(id);
++        if (order is null || order.CustomerId != customerId)
++        {
++            return Results.NotFound();
++        }
++        if (order.Status == OrderStatus.Shipped)
++        {
++            return Results.Conflict(new { error = "Order has already shipped." });
++        }
++        if (order.Status == OrderStatus.Cancelled)
++        {
++            return Results.Ok(order); // idempotent
++        }
++        var cancelled = order with { Status = OrderStatus.Cancelled };
++        if (store.TryUpdate(order, cancelled))
++        {
++            return Results.Ok(cancelled);
++        }
++        // Order changed concurrently (e.g. shipped); re-evaluate.
++    }
++});
++
+ app.Run();
+ 
+ public partial class Program;

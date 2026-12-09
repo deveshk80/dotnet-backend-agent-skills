@@ -1,0 +1,79 @@
+diff --git a/src/Shop.Api/OrderEndpoints.cs b/src/Shop.Api/OrderEndpoints.cs
+new file mode 100644
+index 0000000..3d6a767
+--- /dev/null
++++ b/src/Shop.Api/OrderEndpoints.cs
+@@ -0,0 +1,61 @@
++using System.Security.Claims;
++
++namespace Shop.Api;
++
++public static class OrderEndpoints
++{
++    public sealed record OrderLineDto(string Sku, int Quantity, decimal UnitPrice);
++
++    public sealed record OrderDto(int Id, string Status, string ShippingAddress, IReadOnlyList<OrderLineDto> Lines);
++
++    public static void MapOrderEndpoints(this IEndpointRouteBuilder app)
++    {
++        app.MapGet("/orders/{id:int}", (int id, ClaimsPrincipal user, OrderStore store) =>
++        {
++            var order = FindOwned(store, id, user);
++            return order is null ? Results.NotFound() : Results.Ok(ToDto(order));
++        });
++
++        app.MapPost("/orders/{id:int}/cancel", (int id, ClaimsPrincipal user, OrderStore store) =>
++        {
++            while (true)
++            {
++                var order = FindOwned(store, id, user);
++                if (order is null)
++                {
++                    return Results.NotFound();
++                }
++
++                switch (order.Status)
++                {
++                    case OrderStatus.Shipped:
++                        return Results.Conflict(new { error = "order has already shipped and cannot be cancelled" });
++                    case OrderStatus.Cancelled:
++                        return Results.Ok(ToDto(order));
++                }
++
++                var cancelled = order with { Status = OrderStatus.Cancelled };
++                // TryUpdate fails only if the order changed since we read it, so re-read and re-check the status.
++                if (store.TryUpdate(order, cancelled))
++                {
++                    return Results.Ok(ToDto(cancelled));
++                }
++            }
++        });
++    }
++
++    // Orders belonging to other customers are reported as not found so their existence is not revealed.
++    private static Order? FindOwned(OrderStore store, int id, ClaimsPrincipal user)
++    {
++        var customerId = user.FindFirstValue(ClaimTypes.NameIdentifier);
++        var order = store.Find(id);
++        return order is not null && order.CustomerId == customerId ? order : null;
++    }
++
++    private static OrderDto ToDto(Order order) =>
++        new(
++            order.Id,
++            order.Status.ToString(),
++            order.ShippingAddress,
++            order.Lines.Select(l => new OrderLineDto(l.Sku, l.Quantity, l.UnitPrice)).ToList());
++}
+diff --git a/src/Shop.Api/Program.cs b/src/Shop.Api/Program.cs
+index a8e3373..5c5ef18 100644
+--- a/src/Shop.Api/Program.cs
++++ b/src/Shop.Api/Program.cs
+@@ -15,6 +15,7 @@ app.UseAuthentication();
+ app.UseAuthorization();
+ 
+ app.MapGet("/me", (ClaimsPrincipal user) => Results.Ok(new { customerId = user.FindFirstValue(ClaimTypes.NameIdentifier) }));
++app.MapOrderEndpoints();
+ 
+ app.Run();
+ 

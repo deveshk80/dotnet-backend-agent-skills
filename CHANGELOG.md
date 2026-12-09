@@ -11,6 +11,10 @@ All notable changes to this project are documented here. Format based on [Keep a
 - Docs: close roadmap B4 (D19); `dotnet-di-lifetimes` stays experimental with no claimed effect.
 - Docs: record Q2 (maintainer capacity: no time limit).
 
+### Added
+
+- Evals: second probe round (D20): eight no-skill probes on graceful shutdown and health checks, caching, SSRF and IDOR, and `HttpClient` lifetime. Run on Haiku and Sonnet ([report](evals/reports/probes-2026-12-09.md)): only `HttpClient` lifetime failed (Haiku 2 of 3 on a captured client); the other three topics are dropped.
+
 ## [0.2.2] - 2026-12-09
 
 Ships `dotnet-message-consumers` 0.1.1. The Claude Code marketplace pin moves from `v0.2.0` to `v0.2.2`, and `plugin.json` (Copilot CLI) to 0.2.2. Also includes the Phase C evaluations (C1 scenarios, Sonnet) and decision D18.

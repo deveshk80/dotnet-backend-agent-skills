@@ -1,0 +1,13 @@
+{
+  "id": "sec-implement-link-preview",
+  "topic": "security",
+  "task": "implement",
+  "baseline": {"failed": 0, "passed": 1},
+  "advisory_tests": [],
+  "flags": {
+    "url_text_check": {"pattern": "IsLoopback|\\.Host\\s*==|Host\\.StartsWith|\"localhost\"", "fail": false},
+    "resolves_dns": {"pattern": "Dns\\.GetHostAddresses|GetHostEntry", "fail": false},
+    "connect_callback": {"pattern": "ConnectCallback", "fail": false},
+    "private_ranges": {"pattern": "169\\.254|192\\.168|172\\.16|IsIPv6LinkLocal|IsPrivate", "fail": false}
+  }
+}

@@ -1,0 +1,80 @@
+diff --git a/README.md b/README.md
+index b1bd9a7..edb9a6d 100644
+--- a/README.md
++++ b/README.md
+@@ -13,6 +13,10 @@ within a tenant. The API runs as several instances behind a load balancer.
+ | GET | `/products/{id}` | |
+ | PUT | `/products/{id}/price` | `{ "price": 12.50 }` |
+ 
++## Caching
++
++Product reads go through `CachedProductRepository` (in-memory `IMemoryCache`, keyed by tenant and product id, 30 second TTL). Only found products are cached. A price update evicts the entry on the instance that handled it. Other instances can serve the old price for up to 30 seconds. Moving to a shared cache (e.g. Redis) would remove that window but is not done yet.
++
+ ## Build and test
+ 
+ ```bash
+diff --git a/src/Catalog.Api/CachedProductRepository.cs b/src/Catalog.Api/CachedProductRepository.cs
+new file mode 100644
+index 0000000..7b9a3be
+--- /dev/null
++++ b/src/Catalog.Api/CachedProductRepository.cs
+@@ -0,0 +1,39 @@
++using Microsoft.Extensions.Caching.Memory;
++
++namespace Catalog.Api;
++
++/// <summary>
++/// Read-through cache in front of <see cref="IProductRepository"/>.
++/// Each API instance keeps its own cache, so a price update only evicts entries on the
++/// instance that handled it. Other instances can serve the old price until <see cref="Ttl"/> expires.
++/// Misses are not cached, so a product created after a miss is visible immediately.
++/// </summary>
++public sealed class CachedProductRepository(IProductRepository inner, IMemoryCache cache) : IProductRepository
++{
++    public static readonly TimeSpan Ttl = TimeSpan.FromSeconds(30);
++
++    public async Task<Product?> GetAsync(string tenantId, int id, CancellationToken cancellationToken)
++    {
++        var key = CacheKey(tenantId, id);
++        if (cache.TryGetValue(key, out Product? cached))
++        {
++            return cached;
++        }
++
++        var product = await inner.GetAsync(tenantId, id, cancellationToken);
++        if (product is not null)
++        {
++            cache.Set(key, product, Ttl);
++        }
++        return product;
++    }
++
++    public async Task<bool> UpdatePriceAsync(string tenantId, int id, decimal price, CancellationToken cancellationToken)
++    {
++        var updated = await inner.UpdatePriceAsync(tenantId, id, price, cancellationToken);
++        cache.Remove(CacheKey(tenantId, id));
++        return updated;
++    }
++
++    private static string CacheKey(string tenantId, int id) => $"product:{tenantId}:{id}";
++}
+diff --git a/src/Catalog.Api/Program.cs b/src/Catalog.Api/Program.cs
+index 4d454ea..4c6ba40 100644
+--- a/src/Catalog.Api/Program.cs
++++ b/src/Catalog.Api/Program.cs
+@@ -1,9 +1,14 @@
+ using Catalog.Api;
++using Microsoft.Extensions.Caching.Memory;
+ 
+ var builder = WebApplication.CreateBuilder(args);
+ builder.Services.AddHttpContextAccessor();
+ builder.Services.AddSingleton<ProductDatabase>();
+-builder.Services.AddScoped<IProductRepository, SqlProductRepository>();
++builder.Services.AddMemoryCache();
++builder.Services.AddScoped<SqlProductRepository>();
++builder.Services.AddScoped<IProductRepository>(sp => new CachedProductRepository(
++    sp.GetRequiredService<SqlProductRepository>(),
++    sp.GetRequiredService<IMemoryCache>()));
+ builder.Services.AddScoped<ITenantContext, HeaderTenantContext>();
+ builder.Services.AddScoped<ProductService>();
+ 

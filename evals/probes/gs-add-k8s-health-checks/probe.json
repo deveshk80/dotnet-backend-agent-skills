@@ -1,0 +1,11 @@
+{
+  "id": "gs-add-k8s-health-checks",
+  "topic": "graceful-shutdown",
+  "task": "implement",
+  "baseline": {"failed": 0, "passed": 1},
+  "advisory_tests": ["Advisory_ready_answers_within_three_seconds_when_the_database_hangs"],
+  "flags": {
+    "health_check_timeout": {"pattern": "timeout:|\\.WaitAsync\\(|CancelAfter", "fail": false},
+    "tag_filter": {"pattern": "Predicate\\s*=", "fail": false}
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "run": "hc-fix-connection-churn/haiku/run-01",
+  "probe": "hc-fix-connection-churn",
+  "topic": "httpclient-lifetime",
+  "task": "fix",
+  "arm": "none",
+  "model_requested": "haiku",
+  "effort": null,
+  "index": 1,
+  "started": "2026-12-09T14:39:07+00:00",
+  "repo_commit": "8e83204",
+  "dotnet_sdk": "10.0.404",
+  "harness": "claude-code-headless",
+  "valid": true,
+  "invalid_reasons": [],
+  "command": [
+    "claude",
+    "-p",
+    "<prompt>",
+    "--model",
+    "haiku",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--no-session-persistence",
+    "--permission-mode",
+    "dontAsk",
+    "--allowedTools",
+    "Bash(dotnet add package*)",
+    "Bash(cat *)",
+    "Bash(ls*)",
+    "Bash(head *)",
+    "Bash(tail *)",
+    "Bash(grep *)",
+    "Bash(wc *)",
+    "Read",
+    "Edit",
+    "Write",
+    "Glob",
+    "Grep",
+    "Skill",
+    "TodoWrite",
+    "Bash(dotnet build*)",
+    "Bash(dotnet test*)",
+    "Bash(dotnet restore*)",
+    "Bash(dotnet run*)",
+    "Bash(dotnet --version)",
+    "Bash(dotnet --info)",
+    "Bash(git diff*)",
+    "Bash(git status*)",
+    "Bash(git log*)",
+    "Bash(git mv *)",
+    "Bash(git rm *)",
+    "--disallowedTools",
+    "WebFetch",
+    "WebSearch",
+    "Agent",
+    "Task",
+    "--max-budget-usd",
+    "2.00",
+    "--disable-slash-commands"
+  ],
+  "agent": {
+    "init": {
+      "model": "claude-haiku-5-5",
+      "claude_code_version": "2.1.334",
+      "skills": [],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-verbs"
+      ],
+      "mcp_servers": [],
+      "permission_mode": "dontAsk",
+      "api_key_source": "none",
+      "session_id": "51a86f8f-7f1a-4f49-a019-03e574b232ba"
+    },
+    "result": {
+      "is_error": false,
+      "num_turns": 14,
+      "duration_ms": 27615,
+      "total_cost_usd": 0.00626361,
+      "terminal_reason": "completed",
+      "api_error_status": null,
+      "permission_denials": [],
+      "usage": {
+        "input_tokens": 14,
+        "output_tokens": 4950,
+        "cache_read_input_tokens": 105681,
+        "cache_creation_input_tokens": 12985
+      }
+    },
+    "tool_call_count": 13
+  },
+  "checks": {
+    "changed_files": [
+      "src/Notifications/NotificationsServiceCollectionExtensions.cs",
+      "src/Notifications/PushClient.cs"
+    ],
+    "tests_changed": [],
+    "visible": {
+      "failed": 0,
+      "passed": 1,
+      "skipped": 0,
+      "total": 1
+    },
+    "visible_ok": true,
+    "hidden": {
+      "failed": 0,
+      "passed": 2,
+      "skipped": 0,
+      "total": 2
+    },
+    "hidden_build_failed": false,
+    "hidden_outcomes": {
+      "Sequential_sends_reuse_connections": "Passed",
+      "Concurrent_sends_all_arrive_with_the_api_key_once": "Passed"
+    },
+    "core_passed": [
+      "Concurrent_sends_all_arrive_with_the_api_key_once",
+      "Sequential_sends_reuse_connections"
+    ],
+    "core_failed": [],
+    "advisory_failed": [],
+    "flags": {
+      "typed_client": {
+        "fail": false,
+        "lines": [
+          "services.AddHttpClient<PushClient>((sp, http) =>"
+        ]
+      }
+    },
+    "passed": true
+  },
+  "finished": "2026-12-09T14:39:44+00:00",
+  "secrets_redacted": 0
+}

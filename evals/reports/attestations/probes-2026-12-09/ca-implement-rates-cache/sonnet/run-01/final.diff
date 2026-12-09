@@ -1,0 +1,81 @@
+diff --git a/src/Pricing.Api/Fx.cs b/src/Pricing.Api/Fx.cs
+index fcfd02c..c9591d6 100644
+--- a/src/Pricing.Api/Fx.cs
++++ b/src/Pricing.Api/Fx.cs
+@@ -37,11 +37,61 @@ public sealed class FxRatesClient
+     }
+ }
+ 
+-public sealed class QuoteService(FxRatesClient fx)
++/// <summary>
++/// Caches provider rates so quote traffic doesn't hit the provider's rate limit. Rates are refreshed
++/// after <see cref="RefreshAfter"/> (the provider publishes once a minute); concurrent callers share one
++/// request. If a refresh fails, rates up to <see cref="MaxAge"/> old (the most a quote may use) are
++/// served; beyond that the failure propagates.
++/// </summary>
++public sealed class CachedFxRates(FxRatesClient client, TimeProvider time)
++{
++    public static readonly TimeSpan RefreshAfter = TimeSpan.FromMinutes(1);
++    public static readonly TimeSpan MaxAge = TimeSpan.FromMinutes(5);
++
++    private readonly SemaphoreSlim _gate = new(1, 1);
++    private volatile Entry? _entry;
++
++    private sealed record Entry(FxRates Rates, DateTimeOffset FetchedAt);
++
++    public async Task<FxRates> GetAsync(CancellationToken cancellationToken)
++    {
++        if (_entry is { } fresh && time.GetUtcNow() - fresh.FetchedAt < RefreshAfter)
++        {
++            return fresh.Rates;
++        }
++
++        await _gate.WaitAsync(cancellationToken);
++        try
++        {
++            // Another caller may have refreshed while we waited.
++            if (_entry is { } current && time.GetUtcNow() - current.FetchedAt < RefreshAfter)
++            {
++                return current.Rates;
++            }
++
++            try
++            {
++                var rates = await client.GetLatestAsync(cancellationToken);
++                _entry = new Entry(rates, time.GetUtcNow());
++                return rates;
++            }
++            catch (HttpRequestException) when (_entry is { } stale && time.GetUtcNow() - stale.Rates.AsOf < MaxAge)
++            {
++                return stale.Rates;
++            }
++        }
++        finally
++        {
++            _gate.Release();
++        }
++    }
++}
++
++public sealed class QuoteService(CachedFxRates fx)
+ {
+     public async Task<Quote?> QuoteAsync(decimal amount, string from, string to, CancellationToken cancellationToken)
+     {
+-        var rates = await fx.GetLatestAsync(cancellationToken);
++        var rates = await fx.GetAsync(cancellationToken);
+         if (!rates.PerEuro.TryGetValue(from, out var fromRate) || !rates.PerEuro.TryGetValue(to, out var toRate))
+         {
+             return null;
+diff --git a/src/Pricing.Api/Program.cs b/src/Pricing.Api/Program.cs
+index 8b2c55c..1db64b0 100644
+--- a/src/Pricing.Api/Program.cs
++++ b/src/Pricing.Api/Program.cs
+@@ -2,6 +2,8 @@ using Pricing.Api;
+ 
+ var builder = WebApplication.CreateBuilder(args);
+ builder.Services.AddSingleton<FxRatesClient>();
++builder.Services.AddSingleton(TimeProvider.System);
++builder.Services.AddSingleton<CachedFxRates>();
+ builder.Services.AddScoped<QuoteService>();
+ 
+ var app = builder.Build();
