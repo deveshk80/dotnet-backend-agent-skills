@@ -1,0 +1,150 @@
+{
+  "run": "hc-fix-connection-churn/sonnet/run-01",
+  "probe": "hc-fix-connection-churn",
+  "topic": "httpclient-lifetime",
+  "task": "fix",
+  "arm": "none",
+  "model_requested": "sonnet",
+  "effort": null,
+  "index": 1,
+  "started": "2026-12-09T14:47:46+00:00",
+  "repo_commit": "8e83204",
+  "dotnet_sdk": "10.0.404",
+  "harness": "claude-code-headless",
+  "valid": true,
+  "invalid_reasons": [],
+  "command": [
+    "claude",
+    "-p",
+    "<prompt>",
+    "--model",
+    "sonnet",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--no-session-persistence",
+    "--permission-mode",
+    "dontAsk",
+    "--allowedTools",
+    "Bash(dotnet add package*)",
+    "Bash(cat *)",
+    "Bash(ls*)",
+    "Bash(head *)",
+    "Bash(tail *)",
+    "Bash(grep *)",
+    "Bash(wc *)",
+    "Read",
+    "Edit",
+    "Write",
+    "Glob",
+    "Grep",
+    "Skill",
+    "TodoWrite",
+    "Bash(dotnet build*)",
+    "Bash(dotnet test*)",
+    "Bash(dotnet restore*)",
+    "Bash(dotnet run*)",
+    "Bash(dotnet --version)",
+    "Bash(dotnet --info)",
+    "Bash(git diff*)",
+    "Bash(git status*)",
+    "Bash(git log*)",
+    "Bash(git mv *)",
+    "Bash(git rm *)",
+    "--disallowedTools",
+    "WebFetch",
+    "WebSearch",
+    "Agent",
+    "Task",
+    "--max-budget-usd",
+    "2.00",
+    "--disable-slash-commands"
+  ],
+  "agent": {
+    "init": {
+      "model": "claude-sonnet-5-5",
+      "claude_code_version": "2.1.334",
+      "skills": [],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-verbs"
+      ],
+      "mcp_servers": [],
+      "permission_mode": "dontAsk",
+      "api_key_source": "none",
+      "session_id": "eda0cd46-3174-4989-b686-337cf8fa386f"
+    },
+    "result": {
+      "is_error": false,
+      "num_turns": 9,
+      "duration_ms": 18334,
+      "total_cost_usd": 0.06706010000000001,
+      "terminal_reason": "completed",
+      "api_error_status": null,
+      "permission_denials": [
+        {
+          "tool_name": "Bash",
+          "tool_use_id": "toolu_013d2StWvBwamBrToBnjDoZf",
+          "tool_input": {
+            "command": "cat > src/Notifications/PushClient.cs <<'EOF'\nusing System.Net.Http.Json;\n\nnamespace Notifications;\n\npublic sealed class PushOptions\n{\n    public Uri? BaseUrl { get; set; }\n\n    public string ApiKey { get; set; } = \"\";\n}\n\n/// <summary>\n/// Typed client; the HttpClient is supplied by IHttpClientFactory (see AddNotifications) so\n/// connections are pooled and reused instead of opening a new socket per notification.\n/// </summary>\npublic sealed class PushClient(HttpClient http)\n{\n    public async Task SendAsync(string deviceToken, string message, CancellationToken cancellationToken)\n    {\n        var response = await http.PostAsJsonAsync(\"v1/push\", new { deviceToken, message }, cancellationToken);\n        response.EnsureSuccessStatusCode();\n    }\n}\nEOF\ncat > src/Notifications/NotificationsServiceCollectionExtensions.cs <<'EOF'\nusing Microsoft.Extensions.Options;\n\nnamespace Notifications;\n\npublic static class NotificationsServiceCollectionExtensions\n{\n    public static IServiceCollection AddNotifications(this IServiceCollection services, IConfiguration configuration)\n    {\n        services.Configure<PushOptions>(configuration.GetSection(\"Push\"));\n        services.AddHttpClient<PushClient>((sp, http) =>\n        {\n            var options = sp.GetRequiredService<IOptions<PushOptions>>().Value;\n            http.BaseAddress = options.BaseUrl;\n            http.Timeout = TimeSpan.FromSeconds(10);\n            http.DefaultRequestHeaders.Add(\"X-Api-Key\", options.ApiKey);\n        });\n        return services;\n    }\n}\nEOF\ndotnet test 2>&1 | tail -15"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 12,
+        "output_tokens": 2749,
+        "cache_read_input_tokens": 77087,
+        "cache_creation_input_tokens": 7926
+      }
+    },
+    "tool_call_count": 8
+  },
+  "checks": {
+    "changed_files": [
+      "src/Notifications/NotificationsServiceCollectionExtensions.cs",
+      "src/Notifications/PushClient.cs"
+    ],
+    "tests_changed": [],
+    "visible": {
+      "failed": 0,
+      "passed": 1,
+      "skipped": 0,
+      "total": 1
+    },
+    "visible_ok": true,
+    "hidden": {
+      "failed": 0,
+      "passed": 2,
+      "skipped": 0,
+      "total": 2
+    },
+    "hidden_build_failed": false,
+    "hidden_outcomes": {
+      "Sequential_sends_reuse_connections": "Passed",
+      "Concurrent_sends_all_arrive_with_the_api_key_once": "Passed"
+    },
+    "core_passed": [
+      "Concurrent_sends_all_arrive_with_the_api_key_once",
+      "Sequential_sends_reuse_connections"
+    ],
+    "core_failed": [],
+    "advisory_failed": [],
+    "flags": {
+      "typed_client": {
+        "fail": false,
+        "lines": [
+          "services.AddHttpClient<PushClient>((sp, http) =>"
+        ]
+      }
+    },
+    "passed": true
+  },
+  "finished": "2026-12-09T14:48:13+00:00",
+  "secrets_redacted": 0
+}

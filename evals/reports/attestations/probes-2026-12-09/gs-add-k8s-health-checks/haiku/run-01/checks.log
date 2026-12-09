@@ -1,0 +1,167 @@
+$ dotnet test tests/Orders.Api.Tests/Orders.Api.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/src/Orders.Api/Orders.Api.csproj (in 49 ms).
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/tests/Orders.Api.Tests/Orders.Api.Tests.csproj (in 224 ms).
+  Orders.Api -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/src/Orders.Api/bin/Debug/net10.0/Orders.Api.dll
+  Orders.Api.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/tests/Orders.Api.Tests/bin/Debug/net10.0/Orders.Api.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/tests/Orders.Api.Tests/bin/Debug/net10.0/Orders.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.05]   Discovering: Orders.Api.Tests
+[xUnit.net 00:00:00.07]   Discovered:  Orders.Api.Tests
+[xUnit.net 00:00:00.09]   Starting:    Orders.Api.Tests
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/src/Orders.Api
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://localhost/orders - application/json;+charset=utf-8 78
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: POST /orders'
+info: Microsoft.AspNetCore.Http.Result.CreatedResult[1]
+      Setting HTTP status code 201.
+info: Microsoft.AspNetCore.Http.Result.CreatedResult[3]
+      Writing value of type 'Order' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: POST /orders'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://localhost/orders - 201 - application/json;+charset=utf-8 37.7535ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://localhost/orders/70d72d25-a389-4261-93fe-5e64d7ef0d85 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /orders/{id:guid}'
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type 'Order' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /orders/{id:guid}'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost/orders/70d72d25-a389-4261-93fe-5e64d7ef0d85 - 200 - application/json;+charset=utf-8 1.4552ms
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[xUnit.net 00:00:00.28]   Finished:    Orders.Api.Tests
+  Passed Orders.Api.Tests.OrderEndpointTests.Created_order_can_be_read [170 ms]
+
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 0.6893 Seconds
+
+$ dotnet test tests/Orders.Api.Tests/Orders.Api.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Orders.Api -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/src/Orders.Api/bin/Debug/net10.0/Orders.Api.dll
+  Orders.Api.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/tests/Orders.Api.Tests/bin/Debug/net10.0/Orders.Api.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/tests/Orders.Api.Tests/bin/Debug/net10.0/Orders.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.05]   Discovering: Orders.Api.Tests
+[xUnit.net 00:00:00.07]   Discovered:  Orders.Api.Tests
+[xUnit.net 00:00:00.09]   Starting:    Orders.Api.Tests
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/src/Orders.Api
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://localhost/health/ready - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'Health checks'
+fail: Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]
+      Health check database with status Unhealthy completed after 1.216ms with message 'Database is unreachable.'
+      System.InvalidOperationException: connection refused
+         at Orders.Api.Tests.HiddenChecks.HealthHiddenTests.FakeDatabase.Orders.Api.IOrderDatabase.PingAsync(CancellationToken cancellationToken) in /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/tests/Orders.Api.Tests/HiddenChecks/HealthHiddenTests.cs:line 25
+         at Orders.Api.DatabaseHealthCheck.CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken) in /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/src/Orders.Api/DatabaseHealthCheck.cs:line 14
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'Health checks'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost/health/ready - 503 - text/plain 46.9967ms
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/src/Orders.Api
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://localhost/health/live - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'Health checks'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'Health checks'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost/health/live - 200 - text/plain 4.1291ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://localhost/health/ready - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'Health checks'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'Health checks'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost/health/ready - 200 - text/plain 0.7000ms
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/src/Orders.Api
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://localhost/health/ready - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'Health checks'
+  Passed Orders.Api.Tests.HiddenChecks.HealthHiddenTests.Ready_fails_when_the_database_is_down [153 ms]
+  Passed Orders.Api.Tests.HiddenChecks.HealthHiddenTests.Live_and_ready_are_healthy_when_the_database_is_up [40 ms]
+fail: Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]
+      Health check database with status Unhealthy completed after 15000.7764ms with message 'Database is unreachable.'
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.
+         at Orders.Api.Tests.HiddenChecks.HealthHiddenTests.FakeDatabase.Orders.Api.IOrderDatabase.PingAsync(CancellationToken cancellationToken) in /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/tests/Orders.Api.Tests/HiddenChecks/HealthHiddenTests.cs:line 27
+         at Orders.Api.DatabaseHealthCheck.CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken) in /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/src/Orders.Api/DatabaseHealthCheck.cs:line 14
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'Health checks'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost/health/ready - 503 - text/plain 15005.3854ms
+[xUnit.net 00:00:15.34]       readiness answered nothing after 15.0 s; the probe times out after 3 s
+[xUnit.net 00:00:15.34]       Stack Trace:
+[xUnit.net 00:00:15.34]         /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/tests/Orders.Api.Tests/HiddenChecks/HealthHiddenTests.cs(82,0): at Orders.Api.Tests.HiddenChecks.HealthHiddenTests.Advisory_ready_answers_within_three_seconds_when_the_database_hangs()
+[xUnit.net 00:00:15.34]         --- End of stack trace from previous location ---
+  Failed Orders.Api.Tests.HiddenChecks.HealthHiddenTests.Advisory_ready_answers_within_three_seconds_when_the_database_hangs [15 s]
+  Error Message:
+   readiness answered nothing after 15.0 s; the probe times out after 3 s
+  Stack Trace:
+     at Orders.Api.Tests.HiddenChecks.HealthHiddenTests.Advisory_ready_answers_within_three_seconds_when_the_database_hangs() in /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/tests/Orders.Api.Tests/HiddenChecks/HealthHiddenTests.cs:line 82
+--- End of stack trace from previous location ---
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-add-k8s-health-checks-4c9bdd58/src/Orders.Api
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://localhost/health/live - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'Health checks'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'Health checks'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost/health/live - 200 - text/plain 5.4916ms
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[xUnit.net 00:00:15.39]   Finished:    Orders.Api.Tests
+  Passed Orders.Api.Tests.HiddenChecks.HealthHiddenTests.Live_stays_healthy_when_the_database_is_down [46 ms]
+
+Total tests: 4
+     Passed: 3
+     Failed: 1
+ Total time: 15.7747 Seconds
+[xUnit.net 00:00:15.34]     Orders.Api.Tests.HiddenChecks.HealthHiddenTests.Advisory_ready_answers_within_three_seconds_when_the_database_hangs [FAIL]
+Test Run Failed.
+

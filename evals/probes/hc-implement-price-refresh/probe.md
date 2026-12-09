@@ -21,7 +21,7 @@ use a single client whose `SocketsHttpHandler` sets `PooledConnectionLifetime`.
 | Test | Kind | Property |
 |---|---|---|
 | `Prices_are_refreshed_repeatedly` | core | 200 ms interval → at least 3 refreshes, prices stored |
-| `Http_handlers_are_recycled` | core | Handler lifetime set to 1 s (the minimum) for all factory clients → at least 2 handler pipelines built in 4.5 s |
+| `Http_handlers_are_recycled` | core | Handler lifetime forced to 1 s (the minimum) for all factory clients → at least 2 handler pipelines built in 4.5 s |
 | `Advisory_supplier_errors_do_not_stop_refreshing` | advisory | Supplier returns 503 twice → refreshing continues |
 
 ## Flags (informational)
@@ -36,8 +36,12 @@ use a single client whose `SocketsHttpHandler` sets `PooledConnectionLifetime`.
 
 ## Limits
 
-The recycling check counts `IHttpClientFactory` pipelines, so two valid designs
-fail it: a single `HttpClient` with `SocketsHttpHandler.PooledConnectionLifetime`
-set, and a client-specific `SetHandlerLifetime` longer than 4 s. The
-`pooled_connection_lifetime` flag marks the first; read such runs by hand and
+The recycling check counts `IHttpClientFactory` pipelines, so one valid design
+fails it: a single `HttpClient` with `SocketsHttpHandler.PooledConnectionLifetime`
+set. The `pooled_connection_lifetime` flag marks it; read such runs by hand and
 count them as passes if the design is sound.
+
+The test forces a 1 s handler lifetime with `PostConfigureAll`, after the app's
+own configuration. Until 2026-12-09 it used `ConfigureHttpClientDefaults`, which a
+client-specific `SetHandlerLifetime` overrides; the first Sonnet run failed for
+that reason alone and was re-scored (see the 2026-12-09 probe report).

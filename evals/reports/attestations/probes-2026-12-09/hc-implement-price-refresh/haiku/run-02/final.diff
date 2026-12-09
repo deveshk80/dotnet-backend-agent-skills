@@ -1,0 +1,97 @@
+diff --git a/src/Prices/PriceRefreshWorker.cs b/src/Prices/PriceRefreshWorker.cs
+new file mode 100644
+index 0000000..47a6659
+--- /dev/null
++++ b/src/Prices/PriceRefreshWorker.cs
+@@ -0,0 +1,78 @@
++using System.Net.Http.Json;
++using System.Text.Json;
++using Microsoft.Extensions.Logging;
++using Microsoft.Extensions.Options;
++
++namespace Prices;
++
++/// <summary>
++/// Periodically downloads the full price list from the supplier API and replaces
++/// the contents of <see cref="IPriceStore"/>. A failed refresh is logged and the
++/// previously stored prices are kept, so checkout keeps working while the supplier is down.
++/// </summary>
++public sealed class PriceRefreshWorker : BackgroundService
++{
++    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
++
++    private readonly HttpClient _http;
++    private readonly IPriceStore _store;
++    private readonly SupplierOptions _options;
++    private readonly ILogger<PriceRefreshWorker> _logger;
++
++    public PriceRefreshWorker(
++        HttpClient http,
++        IPriceStore store,
++        IOptions<SupplierOptions> options,
++        ILogger<PriceRefreshWorker> logger)
++    {
++        _http = http;
++        _store = store;
++        _options = options.Value;
++        _logger = logger;
++    }
++
++    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
++    {
++        if (_options.BaseUrl is null)
++        {
++            throw new InvalidOperationException("Supplier:BaseUrl is not configured.");
++        }
++        if (_options.RefreshInterval <= TimeSpan.Zero)
++        {
++            throw new InvalidOperationException("Supplier:RefreshInterval must be greater than zero.");
++        }
++
++        var pricesUri = new Uri(_options.BaseUrl.ToString().TrimEnd('/') + "/prices");
++
++        await RefreshAsync(pricesUri, stoppingToken);
++
++        using var timer = new PeriodicTimer(_options.RefreshInterval);
++        while (await timer.WaitForNextTickAsync(stoppingToken))
++        {
++            await RefreshAsync(pricesUri, stoppingToken);
++        }
++    }
++
++    private async Task RefreshAsync(Uri pricesUri, CancellationToken cancellationToken)
++    {
++        try
++        {
++            var prices = await _http.GetFromJsonAsync<List<SupplierPrice>>(pricesUri, JsonOptions, cancellationToken);
++
++            if (prices is null || prices.Count == 0)
++            {
++                // An empty list is more likely a bad response than a real state of the catalogue,
++                // so keep the existing prices rather than wiping them.
++                _logger.LogWarning("Supplier returned no prices from {Uri}; keeping the current price list.", pricesUri);
++                return;
++            }
++
++            await _store.ReplaceAllAsync(prices, cancellationToken);
++            _logger.LogInformation("Refreshed {Count} prices from the supplier.", prices.Count);
++        }
++        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
++        {
++            _logger.LogError(ex, "Failed to refresh prices from {Uri}; keeping the current price list.", pricesUri);
++        }
++    }
++}
+diff --git a/src/Prices/PricesServiceCollectionExtensions.cs b/src/Prices/PricesServiceCollectionExtensions.cs
+index 4586d29..80387e7 100644
+--- a/src/Prices/PricesServiceCollectionExtensions.cs
++++ b/src/Prices/PricesServiceCollectionExtensions.cs
+@@ -8,6 +8,8 @@ public static class PricesServiceCollectionExtensions
+     {
+         services.Configure<SupplierOptions>(configuration.GetSection("Supplier"));
+         services.TryAddSingleton<IPriceStore, InMemoryPriceStore>();
++        services.AddHttpClient<PriceRefreshWorker>();
++        services.AddHostedService<PriceRefreshWorker>();
+         return services;
+     }
+ }

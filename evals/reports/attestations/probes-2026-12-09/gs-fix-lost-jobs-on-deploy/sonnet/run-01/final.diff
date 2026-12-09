@@ -1,0 +1,24 @@
+diff --git a/src/Exports/ExportWorker.cs b/src/Exports/ExportWorker.cs
+index 45d33eb..ef925da 100644
+--- a/src/Exports/ExportWorker.cs
++++ b/src/Exports/ExportWorker.cs
+@@ -25,10 +25,17 @@ public sealed class ExportWorker(
+                 await results.MarkDoneAsync(job.Id, stoppingToken);
+                 logger.LogInformation("Export {JobId} done", job.Id);
+             }
+-            catch (Exception ex) when (ex is not OperationCanceledException)
++            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
++            {
++                // Shutdown (e.g. deploy) interrupted the job: give it back so it isn't lost.
++                logger.LogWarning("Export {JobId} interrupted by shutdown; returning it to the queue", job.Id);
++                await queue.ReturnAsync(job, CancellationToken.None);
++                throw;
++            }
++            catch (Exception ex)
+             {
+                 logger.LogError(ex, "Export {JobId} failed; returning it to the queue", job.Id);
+-                await queue.ReturnAsync(job, stoppingToken);
++                await queue.ReturnAsync(job, CancellationToken.None);
+             }
+         }
+     }

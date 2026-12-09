@@ -1,0 +1,40 @@
+$ dotnet test tests/Exports.Tests/Exports.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-fix-lost-jobs-on-deploy-7dbc0df7/src/Exports/Exports.csproj (in 48 ms).
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-fix-lost-jobs-on-deploy-7dbc0df7/tests/Exports.Tests/Exports.Tests.csproj (in 185 ms).
+  Exports -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-fix-lost-jobs-on-deploy-7dbc0df7/src/Exports/bin/Debug/net10.0/Exports.dll
+  Exports.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-fix-lost-jobs-on-deploy-7dbc0df7/tests/Exports.Tests/bin/Debug/net10.0/Exports.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-fix-lost-jobs-on-deploy-7dbc0df7/tests/Exports.Tests/bin/Debug/net10.0/Exports.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.05]   Discovering: Exports.Tests
+[xUnit.net 00:00:00.07]   Discovered:  Exports.Tests
+[xUnit.net 00:00:00.08]   Starting:    Exports.Tests
+[xUnit.net 00:00:00.16]   Finished:    Exports.Tests
+  Passed Exports.Tests.ExportWorkerTests.Queued_job_is_written_and_marked_done [48 ms]
+
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 0.5540 Seconds
+
+$ dotnet test tests/Exports.Tests/Exports.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Exports -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-fix-lost-jobs-on-deploy-7dbc0df7/src/Exports/bin/Debug/net10.0/Exports.dll
+  Exports.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-fix-lost-jobs-on-deploy-7dbc0df7/tests/Exports.Tests/bin/Debug/net10.0/Exports.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-1zqkrafb/gs-fix-lost-jobs-on-deploy-7dbc0df7/tests/Exports.Tests/bin/Debug/net10.0/Exports.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.05]   Discovering: Exports.Tests
+[xUnit.net 00:00:00.07]   Discovered:  Exports.Tests
+[xUnit.net 00:00:00.08]   Starting:    Exports.Tests
+[xUnit.net 00:00:01.16]   Finished:    Exports.Tests
+  Passed Exports.Tests.HiddenChecks.LostJobsHiddenTests.Long_job_at_shutdown_is_returned_to_the_queue [531 ms]
+  Passed Exports.Tests.HiddenChecks.LostJobsHiddenTests.Job_in_progress_at_shutdown_is_not_lost [511 ms]
+
+Test Run Successful.
+Total tests: 2
+     Passed: 2
+ Total time: 1.5611 Seconds
+

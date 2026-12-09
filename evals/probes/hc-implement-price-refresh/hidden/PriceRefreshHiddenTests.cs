@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http;
 
 namespace Prices.Tests.HiddenChecks;
 
@@ -112,11 +113,11 @@ public sealed class PriceRefreshHiddenTests
         using var supplier = new FakeSupplier();
         var counter = new PipelineCounter();
         using var host = TestHost.Build(Settings(supplier), services =>
-            services.ConfigureHttpClientDefaults(b =>
-            {
-                b.AddHttpMessageHandler(counter.Create);
-                b.SetHandlerLifetime(TimeSpan.FromSeconds(1));
-            }));
+        {
+            services.ConfigureHttpClientDefaults(b => b.AddHttpMessageHandler(counter.Create));
+            // After the app's own configuration, so a client-specific SetHandlerLifetime doesn't hide the design.
+            services.PostConfigureAll<HttpClientFactoryOptions>(o => o.HandlerLifetime = TimeSpan.FromSeconds(1));
+        });
         await host.StartAsync();
 
         await Task.Delay(TimeSpan.FromSeconds(4.5));

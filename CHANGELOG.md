@@ -13,7 +13,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
-- Evals: second probe round (D20): eight no-skill probes on graceful shutdown and health checks, caching, SSRF and IDOR, and `HttpClient` lifetime. Verified without a model; not run yet.
+- Evals: second probe round (D20): eight no-skill probes on graceful shutdown and health checks, caching, SSRF and IDOR, and `HttpClient` lifetime. Run on Haiku and Sonnet ([report](evals/reports/probes-2026-12-09.md)): only `HttpClient` lifetime failed (Haiku 2 of 3 on a captured client); the other three topics are dropped.
 
 ## [0.2.2] - 2026-12-09
 

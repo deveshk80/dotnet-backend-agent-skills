@@ -36,7 +36,8 @@ once per model. A failure means "worth investigating", not "measured effect".
 | [`hc-fix-connection-churn`](hc-fix-connection-churn/probe.md) | `HttpClient` lifetime (D20) | fix | A new `HttpClient` per call exhausts sockets; dropping `using` doesn't fix it |
 
 The second round (D20, 2026-12-09) adds the `gs-`, `ca-`, `hc-` probes and two
-security probes; not run yet. Not yet probed: the production-readiness review (roadmap Phase B list). The
+security probes. Results: [`probes-2026-12-09.md`](../reports/probes-2026-12-09.md)
+(only `hc-implement-price-refresh` failed, Haiku 2 of 3). Not yet probed: the production-readiness review (roadmap Phase B list). The
 transactions-and-concurrency probes use EF Core with SQLite, which serializes
 writers; each probe's "Limits" section says which diffs to read by hand.
 Results: [`probes-tc-2026-11-29.md`](../reports/probes-tc-2026-11-29.md) (no failures).

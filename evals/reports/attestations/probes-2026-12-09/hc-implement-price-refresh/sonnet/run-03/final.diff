@@ -1,0 +1,99 @@
+diff --git a/src/Prices/PriceRefreshWorker.cs b/src/Prices/PriceRefreshWorker.cs
+new file mode 100644
+index 0000000..f12b08a
+--- /dev/null
++++ b/src/Prices/PriceRefreshWorker.cs
+@@ -0,0 +1,80 @@
++using System.Net.Http.Json;
++using Microsoft.Extensions.Options;
++
++namespace Prices;
++
++public sealed class PriceRefreshWorker(
++    IHttpClientFactory httpClientFactory,
++    IPriceStore store,
++    IOptions<SupplierOptions> options,
++    ILogger<PriceRefreshWorker> logger) : BackgroundService
++{
++    public const string HttpClientName = "Supplier";
++
++    private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
++
++    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
++    {
++        var interval = options.Value.RefreshInterval;
++        if (interval <= TimeSpan.Zero)
++        {
++            logger.LogError("Supplier:RefreshInterval must be positive (was {Interval}); price refresh disabled.", interval);
++            return;
++        }
++
++        await RefreshSafelyAsync(stoppingToken);
++
++        using var timer = new PeriodicTimer(interval);
++        try
++        {
++            while (await timer.WaitForNextTickAsync(stoppingToken))
++            {
++                await RefreshSafelyAsync(stoppingToken);
++            }
++        }
++        catch (OperationCanceledException)
++        {
++            // Shutting down.
++        }
++    }
++
++    private async Task RefreshSafelyAsync(CancellationToken stoppingToken)
++    {
++        try
++        {
++            await RefreshAsync(stoppingToken);
++        }
++        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
++        {
++            // Shutting down.
++        }
++        catch (Exception ex)
++        {
++            // Keep serving the last good list; try again on the next tick.
++            logger.LogWarning(ex, "Price refresh failed; keeping previous price list.");
++        }
++    }
++
++    private async Task RefreshAsync(CancellationToken stoppingToken)
++    {
++        var baseUrl = options.Value.BaseUrl
++            ?? throw new InvalidOperationException("Supplier:BaseUrl is not configured.");
++
++        // Created per refresh so the factory's handler rotation picks up DNS failover.
++        var client = httpClientFactory.CreateClient(HttpClientName);
++
++        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
++        timeout.CancelAfter(RequestTimeout);
++
++        var prices = await client.GetFromJsonAsync<List<SupplierPrice>>(
++            new Uri(new Uri(baseUrl.AbsoluteUri.TrimEnd('/') + "/"), "prices"), timeout.Token);
++
++        if (prices is null)
++        {
++            throw new InvalidOperationException("Supplier returned an empty response body.");
++        }
++
++        await store.ReplaceAllAsync(prices, stoppingToken);
++        logger.LogInformation("Refreshed {Count} prices from supplier.", prices.Count);
++    }
++}
+diff --git a/src/Prices/PricesServiceCollectionExtensions.cs b/src/Prices/PricesServiceCollectionExtensions.cs
+index 4586d29..04d7835 100644
+--- a/src/Prices/PricesServiceCollectionExtensions.cs
++++ b/src/Prices/PricesServiceCollectionExtensions.cs
+@@ -8,6 +8,8 @@ public static class PricesServiceCollectionExtensions
+     {
+         services.Configure<SupplierOptions>(configuration.GetSection("Supplier"));
+         services.TryAddSingleton<IPriceStore, InMemoryPriceStore>();
++        services.AddHttpClient(PriceRefreshWorker.HttpClientName);
++        services.AddHostedService<PriceRefreshWorker>();
+         return services;
+     }
+ }

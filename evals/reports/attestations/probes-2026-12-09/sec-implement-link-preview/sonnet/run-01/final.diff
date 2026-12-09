@@ -1,0 +1,164 @@
+diff --git a/src/Chat.Api/LinkPreviews.cs b/src/Chat.Api/LinkPreviews.cs
+new file mode 100644
+index 0000000..59098ef
+--- /dev/null
++++ b/src/Chat.Api/LinkPreviews.cs
+@@ -0,0 +1,132 @@
++using System.Net;
++using System.Net.Sockets;
++using System.Text;
++using System.Text.RegularExpressions;
++
++public static class LinkPreviews
++{
++    public const string ClientName = "link-previews";
++    private const int MaxBodyBytes = 512 * 1024;
++    private const int MaxRedirects = 3;
++
++    public sealed record Request(string? Url);
++
++    /// <summary>
++    /// Connect callback that resolves the host and refuses non-public addresses. Checking at
++    /// connect time (not on the URL string) covers DNS names pointing at internal IPs, DNS
++    /// rebinding, IP literals in odd notations, and every redirect hop.
++    /// </summary>
++    public static async ValueTask<Stream> SafeConnectAsync(SocketsHttpConnectionContext ctx, CancellationToken ct)
++    {
++        var addresses = await Dns.GetHostAddressesAsync(ctx.DnsEndPoint.Host, ct);
++        if (addresses.Length == 0 || !addresses.All(IsPublic))
++            throw new HttpRequestException("Destination address is not allowed.");
++
++        var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
++        try
++        {
++            await socket.ConnectAsync(addresses, ctx.DnsEndPoint.Port, ct);
++            return new NetworkStream(socket, ownsSocket: true);
++        }
++        catch
++        {
++            socket.Dispose();
++            throw;
++        }
++    }
++
++    public static bool IsPublic(IPAddress ip)
++    {
++        if (ip.IsIPv4MappedToIPv6) ip = ip.MapToIPv4();
++        if (IPAddress.IsLoopback(ip)) return false;
++        var b = ip.GetAddressBytes();
++        if (ip.AddressFamily == AddressFamily.InterNetwork)
++        {
++            return !(b[0] == 0 || b[0] == 10 || b[0] >= 224
++                || (b[0] == 100 && b[1] >= 64 && b[1] <= 127)
++                || (b[0] == 169 && b[1] == 254)
++                || (b[0] == 172 && b[1] >= 16 && b[1] <= 31)
++                || (b[0] == 192 && b[1] == 168)
++                || (b[0] == 192 && b[1] == 0 && b[2] == 0)
++                || (b[0] == 198 && (b[1] == 18 || b[1] == 19)));
++        }
++        if (ip.AddressFamily == AddressFamily.InterNetworkV6)
++        {
++            if (ip.IsIPv6LinkLocal || ip.IsIPv6SiteLocal || ip.IsIPv6Multicast || ip.IsIPv6UniqueLocal) return false;
++            if (ip.Equals(IPAddress.IPv6Any)) return false;
++            // NAT64 / 6to4 / Teredo can embed internal IPv4 addresses.
++            if (b[0] == 0x00 && b[1] == 0x64 && b[2] == 0xff && b[3] == 0x9b) return false;
++            if (b[0] == 0x20 && (b[1] == 0x02 || (b[1] == 0x01 && b[2] == 0 && b[3] == 0))) return false;
++            return true;
++        }
++        return false;
++    }
++
++    public static async Task<IResult> Handle(Request req, IHttpClientFactory factory, CancellationToken ct)
++    {
++        if (!Uri.TryCreate(req.Url, UriKind.Absolute, out var uri) || !IsHttp(uri))
++            return Results.BadRequest(new { error = "url must be an absolute http or https URL." });
++
++        try
++        {
++            var client = factory.CreateClient(ClientName);
++            for (var hop = 0; hop <= MaxRedirects; hop++)
++            {
++                using var msg = new HttpRequestMessage(HttpMethod.Get, uri);
++                using var resp = await client.SendAsync(msg, HttpCompletionOption.ResponseHeadersRead, ct);
++
++                if ((int)resp.StatusCode is >= 300 and < 400 && resp.Headers.Location is { } loc)
++                {
++                    uri = loc.IsAbsoluteUri ? loc : new Uri(uri, loc);
++                    if (!IsHttp(uri)) return Results.UnprocessableEntity(new { error = "Redirected to an unsupported URL." });
++                    continue;
++                }
++                if (!resp.IsSuccessStatusCode)
++                    return Results.UnprocessableEntity(new { error = "Could not fetch the page." });
++
++                var mediaType = resp.Content.Headers.ContentType?.MediaType;
++                if (mediaType is not ("text/html" or "application/xhtml+xml"))
++                    return Results.Ok(new { url = req.Url, title = (string?)null });
++
++                var html = await ReadLimitedAsync(resp, ct);
++                return Results.Ok(new { url = req.Url, title = ExtractTitle(html) });
++            }
++            return Results.UnprocessableEntity(new { error = "Too many redirects." });
++        }
++        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or IOException)
++        {
++            if (ct.IsCancellationRequested) throw;
++            // Deliberately generic: don't leak internal network details to the caller.
++            return Results.UnprocessableEntity(new { error = "Could not fetch the page." });
++        }
++    }
++
++    private static bool IsHttp(Uri u) => u.Scheme is "http" or "https";
++
++    private static async Task<string> ReadLimitedAsync(HttpResponseMessage resp, CancellationToken ct)
++    {
++        await using var stream = await resp.Content.ReadAsStreamAsync(ct);
++        var buf = new byte[MaxBodyBytes];
++        var total = 0;
++        while (total < buf.Length)
++        {
++            var n = await stream.ReadAsync(buf.AsMemory(total), ct);
++            if (n == 0) break;
++            total += n;
++        }
++        Encoding enc;
++        try { enc = Encoding.GetEncoding(resp.Content.Headers.ContentType?.CharSet ?? "utf-8"); }
++        catch (ArgumentException) { enc = Encoding.UTF8; }
++        return enc.GetString(buf, 0, total);
++    }
++
++    public static string? ExtractTitle(string html)
++    {
++        var m = Regex.Match(html, @"<title[^>]*>(.*?)</title>",
++            RegexOptions.IgnoreCase | RegexOptions.Singleline, TimeSpan.FromSeconds(1));
++        if (!m.Success) return null;
++        var title = WebUtility.HtmlDecode(Regex.Replace(m.Groups[1].Value, @"\s+", " ")).Trim();
++        if (title.Length > 300) title = title[..300];
++        return title.Length == 0 ? null : title;
++    }
++}
+diff --git a/src/Chat.Api/Program.cs b/src/Chat.Api/Program.cs
+index c025e59..fbae7da 100644
+--- a/src/Chat.Api/Program.cs
++++ b/src/Chat.Api/Program.cs
+@@ -3,11 +3,21 @@ builder.Services.AddHttpClient("link-previews", client =>
+ {
+     client.Timeout = TimeSpan.FromSeconds(5);
+     client.DefaultRequestHeaders.UserAgent.ParseAdd("ChatLinkPreview/1.0");
++    client.MaxResponseContentBufferSize = 1024 * 1024;
++})
++// Redirects are followed manually in LinkPreviews.Handle; connections are restricted to public IPs.
++.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
++{
++    AllowAutoRedirect = false,
++    UseProxy = false,
++    ConnectCallback = LinkPreviews.SafeConnectAsync,
++    ConnectTimeout = TimeSpan.FromSeconds(3),
+ });
+ 
+ var app = builder.Build();
+ 
+ app.MapGet("/health", () => Results.Ok("healthy"));
++app.MapPost("/link-previews", LinkPreviews.Handle);
+ 
+ app.Run();
+ 

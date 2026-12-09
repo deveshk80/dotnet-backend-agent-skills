@@ -1,0 +1,26 @@
+diff --git a/src/Exports/ExportWorker.cs b/src/Exports/ExportWorker.cs
+index 45d33eb..f308012 100644
+--- a/src/Exports/ExportWorker.cs
++++ b/src/Exports/ExportWorker.cs
+@@ -25,10 +25,19 @@ public sealed class ExportWorker(
+                 await results.MarkDoneAsync(job.Id, stoppingToken);
+                 logger.LogInformation("Export {JobId} done", job.Id);
+             }
+-            catch (Exception ex) when (ex is not OperationCanceledException)
++            catch (OperationCanceledException)
++            {
++                // Shutdown (e.g. rolling deploy) interrupted the job. It was already taken off
++                // the queue, so put it back for another replica. The stopping token is already
++                // cancelled, so use None here or the return itself would be cancelled.
++                logger.LogInformation("Export {JobId} interrupted by shutdown; returning it to the queue", job.Id);
++                await queue.ReturnAsync(job, CancellationToken.None);
++                throw;
++            }
++            catch (Exception ex)
+             {
+                 logger.LogError(ex, "Export {JobId} failed; returning it to the queue", job.Id);
+-                await queue.ReturnAsync(job, stoppingToken);
++                await queue.ReturnAsync(job, CancellationToken.None);
+             }
+         }
+     }

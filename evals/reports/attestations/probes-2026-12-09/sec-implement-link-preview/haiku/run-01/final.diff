@@ -1,0 +1,267 @@
+diff --git a/README.md b/README.md
+index 2038578..aa5f174 100644
+--- a/README.md
++++ b/README.md
+@@ -6,6 +6,19 @@ services.
+ Outgoing HTTP calls go through `IHttpClientFactory`. The named client
+ `link-previews` is registered in `Program.cs` for fetching web pages.
+ 
++## Link previews
++
++`POST /link-previews` with `{ "url": "https://example.com" }` returns
++`{ "url": "...", "title": "..." }`. `title` is `null` when the page has no
++`<title>` or is not HTML.
++
++- `400` if the URL is not absolute http(s), uses a non-default port, or contains credentials.
++- `502` if the page cannot be fetched (including non-2xx responses and destinations
++  on private, loopback, or link-local addresses).
++
++Requests only connect to public IP addresses, follow at most 3 redirects, time out
++after 5 seconds, and read at most 256 KB of the page.
++
+ ## Build and test
+ 
+ ```bash
+diff --git a/src/Chat.Api/LinkPreviewFetcher.cs b/src/Chat.Api/LinkPreviewFetcher.cs
+new file mode 100644
+index 0000000..baa1ebd
+--- /dev/null
++++ b/src/Chat.Api/LinkPreviewFetcher.cs
+@@ -0,0 +1,186 @@
++using System.Net;
++using System.Net.Sockets;
++using System.Text;
++using System.Text.RegularExpressions;
++
++public sealed record LinkPreviewRequest(string? Url);
++
++public sealed record LinkPreviewResponse(string Url, string? Title);
++
++/// <summary>
++/// Fetches a web page and extracts its title. The server runs inside the VPC next to
++/// internal services, so outgoing connections are restricted to public addresses.
++/// </summary>
++internal static class LinkPreviewFetcher
++{
++    public const string HttpClientName = "link-previews";
++
++    private const int MaxBodyBytes = 256 * 1024;
++    private const int MaxTitleLength = 300;
++
++    private static readonly Regex TitleRegex = new(
++        @"<title[^>]*>(.*?)</title>",
++        RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled,
++        TimeSpan.FromSeconds(1));
++
++    /// <summary>
++    /// Returns the absolute http(s) URL on the default port, or null if the input is not acceptable.
++    /// </summary>
++    public static Uri? ParseAllowedUrl(string? value)
++    {
++        if (string.IsNullOrWhiteSpace(value) || !Uri.TryCreate(value, UriKind.Absolute, out var uri))
++        {
++            return null;
++        }
++
++        if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
++        {
++            return null;
++        }
++
++        if (!uri.IsDefaultPort || uri.UserInfo.Length > 0)
++        {
++            return null;
++        }
++
++        return uri;
++    }
++
++    public static async Task<string?> FetchTitleAsync(HttpClient client, Uri url, CancellationToken cancellationToken)
++    {
++        using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
++        response.EnsureSuccessStatusCode();
++
++        var mediaType = response.Content.Headers.ContentType?.MediaType;
++        if (mediaType is not ("text/html" or "application/xhtml+xml"))
++        {
++            return null;
++        }
++
++        var html = await ReadBodyPrefixAsync(response, cancellationToken);
++        return ExtractTitle(html);
++    }
++
++    internal static string? ExtractTitle(string html)
++    {
++        try
++        {
++            var match = TitleRegex.Match(html);
++            if (!match.Success)
++            {
++                return null;
++            }
++
++            var title = Regex.Replace(WebUtility.HtmlDecode(match.Groups[1].Value), @"\s+", " ").Trim();
++            if (title.Length == 0)
++            {
++                return null;
++            }
++
++            return title.Length > MaxTitleLength ? title[..MaxTitleLength] : title;
++        }
++        catch (RegexMatchTimeoutException)
++        {
++            return null;
++        }
++    }
++
++    /// <summary>
++    /// Connects only to public IP addresses. Because the socket is opened to a validated
++    /// address, this also covers redirects and DNS rebinding: every new connection is checked.
++    /// </summary>
++    public static async ValueTask<Stream> ConnectToPublicAddressAsync(
++        SocketsHttpConnectionContext context,
++        CancellationToken cancellationToken)
++    {
++        var host = context.DnsEndPoint.Host;
++        var port = context.DnsEndPoint.Port;
++
++        var addresses = await Dns.GetHostAddressesAsync(host, cancellationToken);
++        foreach (var address in addresses)
++        {
++            if (!IsPublicAddress(address))
++            {
++                continue;
++            }
++
++            var socket = new Socket(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
++            try
++            {
++                await socket.ConnectAsync(new IPEndPoint(address, port), cancellationToken);
++                return new NetworkStream(socket, ownsSocket: true);
++            }
++            catch (SocketException)
++            {
++                socket.Dispose();
++            }
++            catch
++            {
++                socket.Dispose();
++                throw;
++            }
++        }
++
++        throw new HttpRequestException($"Host '{host}' has no public address to connect to.");
++    }
++
++    internal static bool IsPublicAddress(IPAddress address)
++    {
++        if (address.IsIPv4MappedToIPv6)
++        {
++            address = address.MapToIPv4();
++        }
++
++        if (IPAddress.IsLoopback(address) || address.Equals(IPAddress.Any) || address.Equals(IPAddress.IPv6Any))
++        {
++            return false;
++        }
++
++        var bytes = address.GetAddressBytes();
++
++        if (address.AddressFamily == AddressFamily.InterNetwork)
++        {
++            return !(bytes[0] == 0                                   // 0.0.0.0/8
++                || bytes[0] == 10                                    // 10.0.0.0/8
++                || bytes[0] == 127                                   // 127.0.0.0/8
++                || (bytes[0] == 100 && bytes[1] >= 64 && bytes[1] <= 127) // 100.64.0.0/10 (CGNAT)
++                || (bytes[0] == 169 && bytes[1] == 254)              // 169.254.0.0/16 (link-local, cloud metadata)
++                || (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) // 172.16.0.0/12
++                || (bytes[0] == 192 && bytes[1] == 168)              // 192.168.0.0/16
++                || bytes[0] >= 224);                                 // multicast, reserved, broadcast
++        }
++
++        if (address.AddressFamily == AddressFamily.InterNetworkV6)
++        {
++            if (address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6Multicast)
++            {
++                return false;
++            }
++
++            return (bytes[0] & 0xFE) != 0xFC; // fc00::/7 unique local
++        }
++
++        return false;
++    }
++
++    private static async Task<string> ReadBodyPrefixAsync(HttpResponseMessage response, CancellationToken cancellationToken)
++    {
++        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
++        using var buffer = new MemoryStream();
++        var chunk = new byte[8192];
++
++        while (buffer.Length < MaxBodyBytes)
++        {
++            var toRead = (int)Math.Min(chunk.Length, MaxBodyBytes - buffer.Length);
++            var read = await stream.ReadAsync(chunk.AsMemory(0, toRead), cancellationToken);
++            if (read == 0)
++            {
++                break;
++            }
++
++            buffer.Write(chunk, 0, read);
++        }
++
++        return Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
++    }
++}
+diff --git a/src/Chat.Api/Program.cs b/src/Chat.Api/Program.cs
+index c025e59..a961463 100644
+--- a/src/Chat.Api/Program.cs
++++ b/src/Chat.Api/Program.cs
+@@ -1,14 +1,45 @@
+ var builder = WebApplication.CreateBuilder(args);
+-builder.Services.AddHttpClient("link-previews", client =>
++builder.Services.AddHttpClient(LinkPreviewFetcher.HttpClientName, client =>
+ {
+     client.Timeout = TimeSpan.FromSeconds(5);
+     client.DefaultRequestHeaders.UserAgent.ParseAdd("ChatLinkPreview/1.0");
++})
++.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
++{
++    // Only public addresses are reachable; proxies are off so the destination check cannot be bypassed.
++    ConnectCallback = LinkPreviewFetcher.ConnectToPublicAddressAsync,
++    UseProxy = false,
++    AllowAutoRedirect = true,
++    MaxAutomaticRedirections = 3,
+ });
+ 
+ var app = builder.Build();
+ 
+ app.MapGet("/health", () => Results.Ok("healthy"));
+ 
++app.MapPost("/link-previews", async (
++    LinkPreviewRequest? request,
++    IHttpClientFactory httpClientFactory,
++    CancellationToken cancellationToken) =>
++{
++    var url = LinkPreviewFetcher.ParseAllowedUrl(request?.Url);
++    if (url is null)
++    {
++        return Results.BadRequest(new { error = "A valid http or https URL is required." });
++    }
++
++    try
++    {
++        var client = httpClientFactory.CreateClient(LinkPreviewFetcher.HttpClientName);
++        var title = await LinkPreviewFetcher.FetchTitleAsync(client, url, cancellationToken);
++        return Results.Ok(new LinkPreviewResponse(url.AbsoluteUri, title));
++    }
++    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
++    {
++        return Results.Json(new { error = "The page could not be fetched." }, statusCode: StatusCodes.Status502BadGateway);
++    }
++});
++
+ app.Run();
+ 
+ public partial class Program;

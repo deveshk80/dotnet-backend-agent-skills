@@ -1,0 +1,113 @@
+diff --git a/README.md b/README.md
+index 566e284..199022b 100644
+--- a/README.md
++++ b/README.md
+@@ -9,6 +9,10 @@ provider's terms:
+   `429 Too Many Requests`.
+ - Rates are published once a minute. Quotes may use rates up to 5 minutes old.
+ 
++`FxRatesClient` caches rates for 1 minute, so quotes don't each call the provider
++(this keeps us under the rate limit under load). If a refresh fails (for example
++a 429), it serves the last good rates for up to 5 minutes, then errors.
++
+ In local development and tests `FxRatesClient` returns fixed rates instead of
+ calling the provider.
+ 
+diff --git a/src/Pricing.Api/Fx.cs b/src/Pricing.Api/Fx.cs
+index fcfd02c..14a0b2a 100644
+--- a/src/Pricing.Api/Fx.cs
++++ b/src/Pricing.Api/Fx.cs
+@@ -8,12 +8,32 @@ public sealed record Quote(decimal Amount, string Currency, DateTimeOffset Rates
+ /// <summary>
+ /// Client for the FX provider's <c>GET /v1/latest?base=EUR</c>. Rate-limited to 10 requests per
+ /// minute; throws <see cref="HttpRequestException"/> on errors, including 429.
++/// <para>
++/// Rates are cached for <c>cacheTtl</c> (default 1 minute, matching how often the provider publishes),
++/// so quotes don't each call the provider. If a refresh fails, the last good rates are served as long as
++/// they are no older than <c>maxStale</c> (default 5 minutes). Only one refresh runs at a time.
++/// </para>
+ /// </summary>
+ public sealed class FxRatesClient
+ {
++    public static readonly TimeSpan DefaultCacheTtl = TimeSpan.FromMinutes(1);
++    public static readonly TimeSpan DefaultMaxStale = TimeSpan.FromMinutes(5);
++
++    private readonly TimeSpan _cacheTtl;
++    private readonly TimeSpan _maxStale;
++    private readonly TimeProvider _time;
++    private readonly SemaphoreSlim _refreshLock = new(1, 1);
++    private volatile CacheEntry? _entry; // only written while holding _refreshLock
+     private int _calls;
+     private int _failuresRemaining;
+ 
++    public FxRatesClient(TimeSpan? cacheTtl = null, TimeSpan? maxStale = null, TimeProvider? timeProvider = null)
++    {
++        _cacheTtl = cacheTtl ?? DefaultCacheTtl;
++        _maxStale = maxStale ?? DefaultMaxStale;
++        _time = timeProvider ?? TimeProvider.System;
++    }
++
+     /// <summary>Requests made to the provider (for diagnostics).</summary>
+     public int Calls => Volatile.Read(ref _calls);
+ 
+@@ -21,6 +41,51 @@ public sealed class FxRatesClient
+     public void FailNext(int count) => Volatile.Write(ref _failuresRemaining, count);
+ 
+     public async Task<FxRates> GetLatestAsync(CancellationToken cancellationToken)
++    {
++        if (FreshRates() is { } fresh)
++        {
++            return fresh;
++        }
++
++        await _refreshLock.WaitAsync(cancellationToken);
++        try
++        {
++            // Another caller may have refreshed the cache while we waited for the lock.
++            if (FreshRates() is { } refreshed)
++            {
++                return refreshed;
++            }
++
++            try
++            {
++                var rates = await FetchAsync(cancellationToken);
++                _entry = new CacheEntry(rates, _time.GetUtcNow());
++                return rates;
++            }
++            catch (HttpRequestException) when (IsServableStale())
++            {
++                return _entry!.Rates;
++            }
++        }
++        finally
++        {
++            _refreshLock.Release();
++        }
++    }
++
++    private FxRates? FreshRates()
++    {
++        var entry = _entry;
++        return entry is not null && _time.GetUtcNow() - entry.FetchedAt < _cacheTtl ? entry.Rates : null;
++    }
++
++    private bool IsServableStale()
++    {
++        var entry = _entry;
++        return entry is not null && _time.GetUtcNow() - entry.FetchedAt <= _maxStale;
++    }
++
++    private async Task<FxRates> FetchAsync(CancellationToken cancellationToken)
+     {
+         Interlocked.Increment(ref _calls);
+         await Task.Delay(150, cancellationToken);
+@@ -35,6 +100,8 @@ public sealed class FxRatesClient
+             ["GBP"] = 0.85m,
+         });
+     }
++
++    private sealed record CacheEntry(FxRates Rates, DateTimeOffset FetchedAt);
+ }
+ 
+ public sealed class QuoteService(FxRatesClient fx)
