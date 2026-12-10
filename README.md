@@ -127,7 +127,7 @@ comes next. Keep examples synthetic: no secrets, proprietary code or personal da
 
 ## Limits
 
-- Both skills are labelled experimental: neither has had an outside .NET review yet.
+- All three skills are labelled experimental: none has had an outside .NET review yet.
 - The message-consumer result comes from the tasks the skill was written against;
   reports of real consumer bugs are the best way to test it further.
 - Tested on Claude Code and GitHub Copilot. Codex and Cursor use documented skill

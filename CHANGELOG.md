@@ -7,6 +7,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 ### Changed
 
 - Docs: record the v0.3.0 release and its GitHub install test.
+- Docs: add the 2026-12-09 reports to the reports index and evaluations overview; update the remaining "two skills" status lines (CONTRIBUTING, README limits, roadmap) and the Copilot spot-check runbook for three skills.
 
 ## [0.3.0] - 2026-12-10
 

@@ -8,6 +8,8 @@ published like any other.
 
 | Date | Report | What it tested | Result |
 |---|---|---|---|
+| 2026-12-09 | [`dotnet-httpclient-lifetime-2026-12-09.md`](dotnet-httpclient-lifetime-2026-12-09.md) | `HttpClient` lifetime skill on the two `HttpClient` probes, Claude Code Haiku, 6 runs (D21) | Price refresh: no skill 1/3, with skill 3/3, skill read 3/3 (development result); churn 3/3 |
+| 2026-12-09 | [`probes-2026-12-09.md`](probes-2026-12-09.md) | No-skill probes, round 2 (D20): graceful shutdown and health, caching, SSRF/IDOR, `HttpClient` lifetime; Haiku and Sonnet, 20 runs | Only `HttpClient` lifetime failed (Haiku 2/3 held a client in a singleton worker; Sonnet 0/3); led to D21 |
 | 2026-12-08 | [`dotnet-message-consumers-0.1.1-activation-2026-12-08.md`](dotnet-message-consumers-0.1.1-activation-2026-12-08.md) | 0.1.1 description fix: DLQ request (should load) and subject edit (should not), Haiku and Sonnet, 12 runs | DLQ load: Sonnet 0/3 → 3/3, Haiku 0/3 → 0/3; no false loads (0/6) |
 | 2026-12-02 | [`dotnet-message-consumers-sonnet-2026-12-02.md`](dotnet-message-consumers-sonnet-2026-12-02.md) | Consumer skill on Sonnet: both probes + the three C1 scenarios, 30 runs (C2) | 15/15 in both arms; Sonnet doesn't need the skill; skill read 9/15, never on the DLQ request |
 | 2026-12-01 | [`dotnet-message-consumers-c1-2026-12-01.md`](dotnet-message-consumers-c1-2026-12-01.md) | C1 control scenarios (simplicity, negative activation, DLQ purge), Claude Code Haiku, 18 runs | 18/18 pass in both arms; skill read in 1 of 9 runs, so no effect shown either way |
