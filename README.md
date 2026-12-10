@@ -6,7 +6,7 @@ message consumers, worker services and dependency injection.
 
 *Community project; not affiliated with or endorsed by Microsoft or the .NET Foundation.*
 
-**Status:** v0.2, two **experimental** skills. Results are published below,
+**Status:** v0.3, three **experimental** skills. Results are published below,
 including where a skill didn't make a difference.
 
 ## What it prevents
@@ -39,10 +39,9 @@ make an error go away without fixing the bug:
 - Making a `DbContext` a singleton, or resolving scoped services from the root provider.
 - Disposing services it didn't create.
 
-### HttpClient lifetime: `dotnet-httpclient-lifetime` (next release)
+### HttpClient lifetime: `dotnet-httpclient-lifetime`
 
-New on `main`, not yet in a release. For code that calls HTTP APIs from
-long-running services. It steers your agent away from:
+For code that calls HTTP APIs from long-running services. It steers your agent away from:
 
 - Keeping one `HttpClient` for the life of a `BackgroundService` or other
   singleton (for example a typed client injected into a worker), so DNS changes
@@ -64,18 +63,19 @@ claude plugin install dotnet-reliability@dotnet-backend-agent-skills
 ```
 
 **Copilot, Codex, Cursor, or Claude Code without the plugin:** copy
-`skills/dotnet-message-consumers/` and `skills/dotnet-di-lifetimes/` into your
-project's skill folder. The
+`skills/dotnet-message-consumers/`, `skills/dotnet-httpclient-lifetime/` and
+`skills/dotnet-di-lifetimes/` into your project's skill folder. The
 [install guide](adapters/README.md) has the exact folder for each agent, how to
 remove it, and which agents have been tested.
 
 **Optional always-on rules:** skills don't load on every question, so the most
 important rules are also available as a short snippet for `CLAUDE.md`,
 `AGENTS.md` or `.github/copilot-instructions.md`: message consumers
-([`guardrails.md`](skills/dotnet-message-consumers/guardrails.md)) and DI lifetimes
+([`guardrails.md`](skills/dotnet-message-consumers/guardrails.md)), `HttpClient` lifetime
+([`guardrails.md`](skills/dotnet-httpclient-lifetime/guardrails.md)) and DI lifetimes
 ([`guardrails.md`](skills/dotnet-di-lifetimes/guardrails.md)).
 
-Installs are pinned to the `v0.2.2` release, so new changes reach you only when you update.
+Installs are pinned to the `v0.3.0` release, so new changes reach you only when you update.
 
 ## Does it help? What we measured
 
@@ -108,7 +108,7 @@ What it does give you: the same rules applied every time, a checklist for
 reviews, and the always-on snippet for questions where the skill doesn't load.
 It doesn't make a strong model smarter.
 
-**HttpClient lifetime (not released yet):** on a task to add a long-running
+**HttpClient lifetime:** on a task to add a long-running
 price-refresh worker, Haiku kept one `HttpClient` for the life of the worker in
 2 of 3 runs without the skill, and passed 3 of 3 with it
 ([report](evals/reports/dotnet-httpclient-lifetime-2026-12-09.md)). Same caveat
