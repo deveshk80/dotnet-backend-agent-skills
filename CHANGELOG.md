@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Changed
+
+- Docs: record the v0.3.0 release and its GitHub install test.
+
 ## [0.3.0] - 2026-12-10
 
 Adds a third skill, `dotnet-httpclient-lifetime` 0.1.0 (experimental), from the second probe round (D20, D21). The Claude Code marketplace pin moves from `v0.2.2` to `v0.3.0` and lists the new skill; `plugin.json` (Copilot CLI) moves to 0.3.0. The other two skills are unchanged.
