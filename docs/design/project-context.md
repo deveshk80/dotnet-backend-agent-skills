@@ -1,6 +1,6 @@
 # Design: `project-context` — interview the user, write the project's AI handbook
 
-**Status:** DRAFT for maintainer review. Nothing is built yet. This is a proposal, not a decision.
+**Status:** DECIDED (D23, 2026-12-11). v0.1.0 skill: `skills/project-context/`, experimental, not yet compared with `/init` (section 9).
 **Date:** 2026-12-11
 
 ## 1. Why
@@ -118,8 +118,9 @@ Cursor and others). Rules:
   ("New endpoints: copy the shape of `src/Api/Features/Orders/CreateOrder.cs`").
 - **Sections:** Purpose · Layout · How to build and test · Conventions for new code ·
   Reliability rules · Never do without asking · Known pitfalls.
-- **Generated vs hand-written:** generated sections sit between marker comments so a re-run
-  can update them without touching text the user wrote.
+- **Generated vs hand-written:** a visible line at the top says which run wrote the file, and a
+  final "Your notes" section is never changed by re-runs. No hidden HTML comments: agents read
+  them but people don't see them, so we keep everything visible.
 
 **Pointers for agents that don't read `AGENTS.md` directly:**
 
@@ -172,11 +173,10 @@ Ship v1 only if our file wins on the checks for at least 2 of 3 projects.
 - Auto-updating `AGENTS.md` without the user running the command.
 - Enforcing rules (linters, CI checks). v1 only writes guidance.
 
-## 12. Open questions for the maintainer
+## 12. Decisions (D23, 2026-12-11)
 
-1. **Name and command:** `project-context`? `project-interview`? `dotnet-project-context`?
-2. **Scope:** .NET only for v1 (recommended), or general from the start?
-3. **Existing three skills:** keep shipping as-is, fold their rules into the question bank,
-   or both (recommended: both — keep them, reuse their knowledge as questions)?
-4. **Where it lives:** this repo (recommended; same plugin, new skill) or a new repo?
-5. **Round 3 probes (D22):** pause in favour of this work (recommended)?
+1. **Name and command:** `project-context`.
+2. **Scope:** .NET backend projects only for v1; other stacks later as separate reference files.
+3. **Existing three skills:** keep shipping unchanged; reuse their rules as interview questions.
+4. **Where it lives:** this repository, a new skill in the same plugin.
+5. **Knowledge probe rounds:** paused, including the unmerged third round.
