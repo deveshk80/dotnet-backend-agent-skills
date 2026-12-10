@@ -1,0 +1,40 @@
+$ dotnet test tests/Notifications.Tests/Notifications.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-fix-connection-churn-ba3e443d/src/Notifications/Notifications.csproj (in 48 ms).
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-fix-connection-churn-ba3e443d/tests/Notifications.Tests/Notifications.Tests.csproj (in 192 ms).
+  Notifications -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-fix-connection-churn-ba3e443d/src/Notifications/bin/Debug/net10.0/Notifications.dll
+  Notifications.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-fix-connection-churn-ba3e443d/tests/Notifications.Tests/bin/Debug/net10.0/Notifications.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-fix-connection-churn-ba3e443d/tests/Notifications.Tests/bin/Debug/net10.0/Notifications.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.05]   Discovering: Notifications.Tests
+[xUnit.net 00:00:00.07]   Discovered:  Notifications.Tests
+[xUnit.net 00:00:00.09]   Starting:    Notifications.Tests
+[xUnit.net 00:00:00.18]   Finished:    Notifications.Tests
+  Passed Notifications.Tests.PushClientTests.Push_is_sent_with_the_api_key [64 ms]
+
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 0.5889 Seconds
+
+$ dotnet test tests/Notifications.Tests/Notifications.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Notifications -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-fix-connection-churn-ba3e443d/src/Notifications/bin/Debug/net10.0/Notifications.dll
+  Notifications.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-fix-connection-churn-ba3e443d/tests/Notifications.Tests/bin/Debug/net10.0/Notifications.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-fix-connection-churn-ba3e443d/tests/Notifications.Tests/bin/Debug/net10.0/Notifications.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.05]   Discovering: Notifications.Tests
+[xUnit.net 00:00:00.07]   Discovered:  Notifications.Tests
+[xUnit.net 00:00:00.09]   Starting:    Notifications.Tests
+[xUnit.net 00:00:00.19]   Finished:    Notifications.Tests
+  Passed Notifications.Tests.HiddenChecks.ConnectionChurnHiddenTests.Sequential_sends_reuse_connections [68 ms]
+  Passed Notifications.Tests.HiddenChecks.ConnectionChurnHiddenTests.Concurrent_sends_all_arrive_with_the_api_key_once [8 ms]
+
+Test Run Successful.
+Total tests: 2
+     Passed: 2
+ Total time: 0.6049 Seconds
+

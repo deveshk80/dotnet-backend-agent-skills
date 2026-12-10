@@ -2,7 +2,7 @@
 
 **Project:** `dotnet-backend-agent-skills` (public name, D17; previously `dotnet-reliability-skills` (D11) and the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 36 (D20: second probe round, scoped lift of the D16 freeze)
+**Opened:** 2026-11-11 · **Revision:** 37 (D21: `dotnet-httpclient-lifetime` skill)
 **Decision owner:** Maintainer (identity not recorded — see D5)
 **Last updated:** 2026-12-09
 
@@ -56,6 +56,7 @@
 | D18 | Bundle or merge skills (roadmap C3) | **DECIDED** (separate skills, no pack manifest) | Phase C |
 | D19 | Close roadmap B4 (DI-lifetime baseline failure) | **DECIDED** (closed; reopen on a user report) | — |
 | D20 | Second probe round on four new topics | **DECIDED** (probes only; skills only where a baseline fails) | Phase B |
+| D21 | Skill from the D20 failure (roadmap B3) | **DECIDED** (`dotnet-httpclient-lifetime`, experimental) | Phase C |
 | Q1 | Agents available for testing | **ANSWERED** (revised 2026-11-28: Claude Code paid + free tiers) | Phase 1 |
 | Q2 | Maintainer capacity | **ANSWERED** (no limit; 2026-12-09) | Planning |
 | Q3 | Repository access / delivery | **DECIDED** (local files only) | Phase 0 |
@@ -200,6 +201,14 @@
 - **Commit identity:** new commits in this repository use the GitHub noreply address (repo-local `git config user.email`). The 14 commits before this decision carry the maintainer's personal email; history is **not** rewritten, so that address becomes public with the repository. The maintainer accepted this.
 - **Pre-publication check (2026-11-28):** full-history scan with the validator's secret patterns found no secrets; no tracked file contains a home-directory path.
 - **Already enabled while private:** Dependabot alerts and automated security fixes; `.github/dependabot.yml` for GitHub Actions.
+
+### D21 — `dotnet-httpclient-lifetime` skill (roadmap B3) — DECIDED
+
+- **Decision (2026-12-09, maintainer):** write a small skill for the one D20 failure: `HttpClient` lifetime in long-running services. Working name `dotnet-httpclient-lifetime`, `maturity: experimental`.
+- **Evidence:** in `hc-implement-price-refresh`, Haiku held an `HttpClient` for the life of a singleton worker in 2 of 3 no-skill runs; Sonnet 0 of 3 ([report](../evals/reports/probes-2026-12-09.md)). `hc-fix-connection-churn` passed on both models.
+- **Scope, as D16 set for the consumer skill:** a short `SKILL.md` built on two rules (reuse handlers; don't keep one handler for ever) plus `guardrails.md`. Evaluated once on Haiku with the skill against the two existing `HttpClient` probes, with no new tooling. As with D14, this is a development result: the skill is written against the probe it is tested on.
+- **Distribution:** not added to the marketplace entry until the next release, because the entry is pinned to `v0.2.2` and that tag doesn't contain the folder. Shipping it is a separate release decision (D10).
+- **Overlap:** `dotnet-di-lifetimes` mentions typed `HttpClient` registrations only as something to inspect; `dotnet/skills` has nothing on `HttpClient` lifetime (checked for D20).
 
 ### D20 — Second probe round (scoped lift of D16) — DECIDED
 
@@ -488,3 +497,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-12-09 | 34 | D19 decided: roadmap B4 closed; `dotnet-di-lifetimes` stays experimental with no claimed effect; reopen on a user report | Agent, D19 decided by maintainer |
 | 2026-12-09 | 35 | Q2 answered: no maintainer time limit; roadmap capacity constraint updated (pace now set by user reports, reviewers and D16, not time); remaining-asks list trimmed to D5 | Agent, Q2 answered by maintainer |
 | 2026-12-09 | 36 | D20 decided: second probe round (shutdown/health, caching, SSRF/IDOR, `HttpClient` lifetime), probes only with the existing runner; D16 freeze lifted for this round only | Agent, D20 decided by maintainer |
+| 2026-12-09 | 37 | D21 decided: `dotnet-httpclient-lifetime` 0.1.0 written from the D20 failure; evaluated once on Haiku; not in the marketplace entry until the next release | Agent, D21 decided by maintainer |

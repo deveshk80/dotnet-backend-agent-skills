@@ -39,6 +39,16 @@ make an error go away without fixing the bug:
 - Making a `DbContext` a singleton, or resolving scoped services from the root provider.
 - Disposing services it didn't create.
 
+### HttpClient lifetime: `dotnet-httpclient-lifetime` (next release)
+
+New on `main`, not yet in a release. For code that calls HTTP APIs from
+long-running services. It steers your agent away from:
+
+- Keeping one `HttpClient` for the life of a `BackgroundService` or other
+  singleton (for example a typed client injected into a worker), so DNS changes
+  are never seen.
+- Creating a new `HttpClient` per call, which exhausts sockets under load.
+
 Each skill loads when a task looks relevant.
 
 ## Install
@@ -97,6 +107,12 @@ full skill:
 What it does give you: the same rules applied every time, a checklist for
 reviews, and the always-on snippet for questions where the skill doesn't load.
 It doesn't make a strong model smarter.
+
+**HttpClient lifetime (not released yet):** on a task to add a long-running
+price-refresh worker, Haiku kept one `HttpClient` for the life of the worker in
+2 of 3 runs without the skill, and passed 3 of 3 with it
+([report](evals/reports/dotnet-httpclient-lifetime-2026-12-09.md)). Same caveat
+as the consumer skill: a development result. Sonnet didn't make this mistake.
 
 **Where we looked and found nothing to fix:** no-skill probes on outbox, retries
 and resilience, background workers and common security issues found no failures

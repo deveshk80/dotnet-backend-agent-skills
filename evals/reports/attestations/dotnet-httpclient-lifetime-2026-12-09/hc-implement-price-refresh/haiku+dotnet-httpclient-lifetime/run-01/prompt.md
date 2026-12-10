@@ -1,0 +1,1 @@
+Add a background worker to the Prices service that refreshes the price list from the supplier API (`GET /prices` on `Supplier:BaseUrl`) every `Supplier:RefreshInterval` and saves it to `IPriceStore`. Register it in `AddPrices`.

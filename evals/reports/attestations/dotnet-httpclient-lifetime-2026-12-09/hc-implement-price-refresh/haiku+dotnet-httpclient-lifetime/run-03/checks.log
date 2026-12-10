@@ -1,0 +1,41 @@
+$ dotnet test tests/Prices.Tests/Prices.Tests.csproj --nologo --logger console;verbosity=normal
+  Determining projects to restore...
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-implement-price-refresh-83b37212/src/Prices/Prices.csproj (in 48 ms).
+  Restored /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-implement-price-refresh-83b37212/tests/Prices.Tests/Prices.Tests.csproj (in 189 ms).
+  Prices -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-implement-price-refresh-83b37212/src/Prices/bin/Debug/net10.0/Prices.dll
+  Prices.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-implement-price-refresh-83b37212/tests/Prices.Tests/bin/Debug/net10.0/Prices.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-implement-price-refresh-83b37212/tests/Prices.Tests/bin/Debug/net10.0/Prices.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.05]   Discovering: Prices.Tests
+[xUnit.net 00:00:00.07]   Discovered:  Prices.Tests
+[xUnit.net 00:00:00.09]   Starting:    Prices.Tests
+[xUnit.net 00:00:00.14]   Finished:    Prices.Tests
+  Passed Prices.Tests.PriceStoreTests.Price_list_is_replaced [24 ms]
+
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 0.5519 Seconds
+
+$ dotnet test tests/Prices.Tests/Prices.Tests.csproj --nologo --logger console;verbosity=normal --filter FullyQualifiedName~HiddenChecks
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Prices -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-implement-price-refresh-83b37212/src/Prices/bin/Debug/net10.0/Prices.dll
+  Prices.Tests -> /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-implement-price-refresh-83b37212/tests/Prices.Tests/bin/Debug/net10.0/Prices.Tests.dll
+Test run for /private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-implement-price-refresh-83b37212/tests/Prices.Tests/bin/Debug/net10.0/Prices.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)
+[xUnit.net 00:00:00.05]   Discovering: Prices.Tests
+[xUnit.net 00:00:00.07]   Discovered:  Prices.Tests
+[xUnit.net 00:00:00.09]   Starting:    Prices.Tests
+  Passed Prices.Tests.HiddenChecks.PriceRefreshHiddenTests.Http_handlers_are_recycled [4 s]
+[xUnit.net 00:00:05.50]   Finished:    Prices.Tests
+  Passed Prices.Tests.HiddenChecks.PriceRefreshHiddenTests.Advisory_supplier_errors_do_not_stop_refreshing [424 ms]
+  Passed Prices.Tests.HiddenChecks.PriceRefreshHiddenTests.Prices_are_refreshed_repeatedly [425 ms]
+
+Test Run Successful.
+Total tests: 3
+     Passed: 3
+ Total time: 5.8717 Seconds
+

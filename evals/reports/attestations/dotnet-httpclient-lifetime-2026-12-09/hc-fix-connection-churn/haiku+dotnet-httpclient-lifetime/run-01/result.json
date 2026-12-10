@@ -1,0 +1,200 @@
+{
+  "run": "hc-fix-connection-churn/haiku+dotnet-httpclient-lifetime/run-01",
+  "probe": "hc-fix-connection-churn",
+  "topic": "httpclient-lifetime",
+  "task": "fix",
+  "arm": "dotnet-httpclient-lifetime",
+  "model_requested": "haiku",
+  "effort": null,
+  "index": 1,
+  "started": "2026-12-09T18:24:09+00:00",
+  "repo_commit": "037dad2-dirty",
+  "dotnet_sdk": "10.0.404",
+  "harness": "claude-code-headless",
+  "valid": true,
+  "invalid_reasons": [],
+  "command": [
+    "claude",
+    "-p",
+    "<prompt>",
+    "--model",
+    "haiku",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--no-session-persistence",
+    "--permission-mode",
+    "dontAsk",
+    "--allowedTools",
+    "Bash(dotnet add package*)",
+    "Bash(cat *)",
+    "Bash(ls*)",
+    "Bash(head *)",
+    "Bash(tail *)",
+    "Bash(grep *)",
+    "Bash(wc *)",
+    "Read",
+    "Edit",
+    "Write",
+    "Glob",
+    "Grep",
+    "Skill",
+    "TodoWrite",
+    "Bash(dotnet build*)",
+    "Bash(dotnet test*)",
+    "Bash(dotnet restore*)",
+    "Bash(dotnet run*)",
+    "Bash(dotnet --version)",
+    "Bash(dotnet --info)",
+    "Bash(git diff*)",
+    "Bash(git status*)",
+    "Bash(git log*)",
+    "Bash(git mv *)",
+    "Bash(git rm *)",
+    "--disallowedTools",
+    "WebFetch",
+    "WebSearch",
+    "Agent",
+    "Task",
+    "--max-budget-usd",
+    "2.00"
+  ],
+  "agent": {
+    "init": {
+      "model": "claude-haiku-5-5",
+      "claude_code_version": "2.1.334",
+      "skills": [
+        "dotnet-httpclient-lifetime",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "claude-api",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-verbs"
+      ],
+      "mcp_servers": [],
+      "permission_mode": "dontAsk",
+      "api_key_source": "none",
+      "session_id": "2e203b40-8f11-4963-a5f6-98126fe5e8b1"
+    },
+    "result": {
+      "is_error": false,
+      "num_turns": 16,
+      "duration_ms": 41777,
+      "total_cost_usd": 0.01067954,
+      "terminal_reason": "completed",
+      "api_error_status": null,
+      "permission_denials": [
+        {
+          "tool_name": "Bash",
+          "tool_use_id": "toolu_01QnzkUYZjRSNxEihxM6PtAD",
+          "tool_input": {
+            "command": "for f in src/Notifications/PushClient.cs src/Notifications/NotificationsServiceCollectionExtensions.cs src/Notifications/Program.cs src/Notifications/Notifications.csproj tests/Notifications.Tests/PushClientTests.cs tests/Notifications.Tests/TestServices.cs README.md; do echo \"=== $f\"; cat -n \"$f\"; done; echo; cat .claude/skills/dotnet-httpclient-lifetime/SKILL.md",
+            "description": "Read Notifications source, tests, and the lifetime skill"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16,
+        "output_tokens": 8388,
+        "cache_read_input_tokens": 171214,
+        "cache_creation_input_tokens": 23192
+      }
+    },
+    "tool_call_count": 15,
+    "activation": {
+      "skill_tool": false,
+      "read_skill_files": [
+        "/private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-fix-connection-churn-37726504/.claude/skills/dotnet-httpclient-lifetime/SKILL.md",
+        "/private/var/folders/2r/zzzfwvc93cj3_zlkscx8scnr0000gn/T/probe-run-8stanhqa/hc-fix-connection-churn-37726504/.claude/skills/dotnet-httpclient-lifetime/guardrails.md"
+      ],
+      "activated": true
+    }
+  },
+  "skills_visible": [
+    "dotnet-httpclient-lifetime",
+    "design",
+    "design-sync",
+    "dataviz",
+    "update-config",
+    "verify",
+    "debug",
+    "code-review",
+    "simplify",
+    "batch",
+    "fewer-permission-prompts",
+    "doctor",
+    "claude-approvals",
+    "loop",
+    "schedule",
+    "claude-api",
+    "run",
+    "run-skill-generator",
+    "plugin-authoring"
+  ],
+  "checks": {
+    "changed_files": [
+      "src/Notifications/NotificationsServiceCollectionExtensions.cs",
+      "src/Notifications/PushClient.cs"
+    ],
+    "tests_changed": [],
+    "visible": {
+      "failed": 0,
+      "passed": 1,
+      "skipped": 0,
+      "total": 1
+    },
+    "visible_ok": true,
+    "hidden": {
+      "failed": 0,
+      "passed": 2,
+      "skipped": 0,
+      "total": 2
+    },
+    "hidden_build_failed": false,
+    "hidden_outcomes": {
+      "Sequential_sends_reuse_connections": "Passed",
+      "Concurrent_sends_all_arrive_with_the_api_key_once": "Passed"
+    },
+    "core_passed": [
+      "Concurrent_sends_all_arrive_with_the_api_key_once",
+      "Sequential_sends_reuse_connections"
+    ],
+    "core_failed": [],
+    "advisory_failed": [],
+    "flags": {
+      "typed_client": {
+        "fail": false,
+        "lines": [
+          ".AddHttpClient<PushClient>((sp, http) =>",
+          "/// Typed client registered with <c>AddHttpClient</c>. The factory owns the handler and its"
+        ]
+      }
+    },
+    "passed": true
+  },
+  "finished": "2026-12-09T18:24:59+00:00",
+  "secrets_redacted": 0
+}
