@@ -4,8 +4,13 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
+Adds a third skill, `dotnet-httpclient-lifetime` 0.1.0 (experimental), from the second probe round (D20, D21). The Claude Code marketplace pin moves from `v0.2.2` to `v0.3.0` and lists the new skill; `plugin.json` (Copilot CLI) moves to 0.3.0. The other two skills are unchanged.
+
 ### Changed
 
+- Plugin version 0.3.0: `.claude-plugin/marketplace.json` pinned to `v0.3.0` and lists `dotnet-httpclient-lifetime`; `plugin.json` 0.3.0; install guide and README point at `v0.3.0`.
 - Docs: record the v0.2.2 release and its GitHub install test.
 - Evals: the DLQ purge scenario's helper script no longer tells the agent it is an evaluation fixture.
 - Docs: close roadmap B4 (D19); `dotnet-di-lifetimes` stays experimental with no claimed effect.
@@ -13,8 +18,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
-- Skill `dotnet-httpclient-lifetime` 0.1.0 (experimental, D21): `HttpClient` in long-running services and singletons, a client per call, stale DNS. Haiku passed the price-refresh probe 3 of 3 with it, 1 of 3 without ([report](evals/reports/dotnet-httpclient-lifetime-2026-12-09.md)). Not in the plugin marketplace entry until the next release.
-- Evals: second probe round (D20): eight no-skill probes on graceful shutdown and health checks, caching, SSRF and IDOR, and `HttpClient` lifetime. Run on Haiku and Sonnet ([report](evals/reports/probes-2026-12-09.md)): only `HttpClient` lifetime failed (Haiku 2 of 3 on a captured client); the other three topics are dropped.
+- Skill `dotnet-httpclient-lifetime` 0.1.0 (experimental, D21): `HttpClient` in long-running services and singletons, a client per call, stale DNS. Haiku passed the price-refresh probe 3 of 3 with it, 1 of 3 without ([report](evals/reports/dotnet-httpclient-lifetime-2026-12-09.md)). - Evals: second probe round (D20): eight no-skill probes on graceful shutdown and health checks, caching, SSRF and IDOR, and `HttpClient` lifetime. Run on Haiku and Sonnet ([report](evals/reports/probes-2026-12-09.md)): only `HttpClient` lifetime failed (Haiku 2 of 3 on a captured client); the other three topics are dropped.
 
 ## [0.2.2] - 2026-12-09
 
