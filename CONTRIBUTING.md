@@ -1,6 +1,6 @@
 # Contributing
 
-> Status: v0.2, two experimental skills (`dotnet-message-consumers`, `dotnet-di-lifetimes`). Contributions are accepted under the MIT license with a DCO sign-off on every commit (`git commit -s`).
+> Status: v0.3, three experimental skills (`dotnet-message-consumers`, `dotnet-httpclient-lifetime`, `dotnet-di-lifetimes`). Contributions are accepted under the MIT license with a DCO sign-off on every commit (`git commit -s`).
 
 ## Before you start
 

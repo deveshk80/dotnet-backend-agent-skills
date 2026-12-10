@@ -16,8 +16,12 @@ all run evidence. Neither found a measurable correctness lift for DI lifetimes.
 Phase B added no-skill **probes** (`probes/`) across five reliability topics and
 security; only message consumers failed. `dotnet-message-consumers` was then
 evaluated on those probes (Haiku 0/6 → 6/6, a development result) and on three
-C1 control scenarios (18/18 in both arms). Every report is listed in
-[`reports/README.md`](reports/README.md). Evaluation tooling is frozen (D16).
+C1 control scenarios (18/18 in both arms). A second probe round (D20, 2026-12-09)
+covered graceful shutdown and health, caching, SSRF/IDOR and `HttpClient`
+lifetime; only `HttpClient` lifetime failed, and `dotnet-httpclient-lifetime`
+took Haiku from 1/3 to 3/3 on that probe (a development result, D21). Every
+report is listed in [`reports/README.md`](reports/README.md). Evaluation tooling
+is frozen (D16); D20 lifted the freeze for that one probe round.
 
 See `benchmark/VERIFICATION.md` for what was actually executed.
 

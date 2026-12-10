@@ -29,14 +29,20 @@ sequencing, this page wins.
   scenarios (simplicity control, negative activation, security) passed 18/18 with
   and without the skill; the skill did no harm but was read in only 1 of 9 runs
   ([report](../evals/reports/dotnet-message-consumers-c1-2026-12-01.md)).
-- **Packaging (D18):** the two skills stay separate; the `dotnet-reliability`
-  plugin is the bundle, so there is no pack manifest.
+- **`dotnet-httpclient-lifetime` 0.1.0** (experimental, D21, shipped in v0.3.0):
+  written from the one failure in the second probe round (D20): Haiku kept an
+  `HttpClient` for the life of a singleton worker. With the skill Haiku went from
+  1/3 to 3/3 on that probe, a development result
+  ([report](../evals/reports/dotnet-httpclient-lifetime-2026-12-09.md)).
+- **Packaging (D18):** the skills stay separate; the `dotnet-reliability`
+  plugin is the bundle, so there is no pack manifest. It installs all three.
 - **`dotnet-di-lifetimes` 0.1.1** (experimental): the guidance is solid, but no
   scenario separates the arms; current models already handle DI lifetimes
   (Phase 1 report, Claude Code Haiku matrix, held-out version 2 all 3/3).
 - **Evaluation machinery**: benchmark, scenarios, scoring, a validator, and a
   headless Claude Code runner with usage limits. Frozen beyond maintenance
-  until user reports give a reason to measure something new.
+  until user reports give a reason to measure something new; lifted once, at the
+  maintainer's request, for the second probe round (D20, 2026-12-09).
 - **Launched 2026-11-29 (D1).** Next: triage incoming "agent got it wrong"
   reports weekly (D2); contributor tiers are documented (D4). Every Phase B
   topic has now been probed; only message consumers showed a failure, so new
