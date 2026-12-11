@@ -1,0 +1,2 @@
+A	src/Application/TodoLists/Queries/GetIncompleteItemCount/GetIncompleteItemCount.cs
+M	src/Web/Endpoints/TodoLists.cs

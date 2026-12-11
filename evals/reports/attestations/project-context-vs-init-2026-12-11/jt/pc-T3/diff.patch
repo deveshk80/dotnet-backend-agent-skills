@@ -1,0 +1,137 @@
+diff --git a/src/Application/TodoLists/Queries/GetTodos/GetTodos.cs b/src/Application/TodoLists/Queries/GetTodos/GetTodos.cs
+index 73e0d38..1c95974 100644
+--- a/src/Application/TodoLists/Queries/GetTodos/GetTodos.cs
++++ b/src/Application/TodoLists/Queries/GetTodos/GetTodos.cs
+@@ -3,6 +3,7 @@ using CleanArchitecture.Application.Common.Models;
+ using CleanArchitecture.Application.Common.Security;
+ using CleanArchitecture.Domain.Enums;
+ using CleanArchitecture.Domain.ValueObjects;
++using Microsoft.Extensions.Caching.Memory;
+ 
+ namespace CleanArchitecture.Application.TodoLists.Queries.GetTodos;
+ 
+@@ -13,14 +14,31 @@ public class GetTodosQueryHandler : IRequestHandler<GetTodosQuery, TodosVm>
+ {
+     private readonly IApplicationDbContext _context;
+     private readonly IMapper _mapper;
++    private readonly IMemoryCache _cache;
+ 
+-    public GetTodosQueryHandler(IApplicationDbContext context, IMapper mapper)
++    /// <summary>Cache key evicted whenever a TodoList or TodoItem is saved (see TodoCacheInterceptor).</summary>
++    public const string CacheKey = "GetTodos";
++
++    // Safety net in case an eviction is missed (e.g. another app instance writes to the database).
++    private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(5);
++
++    public GetTodosQueryHandler(IApplicationDbContext context, IMapper mapper, IMemoryCache cache)
+     {
+         _context = context;
+         _mapper = mapper;
++        _cache = cache;
+     }
+ 
+     public async Task<TodosVm> Handle(GetTodosQuery request, CancellationToken cancellationToken)
++    {
++        return (await _cache.GetOrCreateAsync(CacheKey, entry =>
++        {
++            entry.AbsoluteExpirationRelativeToNow = CacheDuration;
++            return Load(cancellationToken);
++        }))!;
++    }
++
++    private async Task<TodosVm> Load(CancellationToken cancellationToken)
+     {
+         return new TodosVm
+         {
+diff --git a/src/Infrastructure/Data/Interceptors/TodoCacheInterceptor.cs b/src/Infrastructure/Data/Interceptors/TodoCacheInterceptor.cs
+new file mode 100644
+index 0000000..a02a5eb
+--- /dev/null
++++ b/src/Infrastructure/Data/Interceptors/TodoCacheInterceptor.cs
+@@ -0,0 +1,73 @@
++using CleanArchitecture.Application.TodoLists.Queries.GetTodos;
++using CleanArchitecture.Domain.Entities;
++using Microsoft.EntityFrameworkCore;
++using Microsoft.EntityFrameworkCore.Diagnostics;
++using Microsoft.Extensions.Caching.Memory;
++
++namespace CleanArchitecture.Infrastructure.Data.Interceptors;
++
++/// <summary>
++/// Evicts the cached GetTodos result after TodoLists or TodoItems are written.
++/// </summary>
++public class TodoCacheInterceptor : SaveChangesInterceptor
++{
++    private readonly IMemoryCache _cache;
++    private bool _todosChanged;
++
++    public TodoCacheInterceptor(IMemoryCache cache)
++    {
++        _cache = cache;
++    }
++
++    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
++    {
++        Track(eventData.Context);
++        return base.SavingChanges(eventData, result);
++    }
++
++    public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
++    {
++        Track(eventData.Context);
++        return base.SavingChangesAsync(eventData, result, cancellationToken);
++    }
++
++    public override int SavedChanges(SaveChangesCompletedEventData eventData, int result)
++    {
++        Evict();
++        return base.SavedChanges(eventData, result);
++    }
++
++    public override ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData eventData, int result, CancellationToken cancellationToken = default)
++    {
++        Evict();
++        return base.SavedChangesAsync(eventData, result, cancellationToken);
++    }
++
++    public override void SaveChangesFailed(DbContextErrorEventData eventData)
++    {
++        _todosChanged = false;
++        base.SaveChangesFailed(eventData);
++    }
++
++    public override Task SaveChangesFailedAsync(DbContextErrorEventData eventData, CancellationToken cancellationToken = default)
++    {
++        _todosChanged = false;
++        return base.SaveChangesFailedAsync(eventData, cancellationToken);
++    }
++
++    private void Track(DbContext? context)
++    {
++        if (context == null) return;
++
++        _todosChanged |= context.ChangeTracker.Entries()
++            .Any(e => e.Entity is TodoList or TodoItem && e.State != EntityState.Unchanged);
++    }
++
++    private void Evict()
++    {
++        if (!_todosChanged) return;
++
++        _todosChanged = false;
++        _cache.Remove(GetTodosQueryHandler.CacheKey);
++    }
++}
+diff --git a/src/Infrastructure/DependencyInjection.cs b/src/Infrastructure/DependencyInjection.cs
+index 52997e7..452021a 100644
+--- a/src/Infrastructure/DependencyInjection.cs
++++ b/src/Infrastructure/DependencyInjection.cs
+@@ -19,6 +19,8 @@ public static class DependencyInjection
+ 
+         builder.Services.AddScoped<ISaveChangesInterceptor, AuditableEntityInterceptor>();
+         builder.Services.AddScoped<ISaveChangesInterceptor, DispatchDomainEventsInterceptor>();
++        builder.Services.AddMemoryCache();
++        builder.Services.AddScoped<ISaveChangesInterceptor, TodoCacheInterceptor>();
+ 
+         builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
+         {

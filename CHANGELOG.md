@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- Skill `project-context` 0.1.1 (experimental, D23): user-run interview that scans a .NET backend project, asks only what the code can't show, and writes a short `AGENTS.md`. 0.1.0 compared with `/init` on three public .NET repositories: 24/27 vs 17/27 checks, wins 2 of 3 projects ([report](evals/reports/project-context-vs-init-2026-12-11.md)); 0.1.1 always asks the tests question (gap found in that check). Not yet in the marketplace entry.
+- Docs: design for `project-context` ([`docs/design/project-context.md`](docs/design/project-context.md)) and decision D23.
+
 ### Changed
 
 - Docs: record the v0.3.0 release and its GitHub install test.

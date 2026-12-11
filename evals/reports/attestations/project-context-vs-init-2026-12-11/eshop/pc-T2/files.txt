@@ -1,0 +1,3 @@
+M	src/Catalog.API/Apis/CatalogApi.cs
+M	src/Catalog.API/Model/CatalogItem.cs
+M	tests/Catalog.FunctionalTests/CatalogApiTests.cs

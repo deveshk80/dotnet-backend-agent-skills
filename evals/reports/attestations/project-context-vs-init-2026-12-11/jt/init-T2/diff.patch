@@ -1,0 +1,47 @@
+diff --git a/src/Application/TodoItems/Commands/UpdateTodoItemDetail/UpdateTodoItemDetail.cs b/src/Application/TodoItems/Commands/UpdateTodoItemDetail/UpdateTodoItemDetail.cs
+index 90f28f5..8cc144a 100644
+--- a/src/Application/TodoItems/Commands/UpdateTodoItemDetail/UpdateTodoItemDetail.cs
++++ b/src/Application/TodoItems/Commands/UpdateTodoItemDetail/UpdateTodoItemDetail.cs
+@@ -12,6 +12,8 @@ public record UpdateTodoItemDetailCommand : IRequest
+     public PriorityLevel Priority { get; init; }
+ 
+     public string? Note { get; init; }
++
++    public DateTime? DueDate { get; init; }
+ }
+ 
+ public class UpdateTodoItemDetailCommandHandler : IRequestHandler<UpdateTodoItemDetailCommand>
+@@ -33,6 +35,7 @@ public class UpdateTodoItemDetailCommandHandler : IRequestHandler<UpdateTodoItem
+         entity.ListId = request.ListId;
+         entity.Priority = request.Priority;
+         entity.Note = request.Note;
++        entity.DueDate = request.DueDate;
+ 
+         await _context.SaveChangesAsync(cancellationToken);
+     }
+diff --git a/src/Application/TodoLists/Queries/GetTodos/TodoItemDto.cs b/src/Application/TodoLists/Queries/GetTodos/TodoItemDto.cs
+index 4c34cb7..5ac58d8 100644
+--- a/src/Application/TodoLists/Queries/GetTodos/TodoItemDto.cs
++++ b/src/Application/TodoLists/Queries/GetTodos/TodoItemDto.cs
+@@ -16,6 +16,8 @@ public class TodoItemDto
+ 
+     public string? Note { get; init; }
+ 
++    public DateTime? DueDate { get; init; }
++
+     private class Mapping : Profile
+     {
+         public Mapping()
+diff --git a/src/Domain/Entities/TodoItem.cs b/src/Domain/Entities/TodoItem.cs
+index c9ebe7a..86fbc9f 100644
+--- a/src/Domain/Entities/TodoItem.cs
++++ b/src/Domain/Entities/TodoItem.cs
+@@ -10,6 +10,8 @@ public class TodoItem : BaseAuditableEntity
+ 
+     public PriorityLevel Priority { get; set; }
+ 
++    public DateTime? DueDate { get; set; }
++
+     private bool _done;
+     public bool Done
+     {

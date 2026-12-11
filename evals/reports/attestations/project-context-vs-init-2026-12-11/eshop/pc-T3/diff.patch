@@ -1,0 +1,83 @@
+diff --git a/src/Catalog.API/Apis/CatalogApi.cs b/src/Catalog.API/Apis/CatalogApi.cs
+index 9f6589a..02efd99 100644
+--- a/src/Catalog.API/Apis/CatalogApi.cs
++++ b/src/Catalog.API/Apis/CatalogApi.cs
+@@ -213,6 +213,10 @@ public static class CatalogApi
+         return TypedResults.Ok(items);
+     }
+ 
++    private static readonly TimeSpan ItemCacheDuration = TimeSpan.FromMinutes(1);
++
++    private static string ItemCacheKey(int id) => $"catalog:item:{id}";
++
+     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+     public static async Task<Results<Ok<CatalogItem>, NotFound, BadRequest<ProblemDetails>>> GetItemById(
+         HttpContext httpContext,
+@@ -226,10 +230,16 @@ public static class CatalogApi
+             });
+         }
+ 
+-        var item = await services.Context.CatalogItems.Include(ci => ci.CatalogBrand).SingleOrDefaultAsync(ci => ci.Id == id);
++        var item = await services.Cache.GetOrCreateAsync(ItemCacheKey(id), async entry =>
++        {
++            entry.AbsoluteExpirationRelativeToNow = ItemCacheDuration;
++            return await services.Context.CatalogItems.AsNoTracking().Include(ci => ci.CatalogBrand).SingleOrDefaultAsync(ci => ci.Id == id);
++        });
+ 
+         if (item == null)
+         {
++            // Don't cache misses
++            services.Cache.Remove(ItemCacheKey(id));
+             return TypedResults.NotFound();
+         }
+ 
+@@ -408,6 +418,7 @@ public static class CatalogApi
+         {
+             await services.Context.SaveChangesAsync();
+         }
++        services.Cache.Remove(ItemCacheKey(id));
+         return TypedResults.Created($"/api/catalog/items/{id}");
+     }
+ 
+@@ -449,6 +460,7 @@ public static class CatalogApi
+ 
+         services.Context.CatalogItems.Remove(item);
+         await services.Context.SaveChangesAsync();
++        services.Cache.Remove(ItemCacheKey(id));
+         return TypedResults.NoContent();
+     }
+ 
+diff --git a/src/Catalog.API/Extensions/Extensions.cs b/src/Catalog.API/Extensions/Extensions.cs
+index bc04536..e77459d 100644
+--- a/src/Catalog.API/Extensions/Extensions.cs
++++ b/src/Catalog.API/Extensions/Extensions.cs
+@@ -46,6 +46,7 @@ public static class Extensions
+                 .AddEmbeddingGenerator();
+         }
+ 
++        builder.Services.AddMemoryCache();
+         builder.Services.AddScoped<ICatalogAI, CatalogAI>();
+     }
+ }
+diff --git a/src/Catalog.API/Model/CatalogServices.cs b/src/Catalog.API/Model/CatalogServices.cs
+index af48817..145240f 100644
+--- a/src/Catalog.API/Model/CatalogServices.cs
++++ b/src/Catalog.API/Model/CatalogServices.cs
+@@ -1,13 +1,16 @@
+ ﻿using eShop.Catalog.API.Services;
+ using Microsoft.AspNetCore.Mvc;
++using Microsoft.Extensions.Caching.Memory;
+ 
+ public class CatalogServices(
+     CatalogContext context,
+     [FromServices] ICatalogAI catalogAI,
+     IOptions<CatalogOptions> options,
+     ILogger<CatalogServices> logger,
+-    [FromServices] ICatalogIntegrationEventService eventService)
++    [FromServices] ICatalogIntegrationEventService eventService,
++    IMemoryCache cache)
+ {
++    public IMemoryCache Cache { get; } = cache;
+     public CatalogContext Context { get; } = context;
+     public ICatalogAI CatalogAI { get; } = catalogAI;
+     public IOptions<CatalogOptions> Options { get; } = options;

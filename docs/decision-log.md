@@ -2,9 +2,9 @@
 
 **Project:** `dotnet-backend-agent-skills` (public name, D17; previously `dotnet-reliability-skills` (D11) and the working name `engineering-agent-skills`)
 **Document status:** Active working log
-**Opened:** 2026-11-11 · **Revision:** 37 (D21: `dotnet-httpclient-lifetime` skill)
+**Opened:** 2026-11-11 · **Revision:** 38 (D23: `project-context` interview skill)
 **Decision owner:** Maintainer (identity not recorded — see D5)
-**Last updated:** 2026-12-09
+**Last updated:** 2026-12-11
 
 > Purpose: record every decision, assumption, deferral and open question so that no value (name, license, owner, version, benchmark result) is invented, and so a later reader can see why the repository looks the way it does.
 >
@@ -57,6 +57,7 @@
 | D19 | Close roadmap B4 (DI-lifetime baseline failure) | **DECIDED** (closed; reopen on a user report) | — |
 | D20 | Second probe round on four new topics | **DECIDED** (probes only; skills only where a baseline fails) | Phase B |
 | D21 | Skill from the D20 failure (roadmap B3) | **DECIDED** (`dotnet-httpclient-lifetime`, experimental) | Phase C |
+| D23 | Direction after external feedback | **DECIDED** (`project-context` interview skill; .NET first; knowledge probes paused) | Next |
 | Q1 | Agents available for testing | **ANSWERED** (revised 2026-11-28: Claude Code paid + free tiers) | Phase 1 |
 | Q2 | Maintainer capacity | **ANSWERED** (no limit; 2026-12-09) | Planning |
 | Q3 | Repository access / delivery | **DECIDED** (local files only) | Phase 0 |
@@ -201,6 +202,17 @@
 - **Commit identity:** new commits in this repository use the GitHub noreply address (repo-local `git config user.email`). The 14 commits before this decision carry the maintainer's personal email; history is **not** rewritten, so that address becomes public with the repository. The maintainer accepted this.
 - **Pre-publication check (2026-11-28):** full-history scan with the validator's secret patterns found no secrets; no tracked file contains a home-directory path.
 - **Already enabled while private:** Dependabot alerts and automated security fixes; `.github/dependabot.yml` for GitHub Actions.
+
+### D23 — Project-context interview skill (direction after external feedback) — DECIDED
+
+- **Feedback (2026-12-11, external reviewer, paraphrased):** the problems the skills cover are general software-engineering problems, and models already know .NET well. What they don't know is how a given project or team wants things set up and maintained, so skills should capture that.
+- **Our evidence agrees:** no measurable effect for `dotnet-di-lifetimes` (D19), Sonnet passed the first probe round 8/8, security probes 10/10, and the only gaps found were Haiku-only (message consumers, `HttpClient` lifetime).
+- **Decision (2026-12-11, maintainer):** the maintainer has no team conventions to encode, so build a user-run skill that helps each user capture *theirs*: scan the project, confirm what was found, ask only what the code can't show, write a short `AGENTS.md` (plus a `CLAUDE.md` pointer), and update it on later runs. Design: [`docs/design/project-context.md`](design/project-context.md).
+- **Resolved design questions:** name `project-context`; .NET backend projects only for v1 (other stacks later as separate reference files); the three existing skills keep shipping unchanged and their rules are reused as interview questions; it lives in this repository as a new skill in the same plugin.
+- **Paused:** new knowledge probe rounds, including the third round drafted on 2026-12-10 (`DbContext` concurrency, HTTP idempotency), which was never merged. D16's freeze applies to probes again.
+- **Check before release (design section 9):** manual, no new tooling. On 3 .NET projects, compare Claude Code `/init` alone with this skill on the same ordinary tasks using yes/no convention checks. Ship only if the skill wins on at least 2 of 3 projects; otherwise stop.
+- **Distribution:** not added to the marketplace entry until that check passes and a release is decided (D10).
+- **Check result (2026-12-11):** passed. 0.1.0 scored 24/27 vs `/init` 17/27 and won 2 of 3 projects (tie on the third) ([report](../evals/reports/project-context-vs-init-2026-12-11.md)). The gain came from preferences the code can't show (logging, functional tests, not writing migrations). One gap fixed in 0.1.1: the tests question is now always asked. Shipping still needs a release decision (D10).
 
 ### D21 — `dotnet-httpclient-lifetime` skill (roadmap B3) — DECIDED
 
@@ -498,3 +510,4 @@ Source: `https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core`
 | 2026-12-09 | 35 | Q2 answered: no maintainer time limit; roadmap capacity constraint updated (pace now set by user reports, reviewers and D16, not time); remaining-asks list trimmed to D5 | Agent, Q2 answered by maintainer |
 | 2026-12-09 | 36 | D20 decided: second probe round (shutdown/health, caching, SSRF/IDOR, `HttpClient` lifetime), probes only with the existing runner; D16 freeze lifted for this round only | Agent, D20 decided by maintainer |
 | 2026-12-09 | 37 | D21 decided: `dotnet-httpclient-lifetime` 0.1.0 written from the D20 failure; evaluated once on Haiku; not in the marketplace entry until the next release | Agent, D21 decided by maintainer |
+| 2026-12-11 | 38 | D23 decided: `project-context` interview skill after external feedback; .NET first; knowledge probe rounds paused; `/init` comparison before release | Agent, D23 decided by maintainer |

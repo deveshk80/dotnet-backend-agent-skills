@@ -1,0 +1,3 @@
+A	src/Catalog.API/Infrastructure/Migrations/20261211000000_AddDiscontinued.cs
+M	src/Catalog.API/Infrastructure/Migrations/CatalogContextModelSnapshot.cs
+M	src/Catalog.API/Model/CatalogItem.cs

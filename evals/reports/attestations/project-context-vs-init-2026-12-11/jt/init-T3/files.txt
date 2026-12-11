@@ -1,0 +1,4 @@
+M	src/Application/DependencyInjection.cs
+M	src/Application/TodoLists/Queries/GetTodos/GetTodos.cs
+A	src/Infrastructure/Data/Interceptors/TodoCacheInvalidationInterceptor.cs
+M	src/Infrastructure/DependencyInjection.cs

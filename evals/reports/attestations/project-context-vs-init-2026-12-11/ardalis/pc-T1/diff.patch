@@ -1,0 +1,102 @@
+diff --git a/src/Clean.Architecture.Web/Contributors/GetName.cs b/src/Clean.Architecture.Web/Contributors/GetName.cs
+new file mode 100644
+index 0000000..76b7803
+--- /dev/null
++++ b/src/Clean.Architecture.Web/Contributors/GetName.cs
+@@ -0,0 +1,66 @@
++using Clean.Architecture.Core.ContributorAggregate;
++using Clean.Architecture.UseCases.Contributors.GetById;
++using Clean.Architecture.Web.Extensions;
++using FluentValidation;
++using Microsoft.AspNetCore.Http.HttpResults;
++
++namespace Clean.Architecture.Web.Contributors;
++
++public class GetName(IMediator mediator, ILogger<GetName> logger)
++  : Endpoint<GetContributorNameRequest,
++             Results<Ok<GetContributorNameResponse>,
++                     NotFound,
++                     ProblemHttpResult>>
++{
++  public override void Configure()
++  {
++    Get(GetContributorNameRequest.Route);
++    AllowAnonymous();
++
++    Summary(s =>
++    {
++      s.Summary = "Get a contributor's name by ID";
++      s.Description = "Returns only the name of the contributor with the specified ID.";
++      s.ExampleRequest = new GetContributorNameRequest { ContributorId = 1 };
++      s.ResponseExamples[200] = new GetContributorNameResponse("John Doe");
++
++      s.Responses[200] = "Contributor name returned successfully";
++      s.Responses[404] = "Contributor with specified ID not found";
++    });
++
++    Tags("Contributors");
++
++    Description(builder => builder
++      .Accepts<GetContributorNameRequest>()
++      .Produces<GetContributorNameResponse>(200, "application/json")
++      .ProducesProblem(404));
++  }
++
++  public override async Task<Results<Ok<GetContributorNameResponse>, NotFound, ProblemHttpResult>>
++    ExecuteAsync(GetContributorNameRequest request, CancellationToken ct)
++  {
++    var result = await mediator.Send(new GetContributorByIdQuery(ContributorId.From(request.ContributorId)), ct);
++
++    logger.LogInformation("Getting name for contributor {ContributorId}", request.ContributorId);
++
++    return result.ToGetByIdResult(dto => new GetContributorNameResponse(dto.Name.Value));
++  }
++}
++
++public class GetContributorNameRequest
++{
++  public const string Route = "/Contributors/{ContributorId:int}/name";
++  public static string BuildRoute(int contributorId) => Route.Replace("{ContributorId:int}", contributorId.ToString());
++
++  public int ContributorId { get; set; }
++}
++
++public class GetContributorNameValidator : Validator<GetContributorNameRequest>
++{
++  public GetContributorNameValidator()
++  {
++    RuleFor(x => x.ContributorId).GreaterThan(0);
++  }
++}
++
++public record GetContributorNameResponse(string Name);
+diff --git a/tests/Clean.Architecture.FunctionalTests/ApiEndpoints/ContributorGetName.cs b/tests/Clean.Architecture.FunctionalTests/ApiEndpoints/ContributorGetName.cs
+new file mode 100644
+index 0000000..eaf40c3
+--- /dev/null
++++ b/tests/Clean.Architecture.FunctionalTests/ApiEndpoints/ContributorGetName.cs
+@@ -0,0 +1,24 @@
++using Clean.Architecture.Infrastructure.Data;
++using Clean.Architecture.Web.Contributors;
++
++namespace Clean.Architecture.FunctionalTests.ApiEndpoints;
++
++[Collection("Sequential")]
++public class ContributorGetName(CustomWebApplicationFactory<Program> factory) : IClassFixture<CustomWebApplicationFactory<Program>>
++{
++  private readonly HttpClient _client = factory.CreateClient();
++
++  [Fact]
++  public async Task ReturnsSeedContributorNameGivenId1()
++  {
++    var result = await _client.GetAndDeserializeAsync<GetContributorNameResponse>(GetContributorNameRequest.BuildRoute(1));
++
++    result.Name.ShouldBe(SeedData.Contributor1Name.Value);
++  }
++
++  [Fact]
++  public async Task ReturnsNotFoundGivenId1000()
++  {
++    _ = await _client.GetAndEnsureNotFoundAsync(GetContributorNameRequest.BuildRoute(1000));
++  }
++}

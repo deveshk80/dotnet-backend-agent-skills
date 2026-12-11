@@ -1,0 +1,283 @@
+diff --git a/src/Clean.Architecture.Core/ContributorAggregate/Contributor.cs b/src/Clean.Architecture.Core/ContributorAggregate/Contributor.cs
+index aafd68d..aa526a4 100644
+--- a/src/Clean.Architecture.Core/ContributorAggregate/Contributor.cs
++++ b/src/Clean.Architecture.Core/ContributorAggregate/Contributor.cs
+@@ -8,6 +8,14 @@ public class Contributor(ContributorName name) : EntityBase<Contributor, Contrib
+   public ContributorStatus Status { get; private set; } = ContributorStatus.NotSet;
+   public PhoneNumber? PhoneNumber { get; private set; }
+ 
++  public string? Email { get; private set; }
++
++  public Contributor UpdateEmail(string? newEmail)
++  {
++    Email = string.IsNullOrWhiteSpace(newEmail) ? null : newEmail.Trim();
++    return this;
++  }
++
+   public Contributor UpdatePhoneNumber(PhoneNumber newPhoneNumber)
+   {
+     PhoneNumber = newPhoneNumber;
+diff --git a/src/Clean.Architecture.Infrastructure/Data/Config/ContributorConfiguration.cs b/src/Clean.Architecture.Infrastructure/Data/Config/ContributorConfiguration.cs
+index c01c38d..244a46c 100644
+--- a/src/Clean.Architecture.Infrastructure/Data/Config/ContributorConfiguration.cs
++++ b/src/Clean.Architecture.Infrastructure/Data/Config/ContributorConfiguration.cs
+@@ -16,6 +16,9 @@ public class ContributorConfiguration : IEntityTypeConfiguration<Contributor>
+       .HasMaxLength(ContributorName.MaxLength)
+       .IsRequired();
+ 
++    builder.Property(x => x.Email)
++      .HasMaxLength(DataSchemaConstants.DEFAULT_EMAIL_LENGTH);
++
+     builder.OwnsOne(builder => builder.PhoneNumber);
+ 
+     builder.Property(x => x.Status)
+diff --git a/src/Clean.Architecture.Infrastructure/Data/Config/DataSchemaConstants.cs b/src/Clean.Architecture.Infrastructure/Data/Config/DataSchemaConstants.cs
+index 3028162..8c01a46 100644
+--- a/src/Clean.Architecture.Infrastructure/Data/Config/DataSchemaConstants.cs
++++ b/src/Clean.Architecture.Infrastructure/Data/Config/DataSchemaConstants.cs
+@@ -3,4 +3,5 @@
+ public static class DataSchemaConstants
+ {
+   public const int DEFAULT_NAME_LENGTH = 100;
++  public const int DEFAULT_EMAIL_LENGTH = 254;
+ }
+diff --git a/src/Clean.Architecture.Infrastructure/Data/Migrations/20261211000000_AddContributorEmail.cs b/src/Clean.Architecture.Infrastructure/Data/Migrations/20261211000000_AddContributorEmail.cs
+new file mode 100644
+index 0000000..8e796bc
+--- /dev/null
++++ b/src/Clean.Architecture.Infrastructure/Data/Migrations/20261211000000_AddContributorEmail.cs
+@@ -0,0 +1,35 @@
++using Microsoft.EntityFrameworkCore.Infrastructure;
++using Microsoft.EntityFrameworkCore.Migrations;
++
++#nullable disable
++
++namespace Clean.Architecture.Infrastructure.Data.Migrations;
++
++/// <inheritdoc />
++[DbContext(typeof(AppDbContext))]
++[Migration("20261211000000_AddContributorEmail")]
++public partial class AddContributorEmail : Migration
++{
++  /// <inheritdoc />
++  protected override void Up(MigrationBuilder migrationBuilder)
++  {
++    var columnType = migrationBuilder.ActiveProvider == "Microsoft.EntityFrameworkCore.SqlServer"
++      ? "nvarchar(254)"
++      : "TEXT";
++
++    migrationBuilder.AddColumn<string>(
++        name: "Email",
++        table: "Contributors",
++        type: columnType,
++        maxLength: 254,
++        nullable: true);
++  }
++
++  /// <inheritdoc />
++  protected override void Down(MigrationBuilder migrationBuilder)
++  {
++    migrationBuilder.DropColumn(
++        name: "Email",
++        table: "Contributors");
++  }
++}
+diff --git a/src/Clean.Architecture.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs b/src/Clean.Architecture.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs
+index 5ee1d6f..b4e9151 100644
+--- a/src/Clean.Architecture.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs
++++ b/src/Clean.Architecture.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs
+@@ -29,6 +29,10 @@ namespace Clean.Architecture.Infrastructure.Data.Migrations
+ 
+                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+ 
++                    b.Property<string>("Email")
++                        .HasMaxLength(254)
++                        .HasColumnType("nvarchar(254)");
++
+                     b.Property<string>("Name")
+                         .IsRequired()
+                         .HasMaxLength(100)
+diff --git a/src/Clean.Architecture.Infrastructure/Data/Queries/FakeListContributorsQueryService.cs b/src/Clean.Architecture.Infrastructure/Data/Queries/FakeListContributorsQueryService.cs
+index ff556b0..ef5ae92 100644
+--- a/src/Clean.Architecture.Infrastructure/Data/Queries/FakeListContributorsQueryService.cs
++++ b/src/Clean.Architecture.Infrastructure/Data/Queries/FakeListContributorsQueryService.cs
+@@ -12,7 +12,7 @@ public class FakeListContributorsQueryService : IListContributorsQueryService
+     for (int i = 1; i <= 25; i++)
+     {
+       var phone = new PhoneNumber("+1", "555", "1234567");
+-      items.Add(new ContributorDto(ContributorId.From(i), ContributorName.From($"Fake {i}"), phone));
++      items.Add(new ContributorDto(ContributorId.From(i), ContributorName.From($"Fake {i}"), phone, $"fake{i}@example.com"));
+     }
+ 
+     int totalPages = (int)Math.Ceiling(items.Count / (double)perPage);
+diff --git a/src/Clean.Architecture.Infrastructure/Data/Queries/ListContributorsQueryService.cs b/src/Clean.Architecture.Infrastructure/Data/Queries/ListContributorsQueryService.cs
+index 28c24f3..6753db6 100644
+--- a/src/Clean.Architecture.Infrastructure/Data/Queries/ListContributorsQueryService.cs
++++ b/src/Clean.Architecture.Infrastructure/Data/Queries/ListContributorsQueryService.cs
+@@ -16,11 +16,11 @@ public class ListContributorsQueryService : IListContributorsQueryService
+ 
+   public async Task<UseCases.PagedResult<ContributorDto>> ListAsync(int page, int perPage)
+   {
+-    var items = await _db.Contributors.FromSqlRaw("SELECT Id, Name, PhoneNumber_CountryCode, PhoneNumber_Number, PhoneNumber_Extension FROM Contributors") // don't fetch other big columns
++    var items = await _db.Contributors.FromSqlRaw("SELECT Id, Name, PhoneNumber_CountryCode, PhoneNumber_Number, PhoneNumber_Extension, Email FROM Contributors") // don't fetch other big columns
+       .OrderBy(c => c.Id)
+       .Skip((page - 1) * perPage)
+       .Take(perPage)
+-      .Select(c => new ContributorDto(c.Id, c.Name, c.PhoneNumber ?? PhoneNumber.Unknown))
++      .Select(c => new ContributorDto(c.Id, c.Name, c.PhoneNumber ?? PhoneNumber.Unknown, c.Email))
+       .AsNoTracking()
+       .ToListAsync();
+ 
+diff --git a/src/Clean.Architecture.UseCases/Contributors/ContributorDTO.cs b/src/Clean.Architecture.UseCases/Contributors/ContributorDTO.cs
+index da7db9c..04f9a17 100644
+--- a/src/Clean.Architecture.UseCases/Contributors/ContributorDTO.cs
++++ b/src/Clean.Architecture.UseCases/Contributors/ContributorDTO.cs
+@@ -1,4 +1,4 @@
+ ﻿using Clean.Architecture.Core.ContributorAggregate;
+ 
+ namespace Clean.Architecture.UseCases.Contributors;
+-public record ContributorDto(ContributorId Id, ContributorName Name, PhoneNumber PhoneNumber);
++public record ContributorDto(ContributorId Id, ContributorName Name, PhoneNumber PhoneNumber, string? Email = null);
+diff --git a/src/Clean.Architecture.UseCases/Contributors/GetById/GetContributorByIdHandler.cs b/src/Clean.Architecture.UseCases/Contributors/GetById/GetContributorByIdHandler.cs
+index 04e2115..969400e 100644
+--- a/src/Clean.Architecture.UseCases/Contributors/GetById/GetContributorByIdHandler.cs
++++ b/src/Clean.Architecture.UseCases/Contributors/GetById/GetContributorByIdHandler.cs
+@@ -15,6 +15,6 @@ public class GetContributorByIdHandler(IReadRepository<Contributor> _repository)
+     var entity = await _repository.FirstOrDefaultAsync(spec, cancellationToken);
+     if (entity == null) return Result.NotFound();
+ 
+-    return new ContributorDto(entity.Id, entity.Name, entity.PhoneNumber ?? PhoneNumber.Unknown);
++    return new ContributorDto(entity.Id, entity.Name, entity.PhoneNumber ?? PhoneNumber.Unknown, entity.Email);
+   }
+ }
+diff --git a/src/Clean.Architecture.UseCases/Contributors/Update/UpdateContributorCommand.cs b/src/Clean.Architecture.UseCases/Contributors/Update/UpdateContributorCommand.cs
+index 582467a..ed964a5 100644
+--- a/src/Clean.Architecture.UseCases/Contributors/Update/UpdateContributorCommand.cs
++++ b/src/Clean.Architecture.UseCases/Contributors/Update/UpdateContributorCommand.cs
+@@ -2,4 +2,4 @@
+ 
+ namespace Clean.Architecture.UseCases.Contributors.Update;
+ 
+-public record UpdateContributorCommand(ContributorId ContributorId, ContributorName NewName) : ICommand<Result<ContributorDto>>;
++public record UpdateContributorCommand(ContributorId ContributorId, ContributorName NewName, string? NewEmail = null) : ICommand<Result<ContributorDto>>;
+diff --git a/src/Clean.Architecture.UseCases/Contributors/Update/UpdateContributorHandler.cs b/src/Clean.Architecture.UseCases/Contributors/Update/UpdateContributorHandler.cs
+index 6cb2278..17524a7 100644
+--- a/src/Clean.Architecture.UseCases/Contributors/Update/UpdateContributorHandler.cs
++++ b/src/Clean.Architecture.UseCases/Contributors/Update/UpdateContributorHandler.cs
+@@ -15,10 +15,14 @@ public class UpdateContributorHandler(IRepository<Contributor> _repository)
+     }
+ 
+     existingContributor.UpdateName(command.NewName);
++    if (command.NewEmail is not null)
++    {
++      existingContributor.UpdateEmail(command.NewEmail);
++    }
+ 
+     await _repository.UpdateAsync(existingContributor, ct);
+ 
+     return new ContributorDto(existingContributor.Id,
+-      existingContributor.Name, existingContributor.PhoneNumber ?? PhoneNumber.Unknown);
++      existingContributor.Name, existingContributor.PhoneNumber ?? PhoneNumber.Unknown, existingContributor.Email);
+   }
+ }
+diff --git a/src/Clean.Architecture.Web/Contributors/ContributorRecord.cs b/src/Clean.Architecture.Web/Contributors/ContributorRecord.cs
+index 2272ad3..b65b416 100644
+--- a/src/Clean.Architecture.Web/Contributors/ContributorRecord.cs
++++ b/src/Clean.Architecture.Web/Contributors/ContributorRecord.cs
+@@ -1,3 +1,3 @@
+ ﻿namespace Clean.Architecture.Web.Contributors;
+ 
+-public record ContributorRecord(int Id, string Name, string? PhoneNumber);
++public record ContributorRecord(int Id, string Name, string? PhoneNumber, string? Email = null);
+diff --git a/src/Clean.Architecture.Web/Contributors/GetById.cs b/src/Clean.Architecture.Web/Contributors/GetById.cs
+index 348b151..0bcd51d 100644
+--- a/src/Clean.Architecture.Web/Contributors/GetById.cs
++++ b/src/Clean.Architecture.Web/Contributors/GetById.cs
+@@ -24,7 +24,7 @@ public class GetById(IMediator mediator)
+       s.Summary = "Get a contributor by ID";
+       s.Description = "Retrieves a specific contributor by their unique identifier. Returns detailed contributor information including ID and name.";
+       s.ExampleRequest = new GetContributorByIdRequest { ContributorId = 1 };
+-      s.ResponseExamples[200] = new ContributorRecord(1, "John Doe", "+1 555-555-5555");
++      s.ResponseExamples[200] = new ContributorRecord(1, "John Doe", "+1 555-555-5555", "john.doe@example.com");
+ 
+       // Document possible responses
+       s.Responses[200] = "Contributor found and returned successfully";
+@@ -53,5 +53,5 @@ public sealed class GetContributorByIdMapper
+   : Mapper<GetContributorByIdRequest, ContributorRecord, ContributorDto>
+ {
+   public override ContributorRecord FromEntity(ContributorDto e)
+-    => new(e.Id.Value, e.Name.Value, e.PhoneNumber.ToString());
++    => new(e.Id.Value, e.Name.Value, e.PhoneNumber.ToString(), e.Email);
+ }
+diff --git a/src/Clean.Architecture.Web/Contributors/List.cs b/src/Clean.Architecture.Web/Contributors/List.cs
+index 6914695..2206e0c 100644
+--- a/src/Clean.Architecture.Web/Contributors/List.cs
++++ b/src/Clean.Architecture.Web/Contributors/List.cs
+@@ -124,7 +124,7 @@ public sealed class ListContributorsMapper
+   public override ContributorListResponse FromEntity(UseCases.PagedResult<ContributorDto> e)
+   {
+     var items = e.Items
+-      .Select(c => new ContributorRecord(c.Id.Value, c.Name.Value, c.PhoneNumber.ToString()))
++      .Select(c => new ContributorRecord(c.Id.Value, c.Name.Value, c.PhoneNumber.ToString(), c.Email))
+       .ToList();
+ 
+     return new ContributorListResponse(items, e.Page, e.PerPage, e.TotalCount, e.TotalPages);
+diff --git a/src/Clean.Architecture.Web/Contributors/Update.UpdateContributorRequest.cs b/src/Clean.Architecture.Web/Contributors/Update.UpdateContributorRequest.cs
+index a593412..18292aa 100644
+--- a/src/Clean.Architecture.Web/Contributors/Update.UpdateContributorRequest.cs
++++ b/src/Clean.Architecture.Web/Contributors/Update.UpdateContributorRequest.cs
+@@ -13,4 +13,7 @@ public class UpdateContributorRequest
+   public int Id { get; set; }
+   [Required]
+   public string? Name { get; set; }
++
++  /// <summary>Optional. Null leaves the existing email unchanged; an empty string clears it.</summary>
++  public string? Email { get; set; }
+ }
+diff --git a/src/Clean.Architecture.Web/Contributors/Update.UpdateContributorValidator.cs b/src/Clean.Architecture.Web/Contributors/Update.UpdateContributorValidator.cs
+index c2e114e..fe1b8f5 100644
+--- a/src/Clean.Architecture.Web/Contributors/Update.UpdateContributorValidator.cs
++++ b/src/Clean.Architecture.Web/Contributors/Update.UpdateContributorValidator.cs
+@@ -16,6 +16,10 @@ public class UpdateContributorValidator : Validator<UpdateContributorRequest>
+       .WithMessage("Name is required.")
+       .MinimumLength(2)
+       .MaximumLength(DataSchemaConstants.DEFAULT_NAME_LENGTH);
++    RuleFor(x => x.Email)
++      .EmailAddress()
++      .MaximumLength(DataSchemaConstants.DEFAULT_EMAIL_LENGTH)
++      .When(x => !string.IsNullOrEmpty(x.Email));
+     RuleFor(x => x.ContributorId)
+       .Must((args, contributorId) => args.Id == contributorId)
+       .WithMessage("Route and body Ids must match; cannot update Id of an existing resource.");
+diff --git a/src/Clean.Architecture.Web/Contributors/Update.cs b/src/Clean.Architecture.Web/Contributors/Update.cs
+index f6254de..b983cb6 100644
+--- a/src/Clean.Architecture.Web/Contributors/Update.cs
++++ b/src/Clean.Architecture.Web/Contributors/Update.cs
+@@ -25,8 +25,8 @@ public class Update(IMediator mediator)
+     {
+       s.Summary = "Update a contributor";
+       s.Description = "Updates an existing contributor's information. The contributor name must be between 2 and 100 characters long.";
+-      s.ExampleRequest = new UpdateContributorRequest { Id = 1, Name = "Updated Name" };
+-      s.ResponseExamples[200] = new UpdateContributorResponse(new ContributorRecord(1, "Updated Name", ""));
++      s.ExampleRequest = new UpdateContributorRequest { Id = 1, Name = "Updated Name", Email = "updated@example.com" };
++      s.ResponseExamples[200] = new UpdateContributorResponse(new ContributorRecord(1, "Updated Name", "", "updated@example.com"));
+ 
+       // Document possible responses
+       s.Responses[200] = "Contributor updated successfully";
+@@ -50,7 +50,8 @@ public class Update(IMediator mediator)
+   {
+     var cmd = new UpdateContributorCommand(
+       ContributorId.From(request.Id),
+-      ContributorName.From(request.Name!));
++      ContributorName.From(request.Name!),
++      request.Email);
+ 
+     var result = await _mediator.Send(cmd, ct);
+ 
+@@ -62,5 +63,5 @@ public sealed class UpdateContributorMapper
+   : Mapper<UpdateContributorRequest, UpdateContributorResponse, ContributorDto>
+ {
+   public override UpdateContributorResponse FromEntity(ContributorDto e)
+-    => new(new ContributorRecord(e.Id.Value, e.Name.Value, ""));
++    => new(new ContributorRecord(e.Id.Value, e.Name.Value, e.PhoneNumber.ToString(), e.Email));
+ }

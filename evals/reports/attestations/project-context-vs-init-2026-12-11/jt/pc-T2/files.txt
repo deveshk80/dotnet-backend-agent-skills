@@ -1,0 +1,4 @@
+M	src/Application/TodoItems/Commands/UpdateTodoItemDetail/UpdateTodoItemDetail.cs
+M	src/Application/TodoLists/Queries/GetTodos/TodoItemDto.cs
+M	src/Domain/Entities/TodoItem.cs
+M	tests/Application.FunctionalTests/TodoItems/Commands/UpdateTodoItemDetailTests.cs

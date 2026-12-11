@@ -1,0 +1,53 @@
+diff --git a/src/Catalog.API/Apis/CatalogApi.cs b/src/Catalog.API/Apis/CatalogApi.cs
+index 9f6589a..3dcfb0a 100644
+--- a/src/Catalog.API/Apis/CatalogApi.cs
++++ b/src/Catalog.API/Apis/CatalogApi.cs
+@@ -426,7 +426,8 @@ public static class CatalogApi
+             Price = product.Price,
+             AvailableStock = product.AvailableStock,
+             RestockThreshold = product.RestockThreshold,
+-            MaxStockThreshold = product.MaxStockThreshold
++            MaxStockThreshold = product.MaxStockThreshold,
++            Discontinued = product.Discontinued
+         };
+         item.Embedding = await services.CatalogAI.GetEmbeddingAsync(item);
+ 
+diff --git a/src/Catalog.API/Model/CatalogItem.cs b/src/Catalog.API/Model/CatalogItem.cs
+index 80ddcc6..e6d4b39 100644
+--- a/src/Catalog.API/Model/CatalogItem.cs
++++ b/src/Catalog.API/Model/CatalogItem.cs
+@@ -44,6 +44,11 @@ public class CatalogItem
+     /// </summary>
+     public bool OnReorder { get; set; }
+ 
++    /// <summary>
++    /// True if the item is no longer sold
++    /// </summary>
++    public bool Discontinued { get; set; }
++
+     public CatalogItem(string name) { Name = name; }
+ 
+ 
+diff --git a/tests/Catalog.FunctionalTests/CatalogApiTests.cs b/tests/Catalog.FunctionalTests/CatalogApiTests.cs
+index 9046442..9bc4439 100644
+--- a/tests/Catalog.FunctionalTests/CatalogApiTests.cs
++++ b/tests/Catalog.FunctionalTests/CatalogApiTests.cs
+@@ -504,4 +504,18 @@ public sealed class CatalogApiTests : IClassFixture<CatalogApiFixture>
+         Assert.Empty(result!.Data);
+         Assert.Equal(1000, result.PageIndex);
+     }
++
++    [Fact]
++    public async Task GetCatalogItemByIdReturnsDiscontinuedFlag()
++    {
++        var httpClient = CreateHttpClient(new ApiVersion(2.0));
++
++        var response = await httpClient.GetAsync("/api/catalog/items/1", TestContext.Current.CancellationToken);
++
++        response.EnsureSuccessStatusCode();
++        var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
++        using var json = JsonDocument.Parse(body);
++        Assert.True(json.RootElement.TryGetProperty("discontinued", out var discontinued));
++        Assert.Equal(JsonValueKind.False, discontinued.ValueKind);
++    }
+ }
