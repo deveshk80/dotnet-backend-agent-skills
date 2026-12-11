@@ -1,0 +1,72 @@
+diff --git a/src/Application/TodoLists/Queries/GetIncompleteItemCount/GetIncompleteItemCount.cs b/src/Application/TodoLists/Queries/GetIncompleteItemCount/GetIncompleteItemCount.cs
+new file mode 100644
+index 0000000..af80722
+--- /dev/null
++++ b/src/Application/TodoLists/Queries/GetIncompleteItemCount/GetIncompleteItemCount.cs
+@@ -0,0 +1,30 @@
++using CleanArchitecture.Application.Common.Interfaces;
++using CleanArchitecture.Application.Common.Security;
++
++namespace CleanArchitecture.Application.TodoLists.Queries.GetIncompleteItemCount;
++
++[Authorize]
++public record GetIncompleteItemCountQuery(int ListId) : IRequest<int>;
++
++public class GetIncompleteItemCountQueryHandler : IRequestHandler<GetIncompleteItemCountQuery, int>
++{
++    private readonly IApplicationDbContext _context;
++
++    public GetIncompleteItemCountQueryHandler(IApplicationDbContext context)
++    {
++        _context = context;
++    }
++
++    public async Task<int> Handle(GetIncompleteItemCountQuery request, CancellationToken cancellationToken)
++    {
++        var list = await _context.TodoLists
++            .AsNoTracking()
++            .Where(l => l.Id == request.ListId)
++            .SingleOrDefaultAsync(cancellationToken);
++
++        Guard.Against.NotFound(request.ListId, list);
++
++        return await _context.TodoItems
++            .CountAsync(i => i.ListId == request.ListId && !i.Done, cancellationToken);
++    }
++}
+diff --git a/src/Web/Endpoints/TodoLists.cs b/src/Web/Endpoints/TodoLists.cs
+index 7de82fb..cdd4f47 100644
+--- a/src/Web/Endpoints/TodoLists.cs
++++ b/src/Web/Endpoints/TodoLists.cs
+@@ -1,6 +1,7 @@
+ using CleanArchitecture.Application.TodoLists.Commands.CreateTodoList;
+ using CleanArchitecture.Application.TodoLists.Commands.DeleteTodoList;
+ using CleanArchitecture.Application.TodoLists.Commands.UpdateTodoList;
++using CleanArchitecture.Application.TodoLists.Queries.GetIncompleteItemCount;
+ using CleanArchitecture.Application.TodoLists.Queries.GetTodos;
+ using Microsoft.AspNetCore.Http.HttpResults;
+ 
+@@ -13,6 +14,7 @@ public class TodoLists : IEndpointGroup
+         groupBuilder.RequireAuthorization();
+ 
+         groupBuilder.MapGet(GetTodoLists);
++        groupBuilder.MapGet(GetIncompleteItemCount, "{id}/incomplete-count");
+         groupBuilder.MapPost(CreateTodoList);
+         groupBuilder.MapPut(UpdateTodoList, "{id}");
+         groupBuilder.MapDelete(DeleteTodoList, "{id}");
+@@ -27,6 +29,15 @@ public class TodoLists : IEndpointGroup
+         return TypedResults.Ok(vm);
+     }
+ 
++    [EndpointSummary("Get incomplete item count")]
++    [EndpointDescription("Returns the number of items in the specified todo list that are not done.")]
++    public static async Task<Ok<int>> GetIncompleteItemCount(ISender sender, int id)
++    {
++        var count = await sender.Send(new GetIncompleteItemCountQuery(id));
++
++        return TypedResults.Ok(count);
++    }
++
+     [EndpointSummary("Create a new Todo List")]
+     [EndpointDescription("Creates a new todo list using the provided details and returns the ID of the created list.")]
+     public static async Task<Created<int>> CreateTodoList(ISender sender, CreateTodoListCommand command)

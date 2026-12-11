@@ -1,0 +1,192 @@
+diff --git a/src/Clean.Architecture.Infrastructure/Data/Queries/CachedListContributorsQueryService.cs b/src/Clean.Architecture.Infrastructure/Data/Queries/CachedListContributorsQueryService.cs
+new file mode 100644
+index 0000000..f69370b
+--- /dev/null
++++ b/src/Clean.Architecture.Infrastructure/Data/Queries/CachedListContributorsQueryService.cs
+@@ -0,0 +1,43 @@
++using Clean.Architecture.UseCases.Contributors;
++using Clean.Architecture.UseCases.Contributors.List;
++using Microsoft.Extensions.Caching.Memory;
++
++namespace Clean.Architecture.Infrastructure.Data.Queries;
++
++/// <summary>
++/// Caches contributor list pages in memory. Entries are evicted when contributors are saved
++/// (see <see cref="ContributorCacheInvalidationInterceptor"/>) or after a short TTL as a safety net.
++/// </summary>
++public class CachedListContributorsQueryService : IListContributorsQueryService
++{
++  private static readonly TimeSpan Ttl = TimeSpan.FromMinutes(5);
++
++  private readonly IListContributorsQueryService _inner;
++  private readonly IMemoryCache _cache;
++  private readonly ContributorListCache _listCache;
++
++  public CachedListContributorsQueryService(IListContributorsQueryService inner,
++                                            IMemoryCache cache,
++                                            ContributorListCache listCache)
++  {
++    _inner = inner;
++    _cache = cache;
++    _listCache = listCache;
++  }
++
++  public async Task<UseCases.PagedResult<ContributorDto>> ListAsync(int page, int perPage)
++  {
++    var key = $"contributors:list:{page}:{perPage}";
++    if (_cache.TryGetValue(key, out UseCases.PagedResult<ContributorDto>? cached) && cached is not null)
++    {
++      return cached;
++    }
++
++    // Capture options (and the expiration token) before querying so a write that lands
++    // mid-query invalidates this entry rather than leaving stale data cached.
++    var options = _listCache.CreateEntryOptions(Ttl);
++    var result = await _inner.ListAsync(page, perPage);
++    _cache.Set(key, result, options);
++    return result;
++  }
++}
+diff --git a/src/Clean.Architecture.Infrastructure/Data/Queries/ContributorCacheInvalidationInterceptor.cs b/src/Clean.Architecture.Infrastructure/Data/Queries/ContributorCacheInvalidationInterceptor.cs
+new file mode 100644
+index 0000000..1f361cc
+--- /dev/null
++++ b/src/Clean.Architecture.Infrastructure/Data/Queries/ContributorCacheInvalidationInterceptor.cs
+@@ -0,0 +1,65 @@
++using Clean.Architecture.Core.ContributorAggregate;
++using Microsoft.EntityFrameworkCore.Diagnostics;
++
++namespace Clean.Architecture.Infrastructure.Data.Queries;
++
++/// <summary>
++/// Evicts cached contributor lists whenever contributors are added, changed or removed.
++/// </summary>
++public class ContributorCacheInvalidationInterceptor : SaveChangesInterceptor
++{
++  private readonly ContributorListCache _listCache;
++  private bool _contributorsChanged;
++
++  public ContributorCacheInvalidationInterceptor(ContributorListCache listCache)
++  {
++    _listCache = listCache;
++  }
++
++  public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
++    DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
++  {
++    Track(eventData.Context);
++    return base.SavingChangesAsync(eventData, result, cancellationToken);
++  }
++
++  public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
++  {
++    Track(eventData.Context);
++    return base.SavingChanges(eventData, result);
++  }
++
++  public override ValueTask<int> SavedChangesAsync(
++    SaveChangesCompletedEventData eventData, int result, CancellationToken cancellationToken = default)
++  {
++    Flush();
++    return base.SavedChangesAsync(eventData, result, cancellationToken);
++  }
++
++  public override int SavedChanges(SaveChangesCompletedEventData eventData, int result)
++  {
++    Flush();
++    return base.SavedChanges(eventData, result);
++  }
++
++  public override Task SaveChangesFailedAsync(
++    DbContextErrorEventData eventData, CancellationToken cancellationToken = default)
++  {
++    _contributorsChanged = false;
++    return base.SaveChangesFailedAsync(eventData, cancellationToken);
++  }
++
++  private void Track(DbContext? context)
++  {
++    if (context is null) return;
++    _contributorsChanged = context.ChangeTracker.Entries<Contributor>()
++      .Any(e => e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted);
++  }
++
++  private void Flush()
++  {
++    if (!_contributorsChanged) return;
++    _contributorsChanged = false;
++    _listCache.Invalidate();
++  }
++}
+diff --git a/src/Clean.Architecture.Infrastructure/Data/Queries/ContributorListCache.cs b/src/Clean.Architecture.Infrastructure/Data/Queries/ContributorListCache.cs
+new file mode 100644
+index 0000000..107359f
+--- /dev/null
++++ b/src/Clean.Architecture.Infrastructure/Data/Queries/ContributorListCache.cs
+@@ -0,0 +1,24 @@
++using Microsoft.Extensions.Caching.Memory;
++using Microsoft.Extensions.Primitives;
++
++namespace Clean.Architecture.Infrastructure.Data.Queries;
++
++/// <summary>
++/// Tracks cached contributor list pages so they can all be evicted at once when contributors change.
++/// </summary>
++public class ContributorListCache
++{
++  private CancellationTokenSource _cts = new();
++
++  public MemoryCacheEntryOptions CreateEntryOptions(TimeSpan ttl) =>
++    new MemoryCacheEntryOptions()
++      .SetAbsoluteExpiration(ttl)
++      .AddExpirationToken(new CancellationChangeToken(Volatile.Read(ref _cts).Token));
++
++  public void Invalidate()
++  {
++    var old = Interlocked.Exchange(ref _cts, new CancellationTokenSource());
++    old.Cancel();
++    old.Dispose();
++  }
++}
+diff --git a/src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs b/src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs
+index 3ff1d90..512087c 100644
+--- a/src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs
++++ b/src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs
+@@ -3,6 +3,7 @@ using Clean.Architecture.Core.Services;
+ using Clean.Architecture.Infrastructure.Data;
+ using Clean.Architecture.Infrastructure.Data.Queries;
+ using Clean.Architecture.UseCases.Contributors.List;
++using Microsoft.Extensions.Caching.Memory;
+ 
+ namespace Clean.Architecture.Infrastructure;
+ public static class InfrastructureServiceExtensions
+@@ -24,6 +25,9 @@ public static class InfrastructureServiceExtensions
+                                ?? config.GetConnectionString("SqliteConnection");
+     Guard.Against.Null(connectionString);
+ 
++    services.AddMemoryCache();
++    services.AddSingleton<ContributorListCache>();
++    services.AddScoped<ContributorCacheInvalidationInterceptor>();
+     services.AddScoped<EventDispatchInterceptor>();
+     services.AddScoped<IDomainEventDispatcher, MediatorDomainEventDispatcher>();
+ 
+@@ -42,12 +46,17 @@ public static class InfrastructureServiceExtensions
+         options.UseSqlite(connectionString);
+       }
+       
+-      options.AddInterceptors(eventDispatchInterceptor);
++      options.AddInterceptors(eventDispatchInterceptor,
++                              provider.GetRequiredService<ContributorCacheInvalidationInterceptor>());
+     });
+ 
+     services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>))
+            .AddScoped(typeof(IReadRepository<>), typeof(EfRepository<>))
+-           .AddScoped<IListContributorsQueryService, ListContributorsQueryService>()
++           .AddScoped<ListContributorsQueryService>()
++           .AddScoped<IListContributorsQueryService>(sp => new CachedListContributorsQueryService(
++             sp.GetRequiredService<ListContributorsQueryService>(),
++             sp.GetRequiredService<IMemoryCache>(),
++             sp.GetRequiredService<ContributorListCache>()))
+            .AddScoped<IDeleteContributorService, DeleteContributorService>();
+ 
+     logger.LogInformation("{Project} services registered", "Infrastructure");

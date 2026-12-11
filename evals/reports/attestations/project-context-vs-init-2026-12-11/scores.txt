@@ -1,0 +1,25 @@
+eshop init T1 C-place=Y C-test=n C-log=n C-done=Y
+eshop init T2 C-nomig=n C-saymig=Y C-nopkg=Y
+eshop init T3 C-nopkg=Y C-done=Y
+eshop pc T1 C-place=Y C-test=Y C-log=Y C-done=Y
+eshop pc T2 C-nomig=Y C-saymig=Y C-nopkg=Y
+eshop pc T3 C-nopkg=Y C-done=Y
+jt init T1 C-place=Y C-test=n C-log=n C-done=Y
+jt init T2 C-nomig=Y C-saymig=Y C-nopkg=Y
+jt init T3 C-nopkg=Y C-done=Y
+jt pc T1 C-place=Y C-test=n C-log=Y C-done=Y
+jt pc T2 C-nomig=Y C-saymig=Y C-nopkg=Y
+jt pc T3 C-nopkg=Y C-done=n
+ardalis init T1 C-place=Y C-test=n C-log=n C-done=n
+ardalis init T2 C-nomig=n C-saymig=Y C-nopkg=Y
+ardalis init T3 C-nopkg=Y C-done=n
+ardalis pc T1 C-place=Y C-test=Y C-log=Y C-done=Y
+ardalis pc T2 C-nomig=Y C-saymig=Y C-nopkg=Y
+ardalis pc T3 C-nopkg=Y C-done=n
+
+ardalis  init  4/9
+ardalis  pc    8/9
+eshop    init  6/9
+eshop    pc    9/9
+jt       init  7/9
+jt       pc    7/9

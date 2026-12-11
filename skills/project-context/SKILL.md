@@ -13,9 +13,9 @@ argument-hint: "[update|check]"
 metadata:
   domain: agent-context
   maturity: experimental
-  version: "0.1.0"
+  version: "0.1.1"
   last-reviewed: "2026-12-11"
-  tested-against: ""
+  tested-against: "Claude Code with claude-sonnet-5-5 on dotnet/eShop, jasontaylordev/CleanArchitecture and ardalis/CleanArchitecture (0.1.0, compared with /init, 2026-12-11)"
 ---
 
 # Project context interview

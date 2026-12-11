@@ -1,0 +1,2 @@
+A	src/Clean.Architecture.Web/Contributors/GetName.cs
+A	tests/Clean.Architecture.FunctionalTests/ApiEndpoints/ContributorGetName.cs

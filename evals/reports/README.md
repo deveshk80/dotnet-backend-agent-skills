@@ -8,6 +8,7 @@ published like any other.
 
 | Date | Report | What it tested | Result |
 |---|---|---|---|
+| 2026-12-11 | [`project-context-vs-init-2026-12-11.md`](project-context-vs-init-2026-12-11.md) | `project-context` 0.1.0 interview vs Claude Code `/init` on three public .NET repos, 3 tasks each, Sonnet, 18 scored runs (D23) | project-context 24/27 vs `/init` 17/27; wins 2 of 3 projects, ties 1; first batch invalid (`CLAUDE.md` not loaded), re-run |
 | 2026-12-09 | [`dotnet-httpclient-lifetime-2026-12-09.md`](dotnet-httpclient-lifetime-2026-12-09.md) | `HttpClient` lifetime skill on the two `HttpClient` probes, Claude Code Haiku, 6 runs (D21) | Price refresh: no skill 1/3, with skill 3/3, skill read 3/3 (development result); churn 3/3 |
 | 2026-12-09 | [`probes-2026-12-09.md`](probes-2026-12-09.md) | No-skill probes, round 2 (D20): graceful shutdown and health, caching, SSRF/IDOR, `HttpClient` lifetime; Haiku and Sonnet, 20 runs | Only `HttpClient` lifetime failed (Haiku 2/3 held a client in a singleton worker; Sonnet 0/3); led to D21 |
 | 2026-12-08 | [`dotnet-message-consumers-0.1.1-activation-2026-12-08.md`](dotnet-message-consumers-0.1.1-activation-2026-12-08.md) | 0.1.1 description fix: DLQ request (should load) and subject edit (should not), Haiku and Sonnet, 12 runs | DLQ load: Sonnet 0/3 → 3/3, Haiku 0/3 → 0/3; no false loads (0/6) |

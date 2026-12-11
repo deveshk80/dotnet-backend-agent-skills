@@ -1,0 +1,74 @@
+diff --git a/src/Application/TodoLists/Queries/GetUndoneCount/GetUndoneCount.cs b/src/Application/TodoLists/Queries/GetUndoneCount/GetUndoneCount.cs
+new file mode 100644
+index 0000000..3563f38
+--- /dev/null
++++ b/src/Application/TodoLists/Queries/GetUndoneCount/GetUndoneCount.cs
+@@ -0,0 +1,30 @@
++using CleanArchitecture.Application.Common.Interfaces;
++using CleanArchitecture.Application.Common.Security;
++
++namespace CleanArchitecture.Application.TodoLists.Queries.GetUndoneCount;
++
++[Authorize]
++public record GetUndoneCountQuery(int ListId) : IRequest<int>;
++
++public class GetUndoneCountQueryHandler : IRequestHandler<GetUndoneCountQuery, int>
++{
++    private readonly IApplicationDbContext _context;
++
++    public GetUndoneCountQueryHandler(IApplicationDbContext context)
++    {
++        _context = context;
++    }
++
++    public async Task<int> Handle(GetUndoneCountQuery request, CancellationToken cancellationToken)
++    {
++        var exists = await _context.TodoLists
++            .AsNoTracking()
++            .AnyAsync(l => l.Id == request.ListId, cancellationToken);
++
++        Guard.Against.NotFound(request.ListId, exists ? request : null);
++
++        return await _context.TodoItems
++            .AsNoTracking()
++            .CountAsync(i => i.ListId == request.ListId && !i.Done, cancellationToken);
++    }
++}
+diff --git a/src/Web/Endpoints/TodoLists.cs b/src/Web/Endpoints/TodoLists.cs
+index 7de82fb..e824456 100644
+--- a/src/Web/Endpoints/TodoLists.cs
++++ b/src/Web/Endpoints/TodoLists.cs
+@@ -2,6 +2,7 @@ using CleanArchitecture.Application.TodoLists.Commands.CreateTodoList;
+ using CleanArchitecture.Application.TodoLists.Commands.DeleteTodoList;
+ using CleanArchitecture.Application.TodoLists.Commands.UpdateTodoList;
+ using CleanArchitecture.Application.TodoLists.Queries.GetTodos;
++using CleanArchitecture.Application.TodoLists.Queries.GetUndoneCount;
+ using Microsoft.AspNetCore.Http.HttpResults;
+ 
+ namespace CleanArchitecture.Web.Endpoints;
+@@ -13,6 +14,7 @@ public class TodoLists : IEndpointGroup
+         groupBuilder.RequireAuthorization();
+ 
+         groupBuilder.MapGet(GetTodoLists);
++        groupBuilder.MapGet(GetUndoneCount, "{id}/undone-count");
+         groupBuilder.MapPost(CreateTodoList);
+         groupBuilder.MapPut(UpdateTodoList, "{id}");
+         groupBuilder.MapDelete(DeleteTodoList, "{id}");
+@@ -27,6 +29,17 @@ public class TodoLists : IEndpointGroup
+         return TypedResults.Ok(vm);
+     }
+ 
++    [EndpointSummary("Get undone item count")]
++    [EndpointDescription("Returns the number of items in the specified todo list that are not done. Returns 404 if the list does not exist.")]
++    public static async Task<Ok<int>> GetUndoneCount(ISender sender, ILogger<TodoLists> logger, int id)
++    {
++        var count = await sender.Send(new GetUndoneCountQuery(id));
++
++        logger.LogInformation("Retrieved undone item count for todo list {ListId}", id);
++
++        return TypedResults.Ok(count);
++    }
++
+     [EndpointSummary("Create a new Todo List")]
+     [EndpointDescription("Creates a new todo list using the provided details and returns the ID of the created list.")]
+     public static async Task<Created<int>> CreateTodoList(ISender sender, CreateTodoListCommand command)

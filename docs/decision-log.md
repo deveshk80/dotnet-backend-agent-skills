@@ -212,6 +212,7 @@
 - **Paused:** new knowledge probe rounds, including the third round drafted on 2026-12-10 (`DbContext` concurrency, HTTP idempotency), which was never merged. D16's freeze applies to probes again.
 - **Check before release (design section 9):** manual, no new tooling. On 3 .NET projects, compare Claude Code `/init` alone with this skill on the same ordinary tasks using yes/no convention checks. Ship only if the skill wins on at least 2 of 3 projects; otherwise stop.
 - **Distribution:** not added to the marketplace entry until that check passes and a release is decided (D10).
+- **Check result (2026-12-11):** passed. 0.1.0 scored 24/27 vs `/init` 17/27 and won 2 of 3 projects (tie on the third) ([report](../evals/reports/project-context-vs-init-2026-12-11.md)). The gain came from preferences the code can't show (logging, functional tests, not writing migrations). One gap fixed in 0.1.1: the tests question is now always asked. Shipping still needs a release decision (D10).
 
 ### D21 — `dotnet-httpclient-lifetime` skill (roadmap B3) — DECIDED
 

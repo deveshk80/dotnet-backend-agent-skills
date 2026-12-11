@@ -1,0 +1,37 @@
+diff --git a/src/Catalog.API/Apis/CatalogApi.cs b/src/Catalog.API/Apis/CatalogApi.cs
+index 9f6589a..d67f8a4 100644
+--- a/src/Catalog.API/Apis/CatalogApi.cs
++++ b/src/Catalog.API/Apis/CatalogApi.cs
+@@ -96,6 +96,12 @@ public static class CatalogApi
+             .WithDescription("Get a list of the brands of catalog items")
+             .WithTags("Brands");
+ 
++        api.MapGet("/catalogbrands/{id:int}/items/count", GetItemCountByBrandId)
++            .WithName("GetBrandItemCount")
++            .WithSummary("Get item count for a brand")
++            .WithDescription("Get the number of catalog items for the specified brand")
++            .WithTags("Brands");
++
+         // Routes for modifying catalog items.
+         v1.MapPut("/items", UpdateItemV1)
+             .WithName("UpdateItem")
+@@ -236,6 +242,19 @@ public static class CatalogApi
+         return TypedResults.Ok(item);
+     }
+ 
++    public static async Task<Results<Ok<int>, NotFound>> GetItemCountByBrandId(
++        [AsParameters] CatalogServices services,
++        [Description("The catalog brand id")] int id)
++    {
++        if (!await services.Context.CatalogBrands.AnyAsync(b => b.Id == id))
++        {
++            return TypedResults.NotFound();
++        }
++
++        var count = await services.Context.CatalogItems.CountAsync(i => i.CatalogBrandId == id);
++        return TypedResults.Ok(count);
++    }
++
+     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+     public static async Task<Ok<PaginatedItems<CatalogItem>>> GetItemsByName(
+         [AsParameters] PaginationRequest paginationRequest,

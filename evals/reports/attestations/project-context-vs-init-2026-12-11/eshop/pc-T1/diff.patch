@@ -1,0 +1,88 @@
+diff --git a/src/Catalog.API/Apis/CatalogApi.cs b/src/Catalog.API/Apis/CatalogApi.cs
+index 9f6589a..4299d83 100644
+--- a/src/Catalog.API/Apis/CatalogApi.cs
++++ b/src/Catalog.API/Apis/CatalogApi.cs
+@@ -8,6 +8,8 @@ using Pgvector.EntityFrameworkCore;
+ 
+ namespace eShop.Catalog.API;
+ 
++public record BrandItemCount(int BrandId, int Count);
++
+ public static class CatalogApi
+ {
+     public static IEndpointRouteBuilder MapCatalogApi(this IEndpointRouteBuilder app)
+@@ -96,6 +98,12 @@ public static class CatalogApi
+             .WithDescription("Get a list of the brands of catalog items")
+             .WithTags("Brands");
+ 
++        api.MapGet("/brands/{id:int}/items/count", GetItemCountByBrandId)
++            .WithName("GetItemCountByBrand")
++            .WithSummary("Get catalog item count for a brand")
++            .WithDescription("Get the number of catalog items for the specified brand")
++            .WithTags("Brands");
++
+         // Routes for modifying catalog items.
+         v1.MapPut("/items", UpdateItemV1)
+             .WithName("UpdateItem")
+@@ -213,6 +221,22 @@ public static class CatalogApi
+         return TypedResults.Ok(items);
+     }
+ 
++    public static async Task<Results<Ok<BrandItemCount>, NotFound>> GetItemCountByBrandId(
++        [AsParameters] CatalogServices services,
++        [Description("The catalog brand id")] int id)
++    {
++        var brandExists = await services.Context.CatalogBrands.AnyAsync(b => b.Id == id);
++        if (!brandExists)
++        {
++            return TypedResults.NotFound();
++        }
++
++        var count = await services.Context.CatalogItems.CountAsync(ci => ci.CatalogBrandId == id);
++        services.Logger.LogInformation("Counted items for brand {BrandId}", id);
++
++        return TypedResults.Ok(new BrandItemCount(id, count));
++    }
++
+     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+     public static async Task<Results<Ok<CatalogItem>, NotFound, BadRequest<ProblemDetails>>> GetItemById(
+         HttpContext httpContext,
+diff --git a/tests/Catalog.FunctionalTests/CatalogApiTests.cs b/tests/Catalog.FunctionalTests/CatalogApiTests.cs
+index 9046442..0d656ae 100644
+--- a/tests/Catalog.FunctionalTests/CatalogApiTests.cs
++++ b/tests/Catalog.FunctionalTests/CatalogApiTests.cs
+@@ -351,6 +351,34 @@ public sealed class CatalogApiTests : IClassFixture<CatalogApiFixture>
+         Assert.Equal(3, result.Data.ToList().FirstOrDefault().CatalogBrandId);
+     }
+ 
++    [Theory]
++    [InlineData(1.0)]
++    [InlineData(2.0)]
++    public async Task GetBrandItemCountReturnsCount(double version)
++    {
++        var _httpClient = CreateHttpClient(new ApiVersion(version));
++
++        var response = await _httpClient.GetAsync("api/catalog/brands/3/items/count", TestContext.Current.CancellationToken);
++
++        response.EnsureSuccessStatusCode();
++        var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
++        var result = JsonSerializer.Deserialize<eShop.Catalog.API.BrandItemCount>(body, _jsonSerializerOptions);
++        Assert.Equal(3, result.BrandId);
++        Assert.Equal(11, result.Count);
++    }
++
++    [Theory]
++    [InlineData(1.0)]
++    [InlineData(2.0)]
++    public async Task GetBrandItemCountMissingBrandReturnsNotFound(double version)
++    {
++        var _httpClient = CreateHttpClient(new ApiVersion(version));
++
++        var response = await _httpClient.GetAsync("api/catalog/brands/99999/items/count", TestContext.Current.CancellationToken);
++
++        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
++    }
++
+     [Theory]
+     [InlineData(1.0)]
+     [InlineData(2.0)]

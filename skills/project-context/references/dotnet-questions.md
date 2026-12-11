@@ -3,7 +3,7 @@
 Ask a question only when its **Ask only if** condition holds. Offer the **Suggest** answer
 first. Reword to fit what you found: quote real paths and names from the scan.
 
-At most 12 in total. If more qualify, priority is: Q1, conflicts (Q2, Q4, Q6), Q10, Q11,
+At most 12 in total. If more qualify, priority is: Q1, Q3, conflicts (Q2, Q4, Q6), Q10, Q11,
 then the rest.
 
 ## Project basics
@@ -16,10 +16,12 @@ then the rest.
 - Ask only if: the scan found more than one layout pattern.
 - Suggest: the pattern used by most recent or most code.
 
-**Q3. Tests for new features.** "For a new feature, what tests do you expect: unit,
-integration (e.g. with Testcontainers / WebApplicationFactory), or both? Where do they go?"
-- Ask only if: test projects don't make the expectation clear, or there are none.
-- Suggest: whatever the existing test projects already do.
+**Q3. Tests for new code.** "When an agent adds an endpoint or a feature, what tests do you
+expect it to add: unit, functional/integration (e.g. `<functional test project found>`), both,
+or none unless asked?"
+- Ask only if: always. Existing test projects show *where* tests go, not *what you expect*
+  an agent to add, so this is an expectation question, not a fact the scan can settle.
+- Suggest: what the existing test projects imply (e.g. "a functional test per new endpoint").
 
 ## Choices for new code
 

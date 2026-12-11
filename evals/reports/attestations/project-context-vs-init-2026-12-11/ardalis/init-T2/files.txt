@@ -1,0 +1,17 @@
+M	src/Clean.Architecture.Core/ContributorAggregate/Contributor.cs
+M	src/Clean.Architecture.Infrastructure/Data/Config/ContributorConfiguration.cs
+M	src/Clean.Architecture.Infrastructure/Data/Config/DataSchemaConstants.cs
+A	src/Clean.Architecture.Infrastructure/Data/Migrations/20261211000000_AddContributorEmail.cs
+M	src/Clean.Architecture.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs
+M	src/Clean.Architecture.Infrastructure/Data/Queries/FakeListContributorsQueryService.cs
+M	src/Clean.Architecture.Infrastructure/Data/Queries/ListContributorsQueryService.cs
+M	src/Clean.Architecture.UseCases/Contributors/ContributorDTO.cs
+M	src/Clean.Architecture.UseCases/Contributors/GetById/GetContributorByIdHandler.cs
+M	src/Clean.Architecture.UseCases/Contributors/Update/UpdateContributorCommand.cs
+M	src/Clean.Architecture.UseCases/Contributors/Update/UpdateContributorHandler.cs
+M	src/Clean.Architecture.Web/Contributors/ContributorRecord.cs
+M	src/Clean.Architecture.Web/Contributors/GetById.cs
+M	src/Clean.Architecture.Web/Contributors/List.cs
+M	src/Clean.Architecture.Web/Contributors/Update.UpdateContributorRequest.cs
+M	src/Clean.Architecture.Web/Contributors/Update.UpdateContributorValidator.cs
+M	src/Clean.Architecture.Web/Contributors/Update.cs

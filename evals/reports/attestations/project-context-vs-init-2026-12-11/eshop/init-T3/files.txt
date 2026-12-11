@@ -1,0 +1,4 @@
+M	src/Catalog.API/Apis/CatalogApi.cs
+M	src/Catalog.API/Extensions/Extensions.cs
+M	src/Catalog.API/IntegrationEvents/EventHandling/OrderStatusChangedToPaidIntegrationEventHandler.cs
+M	src/Catalog.API/Model/CatalogServices.cs

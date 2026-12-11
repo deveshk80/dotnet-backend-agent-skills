@@ -1,0 +1,4 @@
+A	src/Clean.Architecture.Infrastructure/Data/Queries/CachedListContributorsQueryService.cs
+A	src/Clean.Architecture.Infrastructure/Data/Queries/ContributorCacheInvalidationInterceptor.cs
+A	src/Clean.Architecture.Infrastructure/Data/Queries/ContributorListCache.cs
+M	src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs

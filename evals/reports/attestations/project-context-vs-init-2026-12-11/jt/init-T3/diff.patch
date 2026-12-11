@@ -1,0 +1,157 @@
+diff --git a/src/Application/DependencyInjection.cs b/src/Application/DependencyInjection.cs
+index 907087a..450fea2 100644
+--- a/src/Application/DependencyInjection.cs
++++ b/src/Application/DependencyInjection.cs
+@@ -11,6 +11,8 @@ public static class DependencyInjection
+         builder.Services.AddAutoMapper(cfg => 
+             cfg.AddMaps(Assembly.GetExecutingAssembly()));
+ 
++        builder.Services.AddMemoryCache();
++
+         builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+ 
+         builder.Services.AddMediatR(cfg => {
+diff --git a/src/Application/TodoLists/Queries/GetTodos/GetTodos.cs b/src/Application/TodoLists/Queries/GetTodos/GetTodos.cs
+index 73e0d38..4a51593 100644
+--- a/src/Application/TodoLists/Queries/GetTodos/GetTodos.cs
++++ b/src/Application/TodoLists/Queries/GetTodos/GetTodos.cs
+@@ -3,24 +3,45 @@ using CleanArchitecture.Application.Common.Models;
+ using CleanArchitecture.Application.Common.Security;
+ using CleanArchitecture.Domain.Enums;
+ using CleanArchitecture.Domain.ValueObjects;
++using Microsoft.Extensions.Caching.Memory;
+ 
+ namespace CleanArchitecture.Application.TodoLists.Queries.GetTodos;
+ 
+ [Authorize]
+ public record GetTodosQuery : IRequest<TodosVm>;
+ 
++public static class GetTodosCache
++{
++    public const string Key = "GetTodos";
++
++    public static readonly TimeSpan Duration = TimeSpan.FromMinutes(5);
++}
++
+ public class GetTodosQueryHandler : IRequestHandler<GetTodosQuery, TodosVm>
+ {
+     private readonly IApplicationDbContext _context;
+     private readonly IMapper _mapper;
++    private readonly IMemoryCache _cache;
+ 
+-    public GetTodosQueryHandler(IApplicationDbContext context, IMapper mapper)
++    public GetTodosQueryHandler(IApplicationDbContext context, IMapper mapper, IMemoryCache cache)
+     {
+         _context = context;
+         _mapper = mapper;
++        _cache = cache;
+     }
+ 
+     public async Task<TodosVm> Handle(GetTodosQuery request, CancellationToken cancellationToken)
++    {
++        // Evicted by TodoCacheInvalidationInterceptor on writes; the expiry is a safety net
++        // for changes that bypass SaveChanges (e.g. ExecuteDelete, other processes).
++        return (await _cache.GetOrCreateAsync(GetTodosCache.Key, entry =>
++        {
++            entry.AbsoluteExpirationRelativeToNow = GetTodosCache.Duration;
++            return Load(cancellationToken);
++        }))!;
++    }
++
++    private async Task<TodosVm> Load(CancellationToken cancellationToken)
+     {
+         return new TodosVm
+         {
+diff --git a/src/Infrastructure/Data/Interceptors/TodoCacheInvalidationInterceptor.cs b/src/Infrastructure/Data/Interceptors/TodoCacheInvalidationInterceptor.cs
+new file mode 100644
+index 0000000..a525990
+--- /dev/null
++++ b/src/Infrastructure/Data/Interceptors/TodoCacheInvalidationInterceptor.cs
+@@ -0,0 +1,75 @@
++using CleanArchitecture.Application.TodoLists.Queries.GetTodos;
++using CleanArchitecture.Domain.Entities;
++using Microsoft.EntityFrameworkCore;
++using Microsoft.EntityFrameworkCore.ChangeTracking;
++using Microsoft.EntityFrameworkCore.Diagnostics;
++using Microsoft.Extensions.Caching.Memory;
++
++namespace CleanArchitecture.Infrastructure.Data.Interceptors;
++
++/// <summary>
++/// Evicts the cached GetTodos result after any successful save that touched a TodoList or TodoItem.
++/// </summary>
++public class TodoCacheInvalidationInterceptor : SaveChangesInterceptor
++{
++    private readonly IMemoryCache _cache;
++    private bool _todosChanged;
++
++    public TodoCacheInvalidationInterceptor(IMemoryCache cache)
++    {
++        _cache = cache;
++    }
++
++    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
++    {
++        Track(eventData.Context);
++        return base.SavingChanges(eventData, result);
++    }
++
++    public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
++    {
++        Track(eventData.Context);
++        return base.SavingChangesAsync(eventData, result, cancellationToken);
++    }
++
++    public override int SavedChanges(SaveChangesCompletedEventData eventData, int result)
++    {
++        Evict();
++        return base.SavedChanges(eventData, result);
++    }
++
++    public override ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData eventData, int result, CancellationToken cancellationToken = default)
++    {
++        Evict();
++        return base.SavedChangesAsync(eventData, result, cancellationToken);
++    }
++
++    public override void SaveChangesFailed(DbContextErrorEventData eventData)
++    {
++        _todosChanged = false;
++        base.SaveChangesFailed(eventData);
++    }
++
++    public override Task SaveChangesFailedAsync(DbContextErrorEventData eventData, CancellationToken cancellationToken = default)
++    {
++        _todosChanged = false;
++        return base.SaveChangesFailedAsync(eventData, cancellationToken);
++    }
++
++    private void Track(DbContext? context)
++    {
++        if (context == null) return;
++
++        _todosChanged = context.ChangeTracker.Entries()
++            .Any(e => e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted
++                      && e.Entity is TodoList or TodoItem);
++    }
++
++    private void Evict()
++    {
++        if (!_todosChanged) return;
++
++        _todosChanged = false;
++        _cache.Remove(GetTodosCache.Key);
++    }
++}
+diff --git a/src/Infrastructure/DependencyInjection.cs b/src/Infrastructure/DependencyInjection.cs
+index 52997e7..167fa93 100644
+--- a/src/Infrastructure/DependencyInjection.cs
++++ b/src/Infrastructure/DependencyInjection.cs
+@@ -19,6 +19,7 @@ public static class DependencyInjection
+ 
+         builder.Services.AddScoped<ISaveChangesInterceptor, AuditableEntityInterceptor>();
+         builder.Services.AddScoped<ISaveChangesInterceptor, DispatchDomainEventsInterceptor>();
++        builder.Services.AddScoped<ISaveChangesInterceptor, TodoCacheInvalidationInterceptor>();
+ 
+         builder.Services.AddDbContext<ApplicationDbContext>((sp, options) =>
+         {

@@ -1,0 +1,4 @@
+A	src/Clean.Architecture.Web/Contributors/ContributorNameRecord.cs
+A	src/Clean.Architecture.Web/Contributors/GetNameById.GetContributorNameByIdRequest.cs
+A	src/Clean.Architecture.Web/Contributors/GetNameById.GetContributorNameValidator.cs
+A	src/Clean.Architecture.Web/Contributors/GetNameById.cs

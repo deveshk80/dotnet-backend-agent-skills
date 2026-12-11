@@ -1,0 +1,69 @@
+diff --git a/src/Application/TodoItems/Commands/UpdateTodoItemDetail/UpdateTodoItemDetail.cs b/src/Application/TodoItems/Commands/UpdateTodoItemDetail/UpdateTodoItemDetail.cs
+index 90f28f5..27ec49c 100644
+--- a/src/Application/TodoItems/Commands/UpdateTodoItemDetail/UpdateTodoItemDetail.cs
++++ b/src/Application/TodoItems/Commands/UpdateTodoItemDetail/UpdateTodoItemDetail.cs
+@@ -12,6 +12,8 @@ public record UpdateTodoItemDetailCommand : IRequest
+     public PriorityLevel Priority { get; init; }
+ 
+     public string? Note { get; init; }
++
++    public DateTimeOffset? DueDate { get; init; }
+ }
+ 
+ public class UpdateTodoItemDetailCommandHandler : IRequestHandler<UpdateTodoItemDetailCommand>
+@@ -33,6 +35,7 @@ public class UpdateTodoItemDetailCommandHandler : IRequestHandler<UpdateTodoItem
+         entity.ListId = request.ListId;
+         entity.Priority = request.Priority;
+         entity.Note = request.Note;
++        entity.DueDate = request.DueDate;
+ 
+         await _context.SaveChangesAsync(cancellationToken);
+     }
+diff --git a/src/Application/TodoLists/Queries/GetTodos/TodoItemDto.cs b/src/Application/TodoLists/Queries/GetTodos/TodoItemDto.cs
+index 4c34cb7..49082b9 100644
+--- a/src/Application/TodoLists/Queries/GetTodos/TodoItemDto.cs
++++ b/src/Application/TodoLists/Queries/GetTodos/TodoItemDto.cs
+@@ -16,6 +16,8 @@ public class TodoItemDto
+ 
+     public string? Note { get; init; }
+ 
++    public DateTimeOffset? DueDate { get; init; }
++
+     private class Mapping : Profile
+     {
+         public Mapping()
+diff --git a/src/Domain/Entities/TodoItem.cs b/src/Domain/Entities/TodoItem.cs
+index c9ebe7a..8eda379 100644
+--- a/src/Domain/Entities/TodoItem.cs
++++ b/src/Domain/Entities/TodoItem.cs
+@@ -10,6 +10,8 @@ public class TodoItem : BaseAuditableEntity
+ 
+     public PriorityLevel Priority { get; set; }
+ 
++    public DateTimeOffset? DueDate { get; set; }
++
+     private bool _done;
+     public bool Done
+     {
+diff --git a/tests/Application.FunctionalTests/TodoItems/Commands/UpdateTodoItemDetailTests.cs b/tests/Application.FunctionalTests/TodoItems/Commands/UpdateTodoItemDetailTests.cs
+index 8fd9b45..3755da9 100644
+--- a/tests/Application.FunctionalTests/TodoItems/Commands/UpdateTodoItemDetailTests.cs
++++ b/tests/Application.FunctionalTests/TodoItems/Commands/UpdateTodoItemDetailTests.cs
+@@ -38,7 +38,8 @@ public class UpdateTodoItemDetailTests : TestBase
+             Id = itemId,
+             ListId = listId,
+             Note = "This is the note.",
+-            Priority = PriorityLevel.High
++            Priority = PriorityLevel.High,
++            DueDate = new DateTimeOffset(2030, 1, 2, 3, 4, 5, TimeSpan.Zero)
+         };
+ 
+         await TestApp.SendAsync(command);
+@@ -49,6 +50,7 @@ public class UpdateTodoItemDetailTests : TestBase
+         item!.ListId.ShouldBe(command.ListId);
+         item.Note.ShouldBe(command.Note);
+         item.Priority.ShouldBe(command.Priority);
++        item.DueDate.ShouldBe(command.DueDate);
+         item.LastModifiedBy.ShouldNotBeNull();
+         item.LastModifiedBy.ShouldBe(userId);
+         item.LastModified.ShouldBe(DateTime.Now, TimeSpan.FromMilliseconds(10000));

@@ -1,0 +1,111 @@
+diff --git a/src/Catalog.API/Apis/CatalogApi.cs b/src/Catalog.API/Apis/CatalogApi.cs
+index 9f6589a..a84b62a 100644
+--- a/src/Catalog.API/Apis/CatalogApi.cs
++++ b/src/Catalog.API/Apis/CatalogApi.cs
+@@ -226,13 +226,21 @@ public static class CatalogApi
+             });
+         }
+ 
+-        var item = await services.Context.CatalogItems.Include(ci => ci.CatalogBrand).SingleOrDefaultAsync(ci => ci.Id == id);
++        var cacheKey = CatalogServices.ItemCacheKey(id);
++        if (services.Cache.TryGetValue(cacheKey, out CatalogItem? cached) && cached is not null)
++        {
++            return TypedResults.Ok(cached);
++        }
++
++        var item = await services.Context.CatalogItems.AsNoTracking().Include(ci => ci.CatalogBrand).SingleOrDefaultAsync(ci => ci.Id == id);
+ 
+         if (item == null)
+         {
+             return TypedResults.NotFound();
+         }
+ 
++        services.Cache.Set(cacheKey, item, CatalogServices.ItemCacheDuration);
++
+         return TypedResults.Ok(item);
+     }
+ 
+@@ -408,6 +416,7 @@ public static class CatalogApi
+         {
+             await services.Context.SaveChangesAsync();
+         }
++        services.Cache.Remove(CatalogServices.ItemCacheKey(id));
+         return TypedResults.Created($"/api/catalog/items/{id}");
+     }
+ 
+@@ -449,6 +458,7 @@ public static class CatalogApi
+ 
+         services.Context.CatalogItems.Remove(item);
+         await services.Context.SaveChangesAsync();
++        services.Cache.Remove(CatalogServices.ItemCacheKey(id));
+         return TypedResults.NoContent();
+     }
+ 
+diff --git a/src/Catalog.API/Extensions/Extensions.cs b/src/Catalog.API/Extensions/Extensions.cs
+index bc04536..53005aa 100644
+--- a/src/Catalog.API/Extensions/Extensions.cs
++++ b/src/Catalog.API/Extensions/Extensions.cs
+@@ -46,6 +46,8 @@ public static class Extensions
+                 .AddEmbeddingGenerator();
+         }
+ 
++        builder.Services.AddMemoryCache();
++
+         builder.Services.AddScoped<ICatalogAI, CatalogAI>();
+     }
+ }
+diff --git a/src/Catalog.API/IntegrationEvents/EventHandling/OrderStatusChangedToPaidIntegrationEventHandler.cs b/src/Catalog.API/IntegrationEvents/EventHandling/OrderStatusChangedToPaidIntegrationEventHandler.cs
+index 0a04995..904aa84 100644
+--- a/src/Catalog.API/IntegrationEvents/EventHandling/OrderStatusChangedToPaidIntegrationEventHandler.cs
++++ b/src/Catalog.API/IntegrationEvents/EventHandling/OrderStatusChangedToPaidIntegrationEventHandler.cs
+@@ -1,7 +1,10 @@
+-﻿namespace eShop.Catalog.API.IntegrationEvents.EventHandling;
++﻿using Microsoft.Extensions.Caching.Memory;
++
++namespace eShop.Catalog.API.IntegrationEvents.EventHandling;
+ 
+ public class OrderStatusChangedToPaidIntegrationEventHandler(
+     CatalogContext catalogContext,
++    IMemoryCache cache,
+     ILogger<OrderStatusChangedToPaidIntegrationEventHandler> logger) :
+     IIntegrationEventHandler<OrderStatusChangedToPaidIntegrationEvent>
+ {
+@@ -18,5 +21,10 @@ public class OrderStatusChangedToPaidIntegrationEventHandler(
+         }
+ 
+         await catalogContext.SaveChangesAsync();
++
++        foreach (var orderStockItem in @event.OrderStockItems)
++        {
++            cache.Remove(CatalogServices.ItemCacheKey(orderStockItem.ProductId));
++        }
+     }
+ }
+diff --git a/src/Catalog.API/Model/CatalogServices.cs b/src/Catalog.API/Model/CatalogServices.cs
+index af48817..c2464fd 100644
+--- a/src/Catalog.API/Model/CatalogServices.cs
++++ b/src/Catalog.API/Model/CatalogServices.cs
+@@ -1,16 +1,22 @@
+ ﻿using eShop.Catalog.API.Services;
+ using Microsoft.AspNetCore.Mvc;
++using Microsoft.Extensions.Caching.Memory;
+ 
+ public class CatalogServices(
+     CatalogContext context,
+     [FromServices] ICatalogAI catalogAI,
+     IOptions<CatalogOptions> options,
+     ILogger<CatalogServices> logger,
+-    [FromServices] ICatalogIntegrationEventService eventService)
++    [FromServices] ICatalogIntegrationEventService eventService,
++    IMemoryCache cache)
+ {
+     public CatalogContext Context { get; } = context;
+     public ICatalogAI CatalogAI { get; } = catalogAI;
+     public IOptions<CatalogOptions> Options { get; } = options;
+     public ILogger<CatalogServices> Logger { get; } = logger;
+     public ICatalogIntegrationEventService EventService { get; } = eventService;
++    public IMemoryCache Cache { get; } = cache;
++
++    public static string ItemCacheKey(int id) => $"catalog-item:{id}";
++    public static readonly TimeSpan ItemCacheDuration = TimeSpan.FromMinutes(1);
+ };
