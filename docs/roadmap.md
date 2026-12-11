@@ -14,7 +14,7 @@ sequencing, this page wins.
 > **v0.2.0 released (2026-11-29):** two skills, public and installable from
 > the Claude Code plugin marketplace (pinned to `v0.2.0`) or by copying the
 > skill folder. **v0.2.1 (2026-12-01)** adds an Agent Plugins manifest
-> (`plugin.json`) so the Copilot CLI can install it; skill content is unchanged. **v0.2.2 (2026-12-09)** ships `dotnet-message-consumers` 0.1.1 (description now covers dead-letter-queue requests) and moves the Claude Code marketplace pin to `v0.2.2`. **v0.3.0 (2026-12-10)** adds a third skill, `dotnet-httpclient-lifetime` 0.1.0 (D21), from the second probe round (D20), and moves the pin to `v0.3.0`; [released](https://github.com/deveshk80/dotnet-backend-agent-skills/releases/tag/v0.3.0) and installed from GitHub in a clean config. Phase A is done. In Phase C, C1 and C3 are done for `dotnet-message-consumers`, and C2's Sonnet run is done (2026-12-02: 15/15 in both arms). The Copilot activation spot check (manual) and C4 (external review, blocked on D5) remain.
+> (`plugin.json`) so the Copilot CLI can install it; skill content is unchanged. **v0.2.2 (2026-12-09)** ships `dotnet-message-consumers` 0.1.1 (description now covers dead-letter-queue requests) and moves the Claude Code marketplace pin to `v0.2.2`. **v0.3.0 (2026-12-10)** adds a third skill, `dotnet-httpclient-lifetime` 0.1.0 (D21), from the second probe round (D20), and moves the pin to `v0.3.0`; [released](https://github.com/deveshk80/dotnet-backend-agent-skills/releases/tag/v0.3.0) and installed from GitHub in a clean config. **v0.4.0 (2026-12-12)** adds `project-context` 0.1.1 (D23), a user-run interview that writes a project's `AGENTS.md`, after it beat Claude Code's `/init` 24/27 to 17/27 on three public repositories, and moves the pin to `v0.4.0`. Phase A is done. In Phase C, C1 and C3 are done for `dotnet-message-consumers`, and C2's Sonnet run is done (2026-12-02: 15/15 in both arms). The Copilot activation spot check (manual) and C4 (external review, blocked on D5) remain.
 >
 > **Refocus (2026-11-29, D16):** shipping comes before more measurement. Phase B
 > probes found one real gap (message consumers, Haiku only) and no security gap
@@ -34,8 +34,13 @@ sequencing, this page wins.
   `HttpClient` for the life of a singleton worker. With the skill Haiku went from
   1/3 to 3/3 on that probe, a development result
   ([report](../evals/reports/dotnet-httpclient-lifetime-2026-12-09.md)).
+- **`project-context` 0.1.1** (experimental, D23, shipped in v0.4.0): after
+  external feedback that models already know .NET but not a project's own choices, a
+  user-run interview that writes `AGENTS.md`. Compared with Claude Code's `/init` on
+  three public repositories: 24/27 vs 17/27 checks, won 2 of 3 projects
+  ([report](../evals/reports/project-context-vs-init-2026-12-11.md)).
 - **Packaging (D18):** the skills stay separate; the `dotnet-reliability`
-  plugin is the bundle, so there is no pack manifest. It installs all three.
+  plugin is the bundle, so there is no pack manifest. It installs all four.
 - **`dotnet-di-lifetimes` 0.1.1** (experimental): the guidance is solid, but no
   scenario separates the arms; current models already handle DI lifetimes
   (Phase 1 report, Claude Code Haiku matrix, held-out version 2 all 3/3).

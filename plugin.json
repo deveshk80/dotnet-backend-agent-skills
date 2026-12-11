@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "dotnet-reliability",
-  "version": "0.3.0",
-  "description": "Skills that help coding agents get .NET backend reliability right: message consumers (deduplicate before side effects, keep the receive loop alive), HttpClient lifetime in long-running services, and dependency-injection lifetimes. All experimental.",
+  "version": "0.4.0",
+  "description": "Skills for coding agents on .NET backend projects: project-context (a user-run interview that writes the project's AGENTS.md: layout, conventions, what to ask before doing), plus reliability skills for message consumers, HttpClient lifetime in long-running services, and dependency-injection lifetimes. All experimental.",
   "author": {
     "name": "deveshk80",
     "url": "https://github.com/deveshk80"
@@ -20,6 +20,8 @@
     "httpclient",
     "dependency-injection",
     "reliability",
-    "agent-skills"
+    "agent-skills",
+    "agents-md",
+    "project-context"
   ]
 }
