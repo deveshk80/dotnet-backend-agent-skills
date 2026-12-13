@@ -1,15 +1,31 @@
 # dotnet-backend-agent-skills
 
-Agent skills that help AI coding agents (Claude Code, GitHub Copilot, Codex,
-Cursor) avoid reliability mistakes in .NET and ASP.NET Core backend code:
-message consumers, worker services and dependency injection.
+Agent skills for AI coding agents (Claude Code, GitHub Copilot, Codex, Cursor)
+working on .NET and ASP.NET Core backend code. One skill interviews you once and
+writes down how *your* project wants things done; three more cover reliability
+mistakes: message consumers, `HttpClient` lifetime and dependency injection.
 
 *Community project; not affiliated with or endorsed by Microsoft or the .NET Foundation.*
 
-**Status:** v0.3, three **experimental** skills. Results are published below,
+**Status:** v0.4, four **experimental** skills. Results are published below,
 including where a skill didn't make a difference.
 
-## What it prevents
+## Tell your agent how your project works: `project-context`
+
+Models already know .NET. What they can't know is *your* choices: which pattern new
+code follows, which library to use, how errors and logs should look, and what the
+agent must never do without asking. Type `/project-context` and the skill:
+
+1. reads the solution (read-only: no builds, no network) and shows you what it found;
+2. asks only what the code can't answer, at most 12 questions with a suggested answer each;
+3. shows you a short `AGENTS.md` (plus a `CLAUDE.md` that imports it) and writes it
+   only after you agree.
+
+Later, `/project-context update` refreshes the file and keeps your own notes;
+`/project-context check` only reports what's out of date. It runs only when you ask for it
+and covers .NET backend projects for now.
+
+## What the reliability skills prevent
 
 ### Message consumers: `dotnet-message-consumers`
 
@@ -48,7 +64,7 @@ For code that calls HTTP APIs from long-running services. It steers your agent a
   are never seen.
 - Creating a new `HttpClient` per call, which exhausts sockets under load.
 
-Each skill loads when a task looks relevant.
+These three load when a task looks relevant.
 
 ## Install
 
@@ -63,8 +79,9 @@ claude plugin install dotnet-reliability@dotnet-backend-agent-skills
 ```
 
 **Copilot, Codex, Cursor, or Claude Code without the plugin:** copy
-`skills/dotnet-message-consumers/`, `skills/dotnet-httpclient-lifetime/` and
-`skills/dotnet-di-lifetimes/` into your project's skill folder. The
+`skills/project-context/`, `skills/dotnet-message-consumers/`,
+`skills/dotnet-httpclient-lifetime/` and `skills/dotnet-di-lifetimes/` into your
+project's skill folder. The
 [install guide](adapters/README.md) has the exact folder for each agent, how to
 remove it, and which agents have been tested.
 
@@ -75,9 +92,20 @@ important rules are also available as a short snippet for `CLAUDE.md`,
 ([`guardrails.md`](skills/dotnet-httpclient-lifetime/guardrails.md)) and DI lifetimes
 ([`guardrails.md`](skills/dotnet-di-lifetimes/guardrails.md)).
 
-Installs are pinned to the `v0.3.0` release, so new changes reach you only when you update.
+Installs are pinned to the `v0.4.0` release, so new changes reach you only when you update.
 
 ## Does it help? What we measured
+
+**project-context:** on three public .NET repositories (`dotnet/eShop` and two
+clean-architecture templates), we gave Claude Code (Sonnet) the same three ordinary
+tasks with an `AGENTS.md` from the interview and with a `CLAUDE.md` from Claude Code's
+own `/init`. With the interview's file the agent followed **24 of 27** checks, against
+**17 of 27** with `/init`: it won on two projects and tied on the third
+([report](evals/reports/project-context-vs-init-2026-12-11.md)). The difference came from
+preferences the code doesn't show (how to log, which tests to add, not writing
+database migrations on its own). Where both files had the same information, results
+were the same. It's a small check (one run per task, one model), and the
+maintainer's preferences were scripted, not a real team's.
 
 **Message consumers:** on two consumer tasks, Haiku failed **6 of 6** runs without
 the skill and passed **6 of 6** with it ([report](evals/reports/dotnet-message-consumers-2026-11-29.md)).
@@ -127,7 +155,9 @@ comes next. Keep examples synthetic: no secrets, proprietary code or personal da
 
 ## Limits
 
-- All three skills are labelled experimental: none has had an outside .NET review yet.
+- All four skills are labelled experimental: none has had an outside .NET review yet.
+- `project-context` was tested on Claude Code with Sonnet only; other agents read `AGENTS.md`
+  but weren't tested with it.
 - The message-consumer result comes from the tasks the skill was written against;
   reports of real consumer bugs are the best way to test it further.
 - Tested on Claude Code and GitHub Copilot. Codex and Cursor use documented skill

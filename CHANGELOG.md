@@ -4,13 +4,18 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-12
+
+Adds a fourth skill, `project-context` 0.1.1 (experimental, D23): a user-run interview that writes a .NET backend project's `AGENTS.md`. The Claude Code marketplace pin moves from `v0.3.0` to `v0.4.0` and lists the new skill; `plugin.json` (Copilot CLI) moves to 0.4.0. The three reliability skills are unchanged.
+
 ### Added
 
-- Skill `project-context` 0.1.1 (experimental, D23): user-run interview that scans a .NET backend project, asks only what the code can't show, and writes a short `AGENTS.md`. 0.1.0 compared with `/init` on three public .NET repositories: 24/27 vs 17/27 checks, wins 2 of 3 projects ([report](evals/reports/project-context-vs-init-2026-12-11.md)); 0.1.1 always asks the tests question (gap found in that check). Not yet in the marketplace entry.
+- Skill `project-context` 0.1.1 (experimental, D23): user-run interview that scans a .NET backend project, asks only what the code can't show, and writes a short `AGENTS.md`. 0.1.0 compared with `/init` on three public .NET repositories: 24/27 vs 17/27 checks, wins 2 of 3 projects ([report](evals/reports/project-context-vs-init-2026-12-11.md)); 0.1.1 always asks the tests question (gap found in that check).
 - Docs: design for `project-context` ([`docs/design/project-context.md`](docs/design/project-context.md)) and decision D23.
 
 ### Changed
 
+- Plugin version 0.4.0: `.claude-plugin/marketplace.json` pinned to `v0.4.0` and lists `project-context`; `plugin.json` 0.4.0; README, install guide and roadmap describe four skills and point at `v0.4.0`.
 - Docs: record the v0.3.0 release and its GitHub install test.
 - Docs: add the 2026-12-09 reports to the reports index and evaluations overview; update the remaining "two skills" status lines (CONTRIBUTING, README limits, roadmap) and the Copilot spot-check runbook for three skills.
 
@@ -28,7 +33,8 @@ Adds a third skill, `dotnet-httpclient-lifetime` 0.1.0 (experimental), from the 
 
 ### Added
 
-- Skill `dotnet-httpclient-lifetime` 0.1.0 (experimental, D21): `HttpClient` in long-running services and singletons, a client per call, stale DNS. Haiku passed the price-refresh probe 3 of 3 with it, 1 of 3 without ([report](evals/reports/dotnet-httpclient-lifetime-2026-12-09.md)). - Evals: second probe round (D20): eight no-skill probes on graceful shutdown and health checks, caching, SSRF and IDOR, and `HttpClient` lifetime. Run on Haiku and Sonnet ([report](evals/reports/probes-2026-12-09.md)): only `HttpClient` lifetime failed (Haiku 2 of 3 on a captured client); the other three topics are dropped.
+- Skill `dotnet-httpclient-lifetime` 0.1.0 (experimental, D21): `HttpClient` in long-running services and singletons, a client per call, stale DNS. Haiku passed the price-refresh probe 3 of 3 with it, 1 of 3 without ([report](evals/reports/dotnet-httpclient-lifetime-2026-12-09.md)).
+- Evals: second probe round (D20): eight no-skill probes on graceful shutdown and health checks, caching, SSRF and IDOR, and `HttpClient` lifetime. Run on Haiku and Sonnet ([report](evals/reports/probes-2026-12-09.md)): only `HttpClient` lifetime failed (Haiku 2 of 3 on a captured client); the other three topics are dropped.
 
 ## [0.2.2] - 2026-12-09
 

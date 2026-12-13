@@ -1,15 +1,15 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "dotnet-backend-agent-skills",
-  "description": "Agent skills for .NET backend reliability: message consumers, HttpClient lifetime and dependency-injection lifetimes.",
+  "description": "Agent skills for .NET backend projects: a project-context interview that writes your project's AGENTS.md, plus reliability skills for message consumers, HttpClient lifetime and dependency-injection lifetimes.",
   "owner": {
     "name": "dotnet-backend-agent-skills contributors"
   },
   "plugins": [
     {
       "name": "dotnet-reliability",
-      "description": "Skills that help coding agents get .NET backend reliability right: dotnet-message-consumers, dotnet-httpclient-lifetime and dotnet-di-lifetimes (all experimental).",
-      "version": "0.3.0",
+      "description": "project-context (user-run interview that writes AGENTS.md for a .NET backend project) plus reliability skills: dotnet-message-consumers, dotnet-httpclient-lifetime and dotnet-di-lifetimes (all experimental).",
+      "version": "0.4.0",
       "category": "development",
       "keywords": [
         "dotnet",
@@ -21,15 +21,18 @@
         "dependency-injection",
         "reliability",
         "agent-skills",
-        "aspnetcore"
+        "aspnetcore",
+        "agents-md",
+        "project-context"
       ],
       "homepage": "https://github.com/deveshk80/dotnet-backend-agent-skills",
       "source": {
         "source": "url",
         "url": "https://github.com/deveshk80/dotnet-backend-agent-skills.git",
-        "ref": "v0.3.0"
+        "ref": "v0.4.0"
       },
       "skills": [
+        "./skills/project-context",
         "./skills/dotnet-message-consumers",
         "./skills/dotnet-httpclient-lifetime",
         "./skills/dotnet-di-lifetimes"
